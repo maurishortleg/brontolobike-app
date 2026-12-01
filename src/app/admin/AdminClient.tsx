@@ -264,7 +264,7 @@ export default function AdminClient() {
       <div className="space-y-6">
 
         {/* ── Tab Navigation ─────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#141512] rounded-[2px] overflow-hidden bg-[#FAF9F6]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 border border-[#DDD9CE] rounded-xl p-1 bg-[#FAF9F6]">
           {([
             { id: 'registrazioni', label: '01 · Registrazioni' },
             { id: 'atleti',        label: '02 · Atleti' },
@@ -274,7 +274,7 @@ export default function AdminClient() {
             <button
               key={tab.id}
               onClick={() => setTabAttiva(tab.id)}
-              className={`py-2.5 px-2 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors cursor-pointer border-r border-b sm:border-b-0 border-[#D8D4C9] last:border-r-0 ${
+              className={`py-2 px-2 rounded-lg font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                 tabAttiva === tab.id
                   ? 'bg-[#141512] text-[#FAF9F6]'
                   : 'text-[#5C5E56] hover:text-[#141512] hover:bg-white'
@@ -287,16 +287,16 @@ export default function AdminClient() {
 
         {/* ── Pannello Eventi ──────────────────────────────────────────────── */}
         {tabAttiva === 'eventi' && (
-          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 sm:p-5">
+          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
             <AdminEventiPanel />
           </div>
         )}
 
         {/* ── Ultime Registrazioni ─────────────────────────────────────── */}
         {tabAttiva === 'registrazioni' && (
-        <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-[#141512]">
-            <h2 className="bb-eyebrow text-[#141512]">Ultime Registrazioni</h2>
+        <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-[#4E5D3E]">
+            <h2 className="bb-eyebrow text-[#4E5D3E]">Ultime Registrazioni</h2>
             <div className="flex items-center gap-2 flex-wrap justify-end">
               {lastRefresh && (
                 <span className="font-mono text-[10px] text-[#8C8E85]">
@@ -313,14 +313,14 @@ export default function AdminClient() {
                   else alert('Errore: ' + d.error)
                   caricaTutteRegs()
                 }}
-                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-white text-[#2E4A62] border border-[#2E4A62]/40 rounded-[2px] px-2.5 py-1.5 hover:bg-[#2E4A62] hover:text-white transition-colors cursor-pointer"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-white text-[#6D3B8E] border border-[#6D3B8E]/40 rounded-lg px-3 py-1.5 hover:bg-[#6D3B8E] hover:text-white transition-colors cursor-pointer"
               >
                 Ricalcola punti
               </button>
               <button
                 onClick={caricaTutteRegs}
                 disabled={loadingTutte}
-                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-[#141512] text-[#FAF9F6] rounded-[2px] px-2.5 py-1.5 hover:bg-[#1F3A2E] transition-colors disabled:opacity-50 cursor-pointer"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-[#141512] text-[#FAF9F6] rounded-lg px-3 py-1.5 hover:bg-[#4E5D3E] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {loadingTutte ? '...' : 'Aggiorna'}
               </button>
@@ -332,10 +332,10 @@ export default function AdminClient() {
           ) : tutteRegs.length === 0 ? (
             <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-8">Nessuna registrazione trovata.</div>
           ) : (
-            <div className="overflow-x-auto bg-white border border-[#E4E0D6] rounded-[2px]">
+            <div className="overflow-x-auto bg-white border border-[#E4E0D6] rounded-xl">
               <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b border-[#D8D4C9] bg-[#FAF9F6] font-mono text-[10px] text-[#5C5E56] uppercase tracking-[0.1em]">
+                  <tr className="border-b border-[#DDD9CE] bg-[#FAF9F6] font-mono text-[10px] text-[#5C5E56] uppercase tracking-[0.1em]">
                     <th className="py-2.5 px-3 font-medium">Atleta</th>
                     <th className="py-2.5 px-3 font-medium">Evento</th>
                     <th className="py-2.5 px-3 font-medium">Tipologia</th>
@@ -351,7 +351,7 @@ export default function AdminClient() {
                       <td className="py-2.5 px-3 font-medium text-[#141512] whitespace-nowrap">{r.atleta}</td>
                       <td className="py-2.5 px-3 text-[#5C5E56] max-w-[200px] truncate" title={r.evento}>{r.evento}</td>
                       <td className="py-2.5 px-3">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.06em] bg-[#1F3A2E]/10 text-[#1F3A2E] rounded-[2px] px-1.5 py-0.5 whitespace-nowrap">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] rounded-full px-2 py-0.5 whitespace-nowrap">
                           {r.tipologia ?? '—'}
                         </span>
                       </td>
@@ -359,7 +359,7 @@ export default function AdminClient() {
                       <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-[#5C5E56] text-right whitespace-nowrap">
                         {r.data ? new Date(r.data).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-[#C24626]">{r.punti}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-[#6D3B8E]">{r.punti}</td>
                       <td className="py-2.5 px-3 text-right font-mono text-[11px] tabular-nums text-[#8C8E85] whitespace-nowrap">
                         {r.created_at ? new Date(r.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
                       </td>
@@ -379,8 +379,8 @@ export default function AdminClient() {
         {tabAttiva === 'atleti' && (<>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Lista atleti */}
-          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4">
-            <h2 className="bb-eyebrow text-[#141512] mb-3">Atleti</h2>
+          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4">
+            <h2 className="bb-eyebrow text-[#4E5D3E] mb-3">Atleti</h2>
             <input
               type="text"
               placeholder="Cerca atleta..."
@@ -393,26 +393,26 @@ export default function AdminClient() {
                 type="checkbox"
                 checked={mostraInattivi}
                 onChange={(e) => setMostraInattivi(e.target.checked)}
-                className="accent-[#1F3A2E]"
+                className="accent-[#6D3B8E]"
               />
               Mostra anche inattivi
             </label>
             {loading ? (
               <div className="font-mono text-xs uppercase text-[#8C8E85] text-center py-4">Caricamento...</div>
             ) : (
-              <div className="flex flex-col divide-y divide-[#EAE6DD] max-h-96 overflow-y-auto bg-white border border-[#E4E0D6] rounded-[2px]">
+              <div className="divide-y divide-[#EAE6DD] max-h-96 overflow-y-auto bg-white border border-[#E4E0D6] rounded-xl">
                 {atletiFiltrati.map((a) => (
                   <button
                     key={a.id}
                     onClick={() => selezionaAtleta(a)}
-                    className={`text-left px-3 py-2.5 text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                    className={`w-full text-left px-3.5 py-2.5 text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                       atletaSelezionato?.id === a.id
                         ? 'bg-[#141512] text-[#FAF9F6]'
-                        : 'hover:bg-[#FAF9F6] text-[#141512]'
+                        : 'hover:bg-[#EEF1EA]/60 text-[#141512]'
                     }`}
                   >
                     <span className={a.attivo ? '' : 'line-through opacity-50'}>{a.nome_cognome}</span>
-                    <span className={`font-mono text-[10px] shrink-0 ${atletaSelezionato?.id === a.id ? 'text-[#A8B5AD]' : 'text-[#8C8E85]'}`}>
+                    <span className={`font-mono text-[10px] shrink-0 ${atletaSelezionato?.id === a.id ? 'text-[#D4FF00]' : 'text-[#6D3B8E]'}`}>
                       {a.categoria_corrente === 'AMATORI' ? 'AM' : 'CT'}
                     </span>
                   </button>
@@ -425,7 +425,7 @@ export default function AdminClient() {
           </div>
 
           {/* Dettaglio atleta */}
-          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4">
+          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4">
             {!atletaSelezionato ? (
               <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-12">
                 Seleziona un atleta
@@ -435,16 +435,16 @@ export default function AdminClient() {
                 <h2 className="font-semibold text-[#141512] text-base mb-3 truncate">{atletaSelezionato.nome_cognome}</h2>
 
                 {/* Stato attivo */}
-                <div className="flex items-center justify-between mb-4 p-3 bg-white border border-[#E4E0D6] rounded-[2px]">
+                <div className="flex items-center justify-between mb-4 p-3 bg-white border border-[#E4E0D6] rounded-lg">
                   <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#5C5E56]">
                     {atletaSelezionato.attivo ? 'Atleta attivo' : 'Atleta inattivo'}
                   </span>
                   <button
                     onClick={() => toggleAttivo(atletaSelezionato)}
-                    className={`font-mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-[2px] border transition-colors cursor-pointer ${
+                    className={`font-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                       atletaSelezionato.attivo
-                        ? 'bg-[#F7EAE6] text-[#C24626] border-[#C24626]/35 hover:bg-[#C24626] hover:text-white'
-                        : 'bg-[#1F3A2E]/10 text-[#1F3A2E] border-[#1F3A2E]/35 hover:bg-[#1F3A2E] hover:text-white'
+                        ? 'bg-[#F3EDF7] text-[#6D3B8E] border-[#6D3B8E]/35 hover:bg-[#6D3B8E] hover:text-white'
+                        : 'bg-[#EEF1EA] text-[#4E5D3E] border-[#4E5D3E]/35 hover:bg-[#4E5D3E] hover:text-white'
                     }`}
                   >
                     {atletaSelezionato.attivo ? 'Disattiva' : 'Riattiva'}
@@ -494,15 +494,15 @@ export default function AdminClient() {
                 >
                   Salva modifiche
                 </button>
-                {msg && <div className="font-mono text-[11px] text-center text-[#1F3A2E]">{msg}</div>}
+                {msg && <div className="font-mono text-[11px] text-center text-[#4E5D3E]">{msg}</div>}
               </div>
             )}
           </div>
         </div>
 
         {/* ── Ricerca globale per evento ─────────────────────── */}
-        <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 mt-5">
-          <h2 className="bb-eyebrow text-[#141512] mb-3">Cerca registrazioni per evento</h2>
+        <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 mt-5">
+          <h2 className="bb-eyebrow text-[#4E5D3E] mb-3">Cerca registrazioni per evento</h2>
           <form onSubmit={cercaPerEvento} className="flex gap-2 mb-3">
             <input
               type="text"
@@ -520,12 +520,12 @@ export default function AdminClient() {
             </button>
           </form>
           {risultatiEvento.length > 0 && (
-            <div className="flex flex-col gap-1.5 max-h-80 overflow-y-auto">
+            <div className="space-y-1.5 max-h-80 overflow-y-auto">
               <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] mb-1">
                 {risultatiEvento.length} registrazioni trovate
               </div>
               {risultatiEvento.map((r) => (
-                <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-[2px] px-3 py-2.5 flex items-center justify-between gap-2">
+                <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-[#141512] text-sm truncate">{r.atleta}</div>
                     <div className="font-mono text-[11px] text-[#5C5E56]">{r.evento} · {r.km} KM · +{r.dislivello_m} M</div>
@@ -539,14 +539,14 @@ export default function AdminClient() {
                           onChange={(e) => setEditPunti(e.target.value)}
                           className="bb-input w-16 px-2 py-1 text-xs font-mono text-center"
                         />
-                        <button onClick={() => salvaPunti(r.id)} className="font-mono text-xs text-[#1F3A2E] font-semibold hover:underline cursor-pointer">OK</button>
+                        <button onClick={() => salvaPunti(r.id)} className="font-mono text-xs text-[#4E5D3E] font-semibold hover:underline cursor-pointer">OK</button>
                         <button onClick={() => setEditRegId(null)} className="font-mono text-xs text-[#8C8E85] hover:underline cursor-pointer">×</button>
                       </>
                     ) : (
                       <>
                         <button
                           onClick={() => { setEditRegId(r.id); setEditPunti(String(r.punti)) }}
-                          className="font-mono font-semibold text-[#C24626] text-xs hover:underline cursor-pointer"
+                          className="font-mono font-semibold text-[#6D3B8E] text-xs hover:underline cursor-pointer"
                         >
                           {r.punti} PT
                         </button>
@@ -556,7 +556,7 @@ export default function AdminClient() {
                             const res = await fetch('/api/admin/registrazioni', { method: 'DELETE', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id: r.id}) })
                             if (res.ok) setRisultatiEvento(prev => prev.filter(x => x.id !== r.id))
                           }}
-                          className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C24626] hover:underline cursor-pointer ml-1"
+                          className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6D3B8E] hover:underline cursor-pointer ml-1"
                           title="Elimina"
                         >
                           Elimina
@@ -576,14 +576,14 @@ export default function AdminClient() {
 
         {/* Fonti eventi */}
         {tabAttiva === 'fonti' && (
-        <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#141512]">
-            <h2 className="bb-eyebrow text-[#141512]">Siti fonte eventi</h2>
+        <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#4E5D3E]">
+            <h2 className="bb-eyebrow text-[#4E5D3E]">Siti fonte eventi</h2>
             <div className="flex gap-2">
               <button
                 onClick={backfillPercorsi}
                 disabled={backfilling || lanciando}
-                className="font-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-[2px] bg-[#2E4A62] text-white disabled:opacity-50 hover:bg-[#1F3A2E] transition-colors cursor-pointer"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-lg bg-[#6D3B8E] text-white disabled:opacity-50 hover:bg-[#542B70] transition-colors cursor-pointer"
               >
                 {backfilling ? 'Analisi...' : 'Completa percorsi'}
               </button>
@@ -598,7 +598,7 @@ export default function AdminClient() {
           </div>
 
           {logBackfill.length > 0 && (
-            <div className="mb-4 bg-[#F2F5F7] border border-[#CFDCE5] rounded-[2px] p-3 flex flex-col gap-1">
+            <div className="mb-4 bg-[#F3EDF7] border border-[#DFD2EA] rounded-xl p-3 flex flex-col gap-1">
               {logBackfill.map((riga, i) => (
                 <div key={i} className="text-xs text-[#141512] font-mono">{riga}</div>
               ))}
@@ -606,7 +606,7 @@ export default function AdminClient() {
           )}
 
           {logRicerca.length > 0 && (
-            <div className="mb-4 bg-white border border-[#D8D4C9] rounded-[2px] p-3 flex flex-col gap-1">
+            <div className="mb-4 bg-white border border-[#DDD9CE] rounded-xl p-3 flex flex-col gap-1">
               {logRicerca.map((riga, i) => (
                 <div key={i} className="text-xs text-[#141512] font-mono">{riga}</div>
               ))}
@@ -615,24 +615,24 @@ export default function AdminClient() {
 
           <div className="flex flex-col gap-2 mb-5">
             {fonti.map((f) => (
-              <div key={f.id} className="flex items-center justify-between gap-2 bg-white border border-[#E4E0D6] rounded-[2px] px-3 py-2.5">
+              <div key={f.id} className="flex items-center justify-between gap-2 bg-white border border-[#E4E0D6] rounded-lg px-3.5 py-2.5">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-sm text-[#141512]">{f.nome}</div>
                   <a href={f.url} target="_blank" rel="noopener noreferrer"
-                    className="font-mono text-[11px] text-[#2E4A62] hover:underline truncate block">{f.url}</a>
+                    className="font-mono text-[11px] text-[#6D3B8E] hover:underline truncate block">{f.url}</a>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => toggleFonte(f)}
-                    className={`font-mono text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-[2px] border cursor-pointer ${
+                    className={`font-mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full border cursor-pointer ${
                       f.attiva
-                        ? 'text-[#1F3A2E] border-[#1F3A2E]/35 bg-[#1F3A2E]/10'
-                        : 'text-[#8C8E85] border-[#D8D4C9] bg-[#FAF9F6]'
+                        ? 'text-[#4E5D3E] border-[#4E5D3E]/35 bg-[#EEF1EA]'
+                        : 'text-[#8C8E85] border-[#DDD9CE] bg-[#FAF9F6]'
                     }`}
                   >
                     {f.attiva ? 'attiva' : 'disattiva'}
                   </button>
-                  <button onClick={() => eliminaFonte(f.id)} className="font-mono text-[10px] uppercase text-[#C24626] hover:underline cursor-pointer">
+                  <button onClick={() => eliminaFonte(f.id)} className="font-mono text-[10px] uppercase text-[#6D3B8E] hover:underline cursor-pointer">
                     Elimina
                   </button>
                 </div>
@@ -640,7 +640,7 @@ export default function AdminClient() {
             ))}
           </div>
 
-          <div className="border-t border-[#D8D4C9] pt-4">
+          <div className="border-t border-[#DDD9CE] pt-4">
             <div className="bb-eyebrow mb-2.5">Aggiungi sito</div>
             <div className="flex flex-col gap-2">
               <input
@@ -670,10 +670,10 @@ export default function AdminClient() {
         </div>
         )}
 
-        {/* Registrazioni atleta selezionato (visibile nel tab Atleti) */}
+        {/* Registrazioni atleta selezionato */}
         {tabAttiva === 'atleti' && atletaSelezionato && (
-          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 mt-5">
-            <h2 className="bb-eyebrow text-[#141512] mb-3">
+          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 mt-5">
+            <h2 className="bb-eyebrow text-[#4E5D3E] mb-3">
               Registrazioni di {atletaSelezionato.nome_cognome}
             </h2>
             {loadingRegs ? (
@@ -683,10 +683,10 @@ export default function AdminClient() {
             ) : (
               <div className="flex flex-col gap-2">
                 {regs.map((r) => (
-                  <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-[2px] px-3 py-2.5">
+                  <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-lg px-3.5 py-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="font-mono text-[10px] text-[#8C8E85]">
+                        <div className="font-mono text-[10px] text-[#4E5D3E]">
                           {r.data ? new Date(r.data + 'T12:00:00').toLocaleDateString('it-IT') : '—'}
                         </div>
                         <div className="font-medium text-[#141512] text-sm truncate">{r.evento}</div>
@@ -706,7 +706,7 @@ export default function AdminClient() {
                             />
                             <button
                               onClick={() => salvaPunti(r.id)}
-                              className="font-mono text-xs text-[#1F3A2E] font-semibold hover:underline cursor-pointer"
+                              className="font-mono text-xs text-[#4E5D3E] font-semibold hover:underline cursor-pointer"
                             >
                               OK
                             </button>
@@ -721,13 +721,13 @@ export default function AdminClient() {
                           <>
                             <button
                               onClick={() => { setEditRegId(r.id); setEditPunti(String(r.punti)) }}
-                              className="font-mono font-semibold text-[#C24626] text-xs hover:underline cursor-pointer"
+                              className="font-mono font-semibold text-[#6D3B8E] text-xs hover:underline cursor-pointer"
                             >
                               {r.punti} PT
                             </button>
                             <button
                               onClick={() => eliminaRegistrazione(r.id)}
-                              className="font-mono text-[10px] uppercase text-[#C24626] hover:underline cursor-pointer ml-1"
+                              className="font-mono text-[10px] uppercase text-[#6D3B8E] hover:underline cursor-pointer ml-1"
                               title="Elimina"
                             >
                               Elimina

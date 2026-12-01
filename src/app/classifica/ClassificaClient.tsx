@@ -64,17 +64,17 @@ export default function ClassificaClient() {
     <PageShell title={`Classifica ${anno}`} eyebrow="RANKING · CAMPIONATO SOCIALE">
       <div>
 
-        {/* Selettore Stagione (es. 2027 Attiva / Archivio 2026) */}
+        {/* Selettore Stagione */}
         {stagioni.length > 1 && (
           <div className="flex gap-2 mb-5">
             {stagioni.map((s) => (
               <button
                 key={s.anno}
                 onClick={() => setAnno(s.anno)}
-                className={`flex-1 py-2 px-3 rounded-[2px] font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                className={`flex-1 py-2 px-3 rounded-lg font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
                   anno === s.anno
                     ? 'bg-[#141512] text-[#FAF9F6] border-[#141512]'
-                    : 'bg-[#FAF9F6] text-[#5C5E56] border-[#D8D4C9] hover:border-[#141512] hover:text-[#141512]'
+                    : 'bg-[#FAF9F6] text-[#5C5E56] border-[#DDD9CE] hover:border-[#4E5D3E] hover:text-[#141512]'
                 }`}
               >
                 {s.attiva ? `Stagione ${s.anno}` : `Archivio ${s.anno}`}
@@ -83,16 +83,17 @@ export default function ClassificaClient() {
           </div>
         )}
 
-        {/* Campione Sociale — solo dopo l'ultima domenica di ottobre */}
+        {/* Campione Sociale */}
         {campione && (
-          <div className="bg-[#1F3A2E] text-[#FAF9F6] rounded-[2px] p-4 mb-5 border border-[#1F3A2E]">
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8B5AD] mb-1">
+          <div className="bg-[#141512] text-[#FAF9F6] rounded-xl p-4 mb-5 border border-[#4E5D3E]">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4FF00] mb-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
               Campione Sociale {anno}
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <div className="font-semibold text-lg tracking-[-0.02em]">{campione.nome}</div>
               <div className="font-mono text-base font-semibold tabular-nums">
-                {campione.punti.toLocaleString('it-IT')} <span className="text-[10px] text-[#A8B5AD]">PT</span>
+                {campione.punti.toLocaleString('it-IT')} <span className="text-[10px] text-[#D4FF00]">PT</span>
               </div>
             </div>
             <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A8B5AD] mt-1">
@@ -101,14 +102,14 @@ export default function ClassificaClient() {
           </div>
         )}
 
-        {/* Banner Finisher — sempre visibile se ci sono finisher */}
+        {/* Banner Finisher */}
         {finishers.length > 0 && (
-          <div className="bg-[#FAF9F6] border border-[#1F3A2E]/35 rounded-[2px] p-4 mb-5">
-            <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#E4E0D6]">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#1F3A2E]">
+          <div className="bg-[#EEF1EA]/70 border border-[#4E5D3E]/30 rounded-xl p-4 mb-5">
+            <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#4E5D3E]/15">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4E5D3E]">
                 Finisher {anno} · {categoria === 'AMATORI' ? 'Amatori' : 'Cicloturisti'}
               </span>
-              <span className="font-mono text-[10px] tabular-nums text-[#5C5E56]">
+              <span className="font-mono text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[#4E5D3E] text-[#FAF9F6]">
                 {finishers.length}
               </span>
             </div>
@@ -116,7 +117,7 @@ export default function ClassificaClient() {
               {finishers.map((a) => (
                 <div key={a.id} className="flex justify-between items-baseline text-sm">
                   <span className="font-medium text-[#141512]">{a.nome}</span>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#1F3A2E]">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-[#4E5D3E]">
                     {a.punti.toLocaleString('it-IT')} PT
                   </span>
                 </div>
@@ -133,12 +134,12 @@ export default function ClassificaClient() {
         )}
 
         {/* Tab categorie */}
-        <div className="grid grid-cols-2 border border-[#141512] rounded-[2px] overflow-hidden mb-3 bg-[#FAF9F6]">
+        <div className="grid grid-cols-2 border border-[#DDD9CE] rounded-xl p-1 mb-3 bg-[#FAF9F6]">
           {(['AMATORI', 'CICLOTURISTI'] as const).map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoria(cat)}
-              className={`py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+              className={`py-2 rounded-lg font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                 categoria === cat
                   ? 'bg-[#141512] text-[#FAF9F6]'
                   : 'text-[#5C5E56] hover:text-[#141512]'
@@ -149,11 +150,11 @@ export default function ClassificaClient() {
           ))}
         </div>
 
-        <div className="flex items-center justify-between pb-2 mb-1 border-b border-[#141512]">
+        <div className="flex items-center justify-between pb-2 mb-1 border-b-2 border-[#4E5D3E]">
           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85]">
             Pos / Atleta
           </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5E56]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#4E5D3E]">
             Soglia Finisher {sogliaFinisher.toLocaleString('it-IT')} PT
           </span>
         </div>
@@ -171,13 +172,13 @@ export default function ClassificaClient() {
             {classifica.map((a, i) => (
               <div
                 key={a.id}
-                className={`py-3 px-1 flex items-center gap-3.5 transition-colors hover:bg-[#FAF9F6] ${
-                  a.finisher ? 'bg-[#1F3A2E]/[0.03]' : ''
+                className={`py-3 px-2 rounded-lg flex items-center gap-3.5 transition-colors hover:bg-[#FAF9F6] ${
+                  a.finisher ? 'bg-[#EEF1EA]/45' : ''
                 }`}
               >
                 <span
                   className={`font-mono text-xs tabular-nums w-7 shrink-0 ${
-                    i === 0 && a.punti > 0 ? 'font-semibold text-[#C24626]' : 'text-[#8C8E85]'
+                    i === 0 && a.punti > 0 ? 'font-semibold text-[#6D3B8E]' : 'text-[#8C8E85]'
                   }`}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -185,12 +186,13 @@ export default function ClassificaClient() {
                 <div className="flex-1 min-w-0">
                   <Link
                     href={`/atleta/${a.id}`}
-                    className="text-[14px] font-medium text-[#141512] hover:text-[#1F3A2E] truncate block transition-colors"
+                    className="text-[14px] font-medium text-[#141512] hover:text-[#6D3B8E] truncate block transition-colors"
                   >
                     {a.nome}
                   </Link>
                   {a.finisher && (
-                    <span className="inline-block mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#1F3A2E] bg-[#1F3A2E]/10 px-1.5 py-0.5 rounded-[2px]">
+                    <span className="inline-flex items-center gap-1 mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#FAF9F6] bg-[#4E5D3E] px-2 py-0.5 rounded-full">
+                      <span className="w-1 h-1 rounded-full bg-[#D4FF00]" />
                       Finisher
                     </span>
                   )}

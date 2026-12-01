@@ -31,7 +31,7 @@ export default async function RootLayout({
 
   return (
     <html lang="it" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bb-bg font-sans text-[#141512] selection:bg-[#1F3A2E] selection:text-[#F3F1EC]">
+      <body className="min-h-full flex flex-col bb-bg font-sans text-[#141512] selection:bg-[#4E5D3E] selection:text-[#FAF9F6]">
         {children}
         {admin && <AdminBar />}
       </body>

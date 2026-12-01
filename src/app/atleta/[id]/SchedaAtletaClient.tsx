@@ -8,7 +8,7 @@ import PageShell from '@/components/PageShell'
 type AtletaConfronto = { id: string; nome: string; mensile: Record<string, number>; trimestrale: Record<string, number> }
 type AtletaMinimo = { id: string; nome: string }
 
-const COLORI_CONFRONTO = ['#1F3A2E', '#C24626', '#2E4A62']
+const COLORI_CONFRONTO = ['#4E5D3E', '#6D3B8E', '#2E4A62']
 
 function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; periodo: 'mensile' | 'trimestrale' }) {
   const MESI_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic']
@@ -38,7 +38,6 @@ function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; peri
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 160 }}>
-      {/* Griglia hairline */}
       {[0.25, 0.5, 0.75, 1].map((f) => {
         const y = PAD_T + chartH * (1 - f)
         return <line key={f} x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#EAE6DD" strokeWidth="1" />
@@ -56,7 +55,7 @@ function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; peri
               const y = PAD_T + chartH - barH
               return (
                 <g key={a.id}>
-                  <rect x={x} y={y} width={barW} height={Math.max(barH, 1)} fill={COLORI_CONFRONTO[ai]} rx="1" opacity={val === 0 ? 0.15 : 1} />
+                  <rect x={x} y={y} width={barW} height={Math.max(barH, 1)} fill={COLORI_CONFRONTO[ai]} rx="3" opacity={val === 0 ? 0.15 : 1} />
                   {val > 0 && barH > 14 && (
                     <text x={x + barW / 2} y={y + 10} textAnchor="middle" fontSize="7" fill="#FAF9F6" fontWeight="600">
                       {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
@@ -111,7 +110,7 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
 
   return (
     <div>
-      <div className="bb-eyebrow mb-3">Confronto atleti</div>
+      <div className="bb-eyebrow text-[#6D3B8E] mb-3">Confronto atleti</div>
 
       {/* Legenda colori */}
       <div className="flex flex-wrap gap-3 mb-3">
@@ -122,7 +121,7 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
           if (!display) return null
           return (
             <div key={i} className="flex items-center gap-1.5 text-xs text-[#5C5E56]">
-              <span className="w-2.5 h-2.5 rounded-[1px] inline-block" style={{ background: COLORI_CONFRONTO[i] }} />
+              <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: COLORI_CONFRONTO[i] }} />
               <span>{display}</span>
             </div>
           )
@@ -153,12 +152,12 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
       </div>
 
       {/* Toggle periodo */}
-      <div className="grid grid-cols-2 border border-[#141512] rounded-[2px] overflow-hidden mb-3 bg-[#FAF9F6]">
+      <div className="grid grid-cols-2 border border-[#DDD9CE] rounded-xl p-1 mb-3 bg-[#FAF9F6]">
         {(['trimestrale', 'mensile'] as const).map((p) => (
           <button
             key={p}
             onClick={() => setPeriodo(p)}
-            className={`font-mono text-[10px] uppercase tracking-[0.12em] py-2 transition-colors cursor-pointer ${
+            className={`font-mono text-[10px] uppercase tracking-[0.12em] py-1.5 rounded-lg transition-colors cursor-pointer ${
               periodo === p ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
             }`}
           >
@@ -236,7 +235,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
     <PageShell title="Atleta non trovato" eyebrow="PROFILO" backHref="/classifica">
       <div className="py-10 text-center text-sm text-[#5C5E56]">
         Atleta non trovato.{' '}
-        <Link href="/" className="font-mono text-xs uppercase tracking-[0.1em] text-[#1F3A2E] underline ml-1">
+        <Link href="/" className="font-mono text-xs uppercase tracking-[0.1em] text-[#4E5D3E] underline ml-1">
           ← Home
         </Link>
       </div>
@@ -247,13 +246,11 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
   const anno = new Date().getFullYear()
   const categoriaLabel = atleta.categoria === 'AMATORI' ? 'Amatori' : 'Cicloturisti'
 
-  // Statistiche aggregate
   const eventiOrdinati = [...(eventi ?? [])].sort((a, b) => a.data.localeCompare(b.data))
   const kmTotali = Math.round(eventiOrdinati.reduce((s, e) => s + (e.completato ? e.km : e.km_effettivi ?? 0), 0))
   const dislivelloTotale = eventiOrdinati.reduce((s, e) => s + (e.dislivello_m ?? 0), 0)
   const eventiCompletati = eventiOrdinati.filter((e) => e.completato).length
 
-  // Dati grafico punti cumulativi
   const puntiCumulativi: { data: string; punti: number }[] = []
   let acc = 0
   for (const e of eventiOrdinati) {
@@ -283,27 +280,23 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
 
     return (
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 100 }}>
-        {/* Linea soglia finisher */}
         <line x1={PAD} y1={sogliaNormY} x2={W - PAD_R + 4} y2={sogliaNormY}
-          stroke={giaFinisher ? '#1F3A2E' : '#C8C4B8'} strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x={W - PAD_R + 7} y={sogliaNormY + 3} fontSize="8.5" fill={giaFinisher ? '#1F3A2E' : '#8C8E85'} fontFamily="monospace" fontWeight="600">
+          stroke={giaFinisher ? '#4E5D3E' : '#C8C4B8'} strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x={W - PAD_R + 7} y={sogliaNormY + 3} fontSize="8.5" fill={giaFinisher ? '#4E5D3E' : '#8C8E85'} fontFamily="monospace" fontWeight="600">
           {(sogliaFinisher / 1000).toFixed(0)}K
         </text>
 
-        {/* Area sotto la curva */}
         {puntiCumulativi.length > 1 && (
           <polygon
             points={`${toX(0)},${H - PAD} ${pts.join(' ')} ${toX(puntiCumulativi.length - 1)},${H - PAD}`}
-            fill="rgba(31,58,46,0.08)"
+            fill="rgba(78,93,62,0.1)"
           />
         )}
 
-        {/* Linea punti */}
-        <polyline points={pts.join(' ')} fill="none" stroke="#1F3A2E"
-          strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" />
+        <polyline points={pts.join(' ')} fill="none" stroke="#4E5D3E"
+          strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
-        {/* Punto finale */}
-        <circle cx={lastPt[0]} cy={lastPt[1]} r="3.5" fill="#C24626" />
+        <circle cx={lastPt[0]} cy={lastPt[1]} r="4" fill="#6D3B8E" stroke="#D4FF00" strokeWidth="1.2" />
       </svg>
     )
   }
@@ -315,14 +308,14 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
       backHref="/classifica"
       actions={
         finisher ? (
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#1F3A2E] text-[#FAF9F6] px-2.5 py-1 rounded-[2px]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#141512] text-[#FAF9F6] px-3 py-1 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
             Finisher
           </span>
         ) : undefined
       }
     >
       <div className="space-y-6">
-        {/* Meta info tessera / nascita */}
         {(atleta.numero_tessera || (isMe && atleta.data_nascita)) && (
           <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#5C5E56] pb-3 border-b border-[#EAE6DD]">
             {atleta.numero_tessera && <span>Tessera #{atleta.numero_tessera}</span>}
@@ -334,8 +327,8 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
           </div>
         )}
 
-        {/* Punti e posizione — Swiss 2-col stat grid */}
-        <div className="grid grid-cols-2 border border-[#D8D4C9] divide-x divide-[#D8D4C9] bg-[#FAF9F6] rounded-[2px]">
+        {/* Punti e posizione */}
+        <div className="grid grid-cols-2 border border-[#DDD9CE] divide-x divide-[#DDD9CE] bg-[#FAF9F6] rounded-xl overflow-hidden">
           <div className="p-4 text-center">
             <div className="font-mono text-2xl font-semibold tabular-nums text-[#141512]">
               {puntiTotali.toLocaleString('it-IT')}
@@ -343,7 +336,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
             <div className="bb-eyebrow mt-1">Punti {anno}</div>
           </div>
           <div className="p-4 text-center">
-            <div className="font-mono text-2xl font-semibold tabular-nums text-[#C24626]">
+            <div className="font-mono text-2xl font-semibold tabular-nums text-[#6D3B8E]">
               #{String(posizione).padStart(2, '0')}
             </div>
             <div className="bb-eyebrow mt-1">In classifica</div>
@@ -359,9 +352,9 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                 {puntiTotali.toLocaleString('it-IT')} / {sogliaFinisher.toLocaleString('it-IT')} PT
               </span>
             </div>
-            <div className="w-full bg-[#EAE6DD] h-2 rounded-[1px] overflow-hidden">
+            <div className="w-full bg-[#EAE6DD] h-2.5 rounded-full overflow-hidden">
               <div
-                className="bg-[#1F3A2E] h-2 transition-all"
+                className="bg-gradient-to-r from-[#4E5D3E] to-[#6D3B8E] h-2.5 rounded-full transition-all"
                 style={{ width: `${progressione}%` }}
               />
             </div>
@@ -370,7 +363,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
             </div>
           </div>
         ) : (
-          <div className="bg-[#1F3A2E]/[0.07] border border-[#1F3A2E]/30 rounded-[2px] py-2.5 px-3 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[#1F3A2E] font-semibold">
+          <div className="bg-[#EEF1EA] border border-[#4E5D3E]/30 rounded-xl py-2.5 px-3 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[#4E5D3E] font-semibold">
             Soglia Finisher raggiunta
           </div>
         )}
@@ -378,8 +371,8 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
         {/* Statistiche stagione */}
         {canSeeEvents && eventi && eventi.length > 0 && (
           <div className="pt-5 border-t border-[#EAE6DD]">
-            <div className="bb-eyebrow mb-3">Statistiche stagione</div>
-            <div className="grid grid-cols-3 border border-[#D8D4C9] divide-x divide-[#D8D4C9] bg-[#FAF9F6] rounded-[2px] mb-5">
+            <div className="bb-eyebrow text-[#4E5D3E] mb-3">Statistiche stagione</div>
+            <div className="grid grid-cols-3 border border-[#DDD9CE] divide-x divide-[#DDD9CE] bg-[#FAF9F6] rounded-xl overflow-hidden mb-5">
               <div className="p-3 text-center">
                 <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
                   {kmTotali.toLocaleString('it-IT')}
@@ -406,7 +399,6 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
               </div>
             </div>
 
-            {/* Grafico punti cumulativi */}
             <div>
               <div className="flex items-center justify-between mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">
                 <span>Andamento punti</span>
@@ -414,7 +406,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                   Target <strong className="text-[#141512]">{sogliaFinisher.toLocaleString('it-IT')} PT</strong>
                 </span>
               </div>
-              <div className="bg-[#FAF9F6] border border-[#E4E0D6] rounded-[2px] p-2">
+              <div className="bg-[#FAF9F6] border border-[#E4E0D6] rounded-xl p-2">
                 <GraficoPunti />
               </div>
               {puntiCumulativi.length >= 2 && (
@@ -424,12 +416,11 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                 </div>
               )}
 
-              {/* Info finisher */}
               {!finisher && (
-                <div className="bg-[#FAF9F6] border border-[#D8D4C9] rounded-[2px] p-3.5 flex flex-col gap-1.5 mt-2">
+                <div className="bg-[#FAF9F6] border border-[#DDD9CE] rounded-xl p-3.5 flex flex-col gap-1.5 mt-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-[#5C5E56]">Punti mancanti</span>
-                    <span className="font-mono font-semibold tabular-nums text-[#C24626]">
+                    <span className="font-mono font-semibold tabular-nums text-[#6D3B8E]">
                       {puntiMancanti.toLocaleString('it-IT')} PT
                     </span>
                   </div>
@@ -448,29 +439,29 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
           </div>
         )}
 
-        {/* Confronto atleti — solo per l'atleta stesso */}
+        {/* Confronto atleti */}
         {isMe && (
-          <div className="pt-5 border-t border-[#141512]">
+          <div className="pt-5 border-t-2 border-[#4E5D3E]">
             <SezioneConfronto atletaId={atleta.id} atletaNome={atleta.nome} categoria={atleta.categoria} />
           </div>
         )}
 
-        {/* Storico eventi — visibile all'atleta e all'admin */}
+        {/* Storico eventi */}
         {canSeeEvents && eventi && (
-          <div className="pt-5 border-t border-[#141512]">
+          <div className="pt-5 border-t-2 border-[#4E5D3E]">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="bb-eyebrow">
+              <h2 className="bb-eyebrow text-[#4E5D3E]">
                 {isMe ? 'I tuoi eventi' : 'Eventi'}
               </h2>
-              <span className="font-mono text-[10px] tabular-nums text-[#8C8E85]">
+              <span className="font-mono text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[#EEF1EA] text-[#4E5D3E]">
                 {eventi.length}
               </span>
             </div>
 
             {eventi.length === 0 ? (
-              <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-6 text-center text-[#5C5E56] text-xs">
+              <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-6 text-center text-[#5C5E56] text-xs">
                 Nessun evento registrato ancora.{' '}
-                <Link href="/registra" className="font-mono uppercase tracking-[0.1em] text-[#1F3A2E] underline ml-1">
+                <Link href="/registra" className="font-mono uppercase tracking-[0.1em] text-[#6D3B8E] underline ml-1">
                   Registra il primo →
                 </Link>
               </div>
@@ -480,7 +471,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                   <div key={i} className="py-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] mb-0.5">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#4E5D3E] mb-0.5">
                           {new Date(e.data + 'T12:00:00').toLocaleDateString('it-IT', {
                             weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
                           })}
@@ -492,12 +483,12 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                         </div>
                         <div className="flex flex-wrap items-center gap-2 mt-1">
                           {e.tipologia && (
-                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#1F3A2E] bg-[#1F3A2E]/10 px-1.5 py-0.5 rounded-[2px]">
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#4E5D3E] bg-[#EEF1EA] px-2 py-0.5 rounded-full">
                               {e.tipologia}
                             </span>
                           )}
                           {!e.completato && (
-                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#8C6239] bg-[#F5EFE6] border border-[#DECBB3] rounded-[2px] px-1.5 py-0.5">
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#8C6239] bg-[#F5EFE6] border border-[#DECBB3] rounded-full px-2 py-0.5">
                               Parziale · {e.km_effettivi} KM
                             </span>
                           )}
@@ -506,7 +497,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                               href={e.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#2E4A62] hover:text-[#141512]"
+                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:text-[#141512]"
                             >
                               Link ↗
                             </a>
@@ -514,7 +505,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-mono font-semibold text-[#C24626] text-base tabular-nums">{e.punti}</div>
+                        <div className="font-mono font-semibold text-[#6D3B8E] text-base tabular-nums">{e.punti}</div>
                         <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85]">pt</div>
                       </div>
                     </div>
@@ -525,7 +516,6 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
           </div>
         )}
 
-        {/* Messaggio se stai vedendo la scheda di un altro atleta senza permessi */}
         {!canSeeEvents && (
           <div className="text-center font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] pt-2">
             Lo storico eventi è visibile solo all&apos;atleta stesso.

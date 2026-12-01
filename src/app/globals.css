@@ -14,33 +14,40 @@
   --bb-ink: #141512;            /* deep obsidian ink */
   --bb-ink-muted: #5C5E56;      /* slate olive secondary */
   --bb-ink-faint: #8C8E85;      /* technical coordinate grey */
-  --bb-border: #D8D4C9;         /* Swiss grid hairline */
-  --bb-border-strong: #141512;  /* structural black rule */
+  --bb-border: #DDD9CE;         /* soft Swiss hairline */
+  --bb-border-strong: #141512;  /* structural rule */
 
-  /* Signature outdoor accents */
-  --bb-pine: #1F3A2E;           /* alpine pine green */
-  --bb-pine-hover: #162B22;
-  --bb-rust: #C24626;           /* signal terracotta / ochre */
-  --bb-rust-soft: #F7EAE6;
-  --bb-slate: #2E4A62;          /* alpine slate blue */
-  --bb-moss: #3A5A40;           /* moss green */
-  --bb-ochre: #8C6239;          /* saddle ochre */
+  /* Brand Outdoor Accents: Verde Oliva, Viola & micro Giallo Fluo */
+  --bb-olive: #4E5D3E;          /* verde oliva gravel */
+  --bb-olive-dark: #3B472E;     /* verde oliva scuro */
+  --bb-olive-soft: #EEF1EA;     /* tinta oliva tenue */
+  --bb-violet: #6D3B8E;         /* viola editoriale */
+  --bb-violet-dark: #542B70;    /* viola profondo */
+  --bb-violet-soft: #F3EDF7;    /* tinta viola tenue */
+  --bb-fluo: #D4FF00;           /* giallo fluo (accenti mirati) */
+  --bb-slate: #2E4A62;          /* blu ardesia alpino */
+  --bb-ochre: #8C6239;          /* ocra sella */
 }
 
 /* Sfondo globale — carta editoriale outdoor con leggerissima griglia tecnica */
 .bb-bg {
   background-color: var(--bb-canvas);
   background-image:
-    linear-gradient(to right, rgba(20, 21, 18, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 21, 18, 0.025) 1px, transparent 1px);
+    linear-gradient(to right, rgba(78, 93, 62, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(78, 93, 62, 0.03) 1px, transparent 1px);
   background-size: 32px 32px;
   color: var(--bb-ink);
   min-height: 100vh;
 }
 
-/* Sottile barra top Neo-Swiss */
+/* Sottile barra top Neo-Swiss: oliva + viola + punta giallo fluo */
 .bb-stripe {
-  background: var(--bb-ink);
+  background: linear-gradient(
+    90deg,
+    var(--bb-olive) 0% 56%,
+    var(--bb-violet) 56% 88%,
+    var(--bb-fluo) 88% 100%
+  );
 }
 
 /* Titoli editoriali ad alto contrasto */
@@ -64,7 +71,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Pulsante primario — nero inchiostro / pino alpino editoriale */
+/* Pulsante primario — nero inchiostro con transizione oliva e angoli arrotondati */
 .bb-btn-primary {
   background-color: var(--bb-ink);
   color: #FAF9F6;
@@ -72,56 +79,57 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid var(--bb-ink);
-  border-radius: 2px;
+  border-radius: 10px;
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
 }
 .bb-btn-primary:hover {
-  background-color: var(--bb-pine);
-  border-color: var(--bb-pine);
+  background-color: var(--bb-olive);
+  border-color: var(--bb-olive);
 }
 .bb-btn-primary:active {
   transform: translateY(1px);
 }
 
-/* Pulsante outline Neo-Swiss */
+/* Pulsante outline Neo-Swiss arrotondato */
 .bb-btn-outline {
   border: 1px solid var(--bb-border);
   color: var(--bb-ink);
   font-weight: 500;
   background: var(--bb-surface);
-  border-radius: 2px;
+  border-radius: 10px;
   transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .bb-btn-outline:hover {
-  border-color: var(--bb-ink);
-  background: var(--bb-surface-soft);
+  border-color: var(--bb-olive);
+  background: var(--bb-olive-soft);
 }
 
 /* Card editoriale */
 .bb-card {
   background: var(--bb-surface);
   border: 1px solid var(--bb-border);
-  border-radius: 2px;
+  border-radius: 14px;
 }
 
 /* Card contenuto pagine interne */
 .bb-card-content {
   background: var(--bb-surface);
   border: 1px solid var(--bb-border);
-  border-radius: 2px;
+  border-radius: 14px;
 }
 
 /* Input editoriale standard */
 .bb-input {
   background: var(--bb-surface);
   border: 1px solid var(--bb-border);
-  border-radius: 2px;
+  border-radius: 10px;
   color: var(--bb-ink);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .bb-input:focus {
   outline: none;
-  border-color: var(--bb-ink);
+  border-color: var(--bb-violet);
+  box-shadow: 0 0 0 3px rgba(109, 59, 142, 0.1);
   background: #FFFFFF;
 }
 
@@ -131,7 +139,7 @@
   transition: color 0.15s ease;
 }
 .bb-btn-logout:hover {
-  color: var(--bb-rust);
+  color: var(--bb-violet);
 }
 
 /* Placeholder */

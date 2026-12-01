@@ -416,8 +416,11 @@ export default function RegistraClient({
         <NavBar />
         <div className="flex-1 flex items-center justify-center px-4 py-10">
           <div className="bb-card p-8 text-center max-w-sm w-full">
-            <div className="bb-eyebrow mb-3 text-[#1F3A2E]">REGISTRAZIONE COMPLETATA</div>
-            <div className="font-mono text-6xl font-semibold tabular-nums tracking-[-0.04em] text-[#141512] mb-1">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141512] text-[#FAF9F6] font-mono text-[10px] uppercase tracking-[0.14em] mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
+              Registrazione completata
+            </div>
+            <div className="font-mono text-6xl font-semibold tabular-nums tracking-[-0.04em] text-[#6D3B8E] mb-1">
               {successo}
             </div>
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5C5E56] mb-7">
@@ -452,13 +455,16 @@ export default function RegistraClient({
         <div className="bb-stripe w-full h-[3px] shrink-0" />
         <NavBar />
 
-        <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#D8D4C9] bg-[#FAF9F6]">
+        <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#DDD9CE] bg-[#FAF9F6]">
           <div className="max-w-xl mx-auto">
-            <div className="bb-eyebrow mb-1.5">NUOVA REGISTRAZIONE · STEP 01</div>
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-none">
+            <div className="bb-eyebrow mb-1.5 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#6D3B8E]" />
+              NUOVA REGISTRAZIONE · STEP 01
+            </div>
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-tight">
               Registra evento
             </h1>
-            <p className="text-xs text-[#5C5E56] mt-2">
+            <p className="text-xs text-[#5C5E56] mt-1.5">
               Cerca per nome o seleziona una data nel calendario
             </p>
           </div>
@@ -493,12 +499,12 @@ export default function RegistraClient({
                   />
                   {/* Dropdown autocomplete dal DB */}
                   {mostraSuggerimenti && suggerimenti.length > 0 && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#141512] rounded-[2px] shadow-md z-10 overflow-hidden divide-y divide-[#EAE6DD]">
+                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-[#4E5D3E] rounded-xl shadow-md z-10 overflow-hidden divide-y divide-[#EAE6DD]">
                       {suggerimenti.map((ev, i) => (
                         <div key={i}>
                           <div className="px-3.5 pt-3 pb-1.5">
                             <div className="font-semibold text-[#141512] text-sm">{ev.nome}</div>
-                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#5C5E56] mt-0.5">
+                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#4E5D3E] mt-0.5">
                               {ev.data && new Date(ev.data).toLocaleDateString('it-IT')}
                               {ev.luogo && ` · ${ev.luogo}`}
                             </div>
@@ -509,14 +515,14 @@ export default function RegistraClient({
                                 <button
                                   key={j}
                                   onMouseDown={() => selezionaEvento(ev, p)}
-                                  className="text-left flex items-center justify-between hover:bg-[#FAF9F6] border border-transparent hover:border-[#D8D4C9] rounded-[2px] px-2.5 py-1.5 transition-colors gap-2 cursor-pointer"
+                                  className="text-left flex items-center justify-between hover:bg-[#EEF1EA]/70 border border-transparent hover:border-[#4E5D3E]/30 rounded-lg px-2.5 py-1.5 transition-colors gap-2 cursor-pointer"
                                 >
                                   <span className="text-sm font-medium text-[#141512]">{p.nome}</span>
                                   <span className="font-mono text-[11px] tabular-nums text-[#5C5E56] flex items-center gap-2 shrink-0">
                                     <span>{p.km} KM</span>
                                     {p.dislivello != null && <span>+{p.dislivello} M</span>}
                                     {p.tipologia && (
-                                      <span className="text-[9.5px] uppercase tracking-[0.06em] bg-[#1F3A2E]/10 text-[#1F3A2E] rounded-[2px] px-1.5 py-0.5 whitespace-nowrap">
+                                      <span className="text-[9.5px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] rounded-full px-2 py-0.5 whitespace-nowrap">
                                         {p.tipologia}
                                       </span>
                                     )}
@@ -527,7 +533,7 @@ export default function RegistraClient({
                           ) : (
                             <button
                               onMouseDown={() => selezionaEvento(ev)}
-                              className="w-full text-left px-3.5 pb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#1F3A2E] cursor-pointer"
+                              className="w-full text-left px-3.5 pb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#6D3B8E] cursor-pointer"
                             >
                               Seleziona →
                             </button>
@@ -561,7 +567,7 @@ export default function RegistraClient({
 
             {/* Error/empty */}
             {erroreRicerca && !loadingRicerca && (
-              <p className="text-xs text-[#5C5E56] mb-4 bg-[#FAF9F6] border border-[#D8D4C9] rounded-[2px] p-3">
+              <p className="text-xs text-[#5C5E56] mb-4 bg-[#FAF9F6] border border-[#DDD9CE] rounded-xl p-3.5">
                 {erroreRicerca}
               </p>
             )}
@@ -569,27 +575,27 @@ export default function RegistraClient({
             {/* Results from AI */}
             {listaVisibile.length > 0 && (
               <div className="mb-5">
-                <p className="bb-eyebrow mb-2.5 pb-1.5 border-b border-[#141512]">
+                <p className="bb-eyebrow text-[#4E5D3E] mb-2.5 pb-1.5 border-b-2 border-[#4E5D3E]">
                   Risultati trovati — seleziona un percorso
                 </p>
                 <div className="flex flex-col gap-3">
                   {listaVisibile.map((ev, i) => (
                     <div
                       key={i}
-                      className="border border-[#D8D4C9] bg-[#FAF9F6] rounded-[2px] overflow-hidden"
+                      className="border border-[#DDD9CE] bg-[#FAF9F6] rounded-xl overflow-hidden"
                     >
                       {ev.immagine_url && (
                         <img
                           src={ev.immagine_url}
                           alt={ev.nome}
-                          className="w-full h-32 object-cover border-b border-[#D8D4C9]"
+                          className="w-full h-32 object-cover border-b border-[#DDD9CE]"
                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                         />
                       )}
                       <div className="p-4">
                         <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56] flex flex-wrap gap-2 mb-1">
                           {ev.data && (
-                            <span className="text-[#1F3A2E] font-semibold">
+                            <span className="text-[#4E5D3E] font-semibold">
                               {new Date(ev.data + 'T12:00:00').toLocaleDateString('it-IT')}
                               {ev.data_fine && ` → ${new Date(ev.data_fine + 'T12:00:00').toLocaleDateString('it-IT')}`}
                             </span>
@@ -609,7 +615,7 @@ export default function RegistraClient({
                               <button
                                 key={j}
                                 onClick={() => selezionaEvento(ev, p)}
-                                className="text-left flex items-center justify-between bg-white hover:border-[#141512] border border-[#D8D4C9] rounded-[2px] px-3 py-2.5 transition-colors cursor-pointer gap-3"
+                                className="text-left flex items-center justify-between bg-white hover:border-[#6D3B8E] border border-[#DDD9CE] rounded-lg px-3.5 py-2.5 transition-colors cursor-pointer gap-3"
                               >
                                 <span className="font-medium text-[#141512] text-sm">{p.nome}</span>
                                 <div className="flex flex-col items-end gap-1 shrink-0">
@@ -618,7 +624,7 @@ export default function RegistraClient({
                                     {p.dislivello != null && <span>+{p.dislivello} M</span>}
                                   </span>
                                   {p.tipologia && (
-                                    <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] bg-[#1F3A2E]/10 text-[#1F3A2E] rounded-[2px] px-1.5 py-0.5 whitespace-nowrap">
+                                    <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] rounded-full px-2 py-0.5 whitespace-nowrap">
                                       {p.tipologia}
                                     </span>
                                   )}
@@ -627,7 +633,7 @@ export default function RegistraClient({
                             ))}
                             <button
                               onClick={() => selezionaEvento(ev)}
-                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56] hover:text-[#141512] text-left mt-1 cursor-pointer"
+                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:text-[#141512] text-left mt-1 cursor-pointer"
                             >
                               Vedi tutti i percorsi nel form →
                             </button>
@@ -635,7 +641,7 @@ export default function RegistraClient({
                         ) : (
                           <button
                             onClick={() => selezionaEvento(ev)}
-                            className="font-mono text-xs uppercase tracking-[0.1em] text-[#1F3A2E] font-semibold hover:underline cursor-pointer"
+                            className="font-mono text-xs uppercase tracking-[0.1em] text-[#6D3B8E] font-semibold hover:underline cursor-pointer"
                           >
                             Seleziona evento →
                           </button>
@@ -651,7 +657,7 @@ export default function RegistraClient({
             <div className="pt-3 border-t border-[#EAE6DD]">
               <button
                 onClick={vaiAlForm}
-                className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#1F3A2E] hover:text-[#141512] font-semibold cursor-pointer"
+                className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] font-semibold cursor-pointer"
               >
                 Inserisci manualmente →
               </button>
@@ -670,17 +676,20 @@ export default function RegistraClient({
       <div className="bb-stripe w-full h-[3px] shrink-0" />
       <NavBar />
 
-      <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#D8D4C9] bg-[#FAF9F6]">
+      <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#DDD9CE] bg-[#FAF9F6]">
         <div className="max-w-xl mx-auto flex items-end justify-between gap-4">
           <div>
-            <div className="bb-eyebrow mb-1.5">NUOVA REGISTRAZIONE · STEP 02</div>
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-none">
+            <div className="bb-eyebrow mb-1.5 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4E5D3E]" />
+              NUOVA REGISTRAZIONE · STEP 02
+            </div>
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-tight">
               Dettagli evento
             </h1>
           </div>
           <button
             onClick={() => setFase('cerca')}
-            className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] cursor-pointer"
+            className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] cursor-pointer"
           >
             ← Cerca
           </button>
@@ -691,7 +700,7 @@ export default function RegistraClient({
         <div className="max-w-xl mx-auto bb-card-content p-5 sm:p-6">
 
           {errore && (
-            <div className="mb-5 px-3.5 py-2.5 rounded-[2px] border border-[#C24626]/40 bg-[#F7EAE6] text-xs text-[#C24626]">
+            <div className="mb-5 px-3.5 py-2.5 rounded-xl border border-[#6D3B8E]/40 bg-[#F3EDF7] text-xs text-[#542B70]">
               {errore}
             </div>
           )}
@@ -716,12 +725,12 @@ export default function RegistraClient({
           />
 
           {/* Percorsi */}
-          <div className="mb-1.5 flex items-center justify-between border-t border-[#141512] pt-4">
-            <label className="bb-eyebrow text-[#141512]">Percorsi disponibili</label>
+          <div className="mb-1.5 flex items-center justify-between border-t-2 border-[#4E5D3E] pt-4">
+            <label className="bb-eyebrow text-[#4E5D3E]">Percorsi disponibili</label>
             <button
               type="button"
               onClick={aggiungiPercorso}
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#1F3A2E] hover:text-[#141512] font-semibold cursor-pointer"
+              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] font-semibold cursor-pointer"
             >
               + Aggiungi percorso
             </button>
@@ -737,10 +746,10 @@ export default function RegistraClient({
               return (
                 <div
                   key={idx}
-                  className={`rounded-[2px] border p-4 transition-colors cursor-pointer ${
+                  className={`rounded-xl border p-4 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[#141512] bg-[#FAF9F6]'
-                      : 'border-[#D8D4C9] bg-white hover:border-[#ABA79B]'
+                      ? 'border-[#4E5D3E] bg-[#EEF1EA]/45'
+                      : 'border-[#DDD9CE] bg-white hover:border-[#4E5D3E]/50'
                   }`}
                   onClick={() => setPercorsoSelezionato(idx)}
                 >
@@ -750,7 +759,7 @@ export default function RegistraClient({
                       checked={isSelected}
                       onChange={() => setPercorsoSelezionato(idx)}
                       onClick={(e) => e.stopPropagation()}
-                      className="accent-[#1F3A2E] w-4 h-4 shrink-0 cursor-pointer"
+                      className="accent-[#6D3B8E] w-4 h-4 shrink-0 cursor-pointer"
                     />
                     <input
                       type="text"
@@ -763,7 +772,7 @@ export default function RegistraClient({
                     {percorsi.length > 1 && (
                       <button
                         onClick={(e) => { e.stopPropagation(); rimuoviPercorso(idx) }}
-                        className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#C24626] hover:underline shrink-0 cursor-pointer"
+                        className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:underline shrink-0 cursor-pointer"
                       >
                         Rimuovi
                       </button>
@@ -771,7 +780,7 @@ export default function RegistraClient({
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 mb-3">
-                    <div className="bg-white rounded-[2px] border border-[#D8D4C9] p-3 text-center">
+                    <div className="bg-white rounded-lg border border-[#DDD9CE] p-3 text-center">
                       <input
                         type="number"
                         value={p.km}
@@ -784,7 +793,7 @@ export default function RegistraClient({
                       />
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85]">km</span>
                     </div>
-                    <div className="bg-white rounded-[2px] border border-[#D8D4C9] p-3 text-center">
+                    <div className="bg-white rounded-lg border border-[#DDD9CE] p-3 text-center">
                       <input
                         type="number"
                         value={p.dislivello_m}
@@ -811,7 +820,7 @@ export default function RegistraClient({
                   </select>
 
                   {tip && p.km && p.dislivello_m && (
-                    <div className="mt-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[#1F3A2E]">
+                    <div className="mt-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[#6D3B8E]">
                       {calcolaPunteggio(tip, parseFloat(p.km), parseInt(p.dislivello_m))} PT
                     </div>
                   )}
@@ -824,11 +833,11 @@ export default function RegistraClient({
           <label className="block bb-eyebrow mb-2">
             Hai completato il percorso selezionato?
           </label>
-          <div className="grid grid-cols-2 border border-[#141512] rounded-[2px] overflow-hidden mb-5 bg-[#FAF9F6]">
+          <div className="grid grid-cols-2 border border-[#DDD9CE] rounded-xl p-1 mb-5 bg-[#FAF9F6]">
             <button
               type="button"
               onClick={() => setCompletato(true)}
-              className={`py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+              className={`py-2 rounded-lg font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                 completato ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
               }`}
             >
@@ -837,7 +846,7 @@ export default function RegistraClient({
             <button
               type="button"
               onClick={() => setCompletato(false)}
-              className={`py-2.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+              className={`py-2 rounded-lg font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                 !completato ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
               }`}
             >
@@ -846,12 +855,12 @@ export default function RegistraClient({
           </div>
 
           {!completato && (
-            <div className="bg-[#F5EFE6] border border-[#DECBB3] rounded-[2px] p-4 mb-5">
+            <div className="bg-[#F5EFE6] border border-[#DECBB3] rounded-xl p-4 mb-5">
               <p className="text-xs text-[#6B4E3D] mb-3">
                 Inserisci chilometri e dislivello effettivamente percorsi:
               </p>
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white rounded-[2px] border border-[#DECBB3] p-3 text-center">
+                <div className="bg-white rounded-lg border border-[#DECBB3] p-3 text-center">
                   <input
                     type="number"
                     value={kmEffettivi}
@@ -863,7 +872,7 @@ export default function RegistraClient({
                   />
                   <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">km effettivi</span>
                 </div>
-                <div className="bg-white rounded-[2px] border border-[#DECBB3] p-3 text-center">
+                <div className="bg-white rounded-lg border border-[#DECBB3] p-3 text-center">
                   <input
                     type="number"
                     value={dislivelloEff}
@@ -879,12 +888,13 @@ export default function RegistraClient({
           )}
 
           {anteprima !== null && (
-            <div className="bg-[#FAF9F6] border border-[#1F3A2E] rounded-[2px] px-4 py-3.5 mb-5 flex items-baseline justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#5C5E56]">
+            <div className="bg-[#141512] text-[#FAF9F6] rounded-xl px-4 py-3.5 mb-5 flex items-baseline justify-between">
+              <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#C8CFC4]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
                 Punteggio stimato
               </span>
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#C24626]">
-                {anteprima} <span className="text-xs text-[#5C5E56]">PT</span>
+              <span className="font-mono text-2xl font-semibold tabular-nums text-[#D4FF00]">
+                {anteprima} <span className="text-xs text-[#C8CFC4]">PT</span>
               </span>
             </div>
           )}

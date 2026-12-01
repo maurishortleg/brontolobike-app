@@ -16,15 +16,15 @@ const MESI = [
 
 function colorePerTipologia(tipologia: string): string {
   const t = tipologia.toLowerCase()
-  if (t.includes('gravel') || t.includes('brevetto permanente gravel')) return '#3A5A40'
-  if (t.includes('mtb'))                                                  return '#2F4F3E'
-  if (t.includes('randonn') || t.includes('brevetto permanente strada') || t.includes('percorso con credenziale')) return '#2E4A62'
-  if (t.includes('gran') || t.includes('fondo') || t.includes('crit'))   return '#1F3A2E'
-  if (t.includes('trail'))                                                return '#9A4326'
-  if (t.includes('ciclocross'))                                           return '#6B4E3D'
-  if (t.includes('pedalata'))                                             return '#7A683B'
-  if (t.includes('uva fragola') || t.includes('brontolo') || t.includes('camp')) return '#C24626'
-  return '#8C8E85'
+  if (t.includes('gravel') || t.includes('brevetto permanente gravel')) return '#4E5D3E' // Verde Oliva
+  if (t.includes('mtb'))                                                  return '#3B472E' // Oliva scuro
+  if (t.includes('randonn') || t.includes('brevetto permanente strada') || t.includes('percorso con credenziale')) return '#2E4A62' // Ardesia
+  if (t.includes('gran') || t.includes('fondo') || t.includes('crit'))   return '#4E5D3E' // Oliva
+  if (t.includes('trail'))                                                return '#6D3B8E' // Viola
+  if (t.includes('ciclocross'))                                           return '#6D3B8E' // Viola
+  if (t.includes('pedalata'))                                             return '#7A683B' // Ocra
+  if (t.includes('uva fragola') || t.includes('brontolo') || t.includes('camp')) return '#6D3B8E' // Viola
+  return '#4E5D3E'
 }
 
 export default function Calendario({ onDataSelezionata, dataSelezionata, apiPallini = '/api/eventi-calendario' }: Props) {
@@ -73,12 +73,12 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
   const oggiStr = oggi.toISOString().split('T')[0]
 
   return (
-    <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 mb-4">
+    <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 mb-4">
       {/* Header mese */}
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E4E0D6]">
         <button
           onClick={mesePrecedente}
-          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EAE6DD] rounded-[2px] transition-colors cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EEF1EA] rounded-lg transition-colors cursor-pointer"
           aria-label="Mese precedente"
         >
           ←
@@ -88,7 +88,7 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
         </span>
         <button
           onClick={meseSuccessivo}
-          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EAE6DD] rounded-[2px] transition-colors cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EEF1EA] rounded-lg transition-colors cursor-pointer"
           aria-label="Mese successivo"
         >
           →
@@ -120,17 +120,18 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
             <button
               key={i}
               onClick={() => onDataSelezionata(isSelezionato ? '' : dataStr)}
-              className={`relative flex flex-col items-center justify-center h-9 w-full rounded-[2px] font-mono text-xs tabular-nums transition-colors cursor-pointer
+              className={`relative flex flex-col items-center justify-center h-9 w-full rounded-lg font-mono text-xs tabular-nums transition-colors cursor-pointer
                 ${isSelezionato ? 'bg-[#141512] text-[#FAF9F6] font-semibold' : ''}
-                ${isOggi && !isSelezionato ? 'border border-[#C24626] text-[#C24626] font-semibold bg-white' : ''}
-                ${!isSelezionato && !isOggi ? 'text-[#141512] hover:bg-[#EAE6DD]' : ''}
+                ${isOggi && !isSelezionato ? 'border border-[#6D3B8E] text-[#6D3B8E] font-semibold bg-[#F3EDF7]/60' : ''}
+                ${!isSelezionato && !isOggi && haEventi ? 'bg-[#EEF1EA]/70 text-[#141512] font-semibold hover:bg-[#EEF1EA]' : ''}
+                ${!isSelezionato && !isOggi && !haEventi ? 'text-[#5C5E56] hover:bg-[#EAE6DD]/70' : ''}
               `}
             >
               {giorno}
               {haEventi && (
                 <span
                   className="absolute bottom-1 w-1.5 h-1.5 rounded-full"
-                  style={{ background: isSelezionato ? '#FAF9F6' : colore }}
+                  style={{ background: isSelezionato ? '#D4FF00' : colore }}
                 />
               )}
             </button>
@@ -141,7 +142,7 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
       {dataSelezionata && (
         <button
           onClick={() => onDataSelezionata('')}
-          className="mt-3 pt-2.5 border-t border-[#E4E0D6] font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] w-full text-center cursor-pointer"
+          className="mt-3 pt-2.5 border-t border-[#E4E0D6] font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] w-full text-center cursor-pointer"
         >
           × Rimuovi filtro data
         </button>

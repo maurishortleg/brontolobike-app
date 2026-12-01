@@ -39,7 +39,7 @@ export default function CollegaProfiloClient({ atleti }: { atleti: Atleta[] }) {
       </p>
 
       {errore && (
-        <div className="mb-4 px-3 py-2 rounded-[2px] border border-[#C24626]/40 bg-[#F7EAE6] text-xs text-[#C24626]">
+        <div className="mb-4 px-3.5 py-2.5 rounded-lg border border-[#6D3B8E]/40 bg-[#F3EDF7] text-xs text-[#542B70]">
           {errore}
         </div>
       )}
@@ -64,10 +64,10 @@ export default function CollegaProfiloClient({ atleti }: { atleti: Atleta[] }) {
               key={a.id}
               onClick={() => collegaAtleta(a)}
               disabled={loading}
-              className="w-full text-left px-3 py-3 hover:bg-[#FAF9F6] transition-colors flex justify-between items-center gap-3 cursor-pointer"
+              className="w-full text-left px-3 py-3 rounded-lg hover:bg-[#EEF1EA]/60 transition-colors flex justify-between items-center gap-3 cursor-pointer"
             >
               <span className="text-sm font-medium text-[#141512]">{a.nome_cognome}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E]">
                 {a.categoria_corrente}
               </span>
             </button>

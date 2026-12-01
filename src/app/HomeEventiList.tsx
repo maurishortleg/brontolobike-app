@@ -23,26 +23,26 @@ export type EventoUnificato = {
   url: string | null
   percorsi: PercorsoEvento[]
   immagine_url?: string | null
-  isLibero?: boolean // true per Brevetti Permanenti e Percorsi con Credenziale
+  isLibero?: boolean
 }
 
-// ── Helpers — Palette minerale / outdoor per discipline ──────────────────────
+// ── Helpers — Palette outdoor: Verde Oliva, Viola, Ardesia ───────────────────
 
 function colorePerTipologia(tipologia: string | null): string {
   if (!tipologia) return '#5C5E56'
   const t = tipologia.toLowerCase()
-  if (t.includes('gran') || t.includes('medio fondo')) return '#1F3A2E' // Alpine Pine
-  if (t.includes('gravelland') && !t.includes('non di')) return '#3A5A40' // Moss
-  if (t.includes('gravel')) return '#4B5842' // Lichen
-  if (t.includes('mtb')) return '#2F4F3E' // Forest
-  if (t.includes('randonn')) return '#2E4A62' // Alpine Slate
-  if (t.includes('ciclocross')) return '#6B4E3D' // Earth
-  if (t.includes('pedalata')) return '#7A683B' // Ochre
-  if (t.includes('brevetto') || t.includes('credenziale')) return '#2E4A62' // Slate
-  if (t.includes('trail')) return '#9A4326' // Burnt Terracotta
-  if (t.includes('brontolo')) return '#C24626' // Signal Rust
-  if (t.includes('uva') || t.includes('fragola')) return '#6E3B4B' // Wineberry
-  if (t.includes('circuito') || t.includes('crit')) return '#A33A2B' // Clay Red
+  if (t.includes('gran') || t.includes('medio fondo')) return '#4E5D3E' // Verde Oliva
+  if (t.includes('gravelland') && !t.includes('non di')) return '#3B472E' // Oliva scuro
+  if (t.includes('gravel')) return '#5A6B47' // Oliva medio
+  if (t.includes('mtb')) return '#3F5239' // Bosco oliva
+  if (t.includes('randonn')) return '#2E4A62' // Ardesia alpina
+  if (t.includes('ciclocross')) return '#6D3B8E' // Viola
+  if (t.includes('pedalata')) return '#7A683B' // Ocra
+  if (t.includes('brevetto') || t.includes('credenziale')) return '#2E4A62' // Ardesia
+  if (t.includes('trail')) return '#6D3B8E' // Viola editoriale
+  if (t.includes('brontolo')) return '#542B70' // Viola profondo
+  if (t.includes('uva') || t.includes('fragola')) return '#7B3F8C' // Viola uva
+  if (t.includes('circuito') || t.includes('crit')) return '#6D3B8E' // Viola
   return '#5C5E56'
 }
 
@@ -81,7 +81,7 @@ function PercorsoCard({
   ].filter(Boolean).join(' · ') || 'Dati non disponibili'
 
   return (
-    <div className="flex items-center justify-between gap-3 px-3 py-2.5 bg-[#FAF9F6] border border-[#E2DED4] rounded-[2px]">
+    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E2DED4] rounded-lg">
       <div className="flex items-start gap-2.5 min-w-0 flex-1">
         <span
           className="w-2 h-2 rounded-full mt-1.5 shrink-0"
@@ -97,11 +97,11 @@ function PercorsoCard({
             </span>
             {percorso.tipologia && (
               <span
-                className="font-mono text-[9.5px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-[2px] border"
+                className="font-mono text-[9.5px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-full border"
                 style={{
                   color: colore,
                   borderColor: `${colore}45`,
-                  backgroundColor: `${colore}0D`,
+                  backgroundColor: `${colore}10`,
                 }}
               >
                 {percorso.tipologia}
@@ -113,7 +113,7 @@ function PercorsoCard({
 
       <button
         onClick={() => onRegistra(evento, percorso)}
-        className="shrink-0 px-2.5 py-1.5 rounded-[2px] border border-[#141512] bg-[#141512] text-[#FAF9F6] hover:bg-[#1F3A2E] hover:border-[#1F3A2E] font-mono text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap"
+        className="shrink-0 px-3 py-1.5 rounded-lg border border-[#141512] bg-[#141512] text-[#FAF9F6] hover:bg-[#4E5D3E] hover:border-[#4E5D3E] font-mono text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap"
       >
         + Registra
       </button>
@@ -134,23 +134,23 @@ function EventoCard({
   const haPercorsi = evento.percorsi.length > 0
 
   return (
-    <div className="shrink-0 bg-white border border-[#D8D4C9] rounded-[2px] overflow-hidden transition-colors hover:border-[#ABA79B]">
+    <div className="shrink-0 bg-white border border-[#DDD9CE] rounded-xl overflow-hidden transition-colors hover:border-[#4E5D3E]/60">
       {/* Header card */}
       <button
         onClick={() => setAperto(!aperto)}
         className="w-full px-3.5 py-3 bg-transparent text-left flex items-start gap-3 cursor-pointer"
       >
-        {/* Subtle vertical architectural bar */}
+        {/* Subtle vertical architectural pill bar */}
         <div
-          className={`w-[2px] self-stretch shrink-0 transition-colors ${
-            aperto ? 'bg-[#C24626]' : 'bg-[#1F3A2E]'
+          className={`w-[3px] rounded-full self-stretch shrink-0 transition-colors ${
+            aperto ? 'bg-[#6D3B8E]' : 'bg-[#4E5D3E]'
           }`}
         />
 
         <div className="flex-1 min-w-0">
           {/* Date + Location */}
           <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56] mb-1 flex flex-wrap items-center gap-x-1.5">
-            <span className="font-semibold text-[#1F3A2E]">
+            <span className="font-semibold text-[#4E5D3E]">
               {formatData(evento.data, evento.data_fine)}
             </span>
             {evento.luogo && (
@@ -163,7 +163,7 @@ function EventoCard({
             {evento.nome}
           </div>
 
-          {/* Route Count (no event-level tipologia) */}
+          {/* Route Count */}
           {haPercorsi && (
             <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] mt-1">
               {evento.percorsi.length} percors{evento.percorsi.length > 1 ? 'i disponibili' : 'o disponibile'}
@@ -174,7 +174,7 @@ function EventoCard({
         {/* Chevron */}
         <span
           className={`font-mono text-xs text-[#8C8E85] pt-0.5 shrink-0 transition-transform duration-150 ${
-            aperto ? 'rotate-180 text-[#141512]' : ''
+            aperto ? 'rotate-180 text-[#6D3B8E]' : ''
           }`}
         >
           ▾
@@ -183,12 +183,12 @@ function EventoCard({
 
       {/* Dettagli espansi */}
       {aperto && (
-        <div className="px-3.5 pb-3.5 pt-2 border-t border-[#EAE6DD] bg-white flex flex-col gap-2">
+        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#EAE6DD] bg-white flex flex-col gap-2">
           {evento.immagine_url && (
             <img
               src={evento.immagine_url}
               alt={evento.nome}
-              className="w-full rounded-[2px] max-h-36 object-cover mb-1 border border-[#E2DED4]"
+              className="w-full rounded-lg max-h-36 object-cover mb-1 border border-[#E2DED4]"
             />
           )}
 
@@ -199,7 +199,7 @@ function EventoCard({
           ) : (
             <button
               onClick={() => onRegistra(evento)}
-              className="w-full py-2.5 px-3 rounded-[2px] bg-[#141512] text-[#FAF9F6] hover:bg-[#1F3A2E] font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-lg bg-[#141512] text-[#FAF9F6] hover:bg-[#4E5D3E] font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
             >
               Registra questo evento →
             </button>
@@ -210,7 +210,7 @@ function EventoCard({
               href={evento.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] text-center pt-1.5 block transition-colors"
+              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] text-center pt-1.5 block transition-colors"
             >
               Sito ufficiale ↗
             </a>
@@ -234,15 +234,15 @@ function EventoLiberoCard({
   const haPercorsi = evento.percorsi.length > 0
 
   return (
-    <div className="shrink-0 bg-[#FAF9F6] border border-[#CFD6DC] rounded-[2px] overflow-hidden">
+    <div className="shrink-0 bg-[#FAF9F6] border border-[#DDD5E4] rounded-xl overflow-hidden">
       <button
         onClick={() => setAperto(!aperto)}
         className="w-full px-3.5 py-3 bg-transparent text-left flex items-start gap-3 cursor-pointer"
       >
-        <div className="w-[2px] self-stretch shrink-0 bg-[#2E4A62]" />
+        <div className="w-[3px] rounded-full self-stretch shrink-0 bg-[#6D3B8E]" />
 
         <div className="flex-1 min-w-0">
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] font-semibold text-[#2E4A62] mb-1">
+          <div className="font-mono text-[10px] uppercase tracking-[0.1em] font-semibold text-[#6D3B8E] mb-1">
             {evento.tipologia ?? 'Percorso libero'}
           </div>
           <div className="text-[14px] font-semibold tracking-[-0.015em] text-[#141512] leading-snug truncate">
@@ -261,8 +261,8 @@ function EventoLiberoCard({
         </div>
 
         <span
-          className={`font-mono text-xs text-[#5C5E56] pt-0.5 shrink-0 transition-transform duration-150 ${
-            aperto ? 'rotate-180 text-[#141512]' : ''
+          className={`font-mono text-xs text-[#6D3B8E] pt-0.5 shrink-0 transition-transform duration-150 ${
+            aperto ? 'rotate-180' : ''
           }`}
         >
           ▾
@@ -270,8 +270,8 @@ function EventoLiberoCard({
       </button>
 
       {aperto && (
-        <div className="px-3.5 pb-3.5 pt-2 border-t border-[#E2E7EB] bg-white flex flex-col gap-2">
-          <div className="px-3 py-2 rounded-[2px] bg-[#F2F5F7] border border-[#D4DEE6] text-[11px] text-[#2E4A62] leading-relaxed">
+        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#E6DFED] bg-white flex flex-col gap-2">
+          <div className="px-3 py-2 rounded-lg bg-[#F3EDF7] border border-[#DFD2EA] text-[11px] text-[#542B70] leading-relaxed">
             Nessuna data fissa — percorribile in qualsiasi momento della stagione.
             Al momento della registrazione inserisci la data di completamento.
           </div>
@@ -280,7 +280,7 @@ function EventoLiberoCard({
             <img
               src={evento.immagine_url}
               alt={evento.nome}
-              className="w-full rounded-[2px] max-h-36 object-cover mb-1 border border-[#E2DED4]"
+              className="w-full rounded-lg max-h-36 object-cover mb-1 border border-[#E2DED4]"
             />
           )}
 
@@ -291,7 +291,7 @@ function EventoLiberoCard({
           ) : (
             <button
               onClick={() => onRegistra(evento)}
-              className="w-full py-2.5 px-3 rounded-[2px] bg-[#2E4A62] text-[#FAF9F6] hover:bg-[#1F3A2E] font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-lg bg-[#6D3B8E] text-[#FAF9F6] hover:bg-[#4E5D3E] font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
             >
               Registra questo percorso →
             </button>
@@ -302,7 +302,7 @@ function EventoLiberoCard({
               href={evento.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] text-center pt-1.5 block transition-colors"
+              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] text-center pt-1.5 block transition-colors"
             >
               Sito ufficiale ↗
             </a>
@@ -320,7 +320,6 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
   const [filtro, setFiltro] = useState<'tutti' | 'prossimi'>('prossimi')
   const [liberiAperti, setLiberiAperti] = useState(false)
 
-  // Separa eventi con data fissa da quelli liberi
   const eventiDatati = eventi.filter(e => !e.isLibero)
   const eventiLiberi = eventi.filter(e => e.isLibero)
 
@@ -331,7 +330,6 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
   function handleRegistra(ev: EventoUnificato, percorso?: PercorsoEvento) {
     const params = new URLSearchParams()
     params.set('nome', ev.nome)
-    // Per eventi liberi, non passiamo la data: il form userà "oggi" come default
     if (!ev.isLibero && ev.data) params.set('data', ev.data)
     if (ev.luogo) params.set('luogo', ev.luogo)
     if (ev.url) params.set('url', ev.url)
@@ -347,7 +345,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
 
   if (eventiDatati.length === 0 && eventiLiberi.length === 0) {
     return (
-      <div className="text-center py-8 border border-[#D8D4C9] bg-white rounded-[2px]">
+      <div className="text-center py-8 border border-[#DDD9CE] bg-white rounded-xl">
         <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85]">
           Nessun evento disponibile al momento
         </p>
@@ -357,19 +355,19 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
 
   return (
     <div className="w-full">
-      {/* ── Brevetti Permanenti e Cicloitinerari (SOPRA gli eventi) ─────────── */}
+      {/* ── Brevetti Permanenti e Cicloitinerari ─────────────────────────── */}
       {eventiLiberi.length > 0 && (
-        <div className="mb-6 bg-[#FAF9F6] border border-[#D8D4C9] rounded-[2px] p-3.5">
+        <div className="mb-6 bg-[#FAF9F6] border border-[#DDD5E4] rounded-xl p-4">
           <button
             onClick={() => setLiberiAperti(!liberiAperti)}
             className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#2E4A62]">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6D3B8E]">
                   Brevetti Permanenti &amp; Credenziale
                 </span>
-                <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.5 rounded-[2px] bg-[#E8EEF2] text-[#2E4A62] border border-[#CFDCE5]">
+                <span className="font-mono text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[#F3EDF7] text-[#6D3B8E] border border-[#DFD2EA]">
                   {eventiLiberi.length}
                 </span>
               </div>
@@ -379,7 +377,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56]">
+            <div className="flex items-center gap-1.5 shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E]">
               <span>{liberiAperti ? 'Chiudi' : 'Mostra'}</span>
               <span className={`inline-block transition-transform ${liberiAperti ? 'rotate-180' : ''}`}>
                 ▾
@@ -388,7 +386,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
           </button>
 
           {liberiAperti && (
-            <div className="mt-3 pt-3 border-t border-[#E4E0D6] flex flex-col gap-2">
+            <div className="mt-3 pt-3 border-t border-[#E6DFED] space-y-2">
               {eventiLiberi.map(ev => (
                 <EventoLiberoCard key={ev.id} evento={ev} onRegistra={handleRegistra} />
               ))}
@@ -400,19 +398,19 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
       {/* ── Sezione eventi con data fissa ─────────────────────────────────── */}
       <div className="flex items-center justify-between gap-3 mb-3.5">
         <div>
-          <span className="bb-eyebrow block">Calendario Stagione</span>
-          <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#141512]">
+          <span className="bb-eyebrow block text-[#4E5D3E]">Calendario Stagione</span>
+          <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#141512]">
             Eventi in programma
           </h2>
         </div>
 
         {/* Toggle Prossimi / Tutti */}
-        <div className="inline-flex border border-[#141512] rounded-[2px] overflow-hidden bg-white">
+        <div className="inline-flex border border-[#DDD9CE] rounded-lg p-0.5 bg-[#FAF9F6]">
           {(['prossimi', 'tutti'] as const).map(v => (
             <button
               key={v}
               onClick={() => setFiltro(v)}
-              className={`px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md font-mono text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                 filtro === v
                   ? 'bg-[#141512] text-[#FAF9F6]'
                   : 'bg-transparent text-[#5C5E56] hover:text-[#141512]'
@@ -427,7 +425,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
       {/* Lista eventi datati */}
       <div className="overflow-y-auto max-h-[60vh] pr-0.5 space-y-2">
         {eventiFiltrati.length === 0 ? (
-          <div className="text-center py-8 px-4 bg-white border border-[#D8D4C9] rounded-[2px] text-xs text-[#5C5E56]">
+          <div className="text-center py-8 px-4 bg-white border border-[#DDD9CE] rounded-xl text-xs text-[#5C5E56]">
             Nessun evento prossimo — passa a &quot;Tutti&quot; per la lista completa
           </div>
         ) : (
