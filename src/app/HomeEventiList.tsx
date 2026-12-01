@@ -134,7 +134,7 @@ function EventoCard({
   const haPercorsi = evento.percorsi.length > 0
 
   return (
-    <div className="bg-white border border-[#D8D4C9] rounded-[2px] overflow-hidden transition-colors hover:border-[#ABA79B]">
+    <div className="shrink-0 bg-white border border-[#D8D4C9] rounded-[2px] overflow-hidden transition-colors hover:border-[#ABA79B]">
       {/* Header card */}
       <button
         onClick={() => setAperto(!aperto)}
@@ -234,7 +234,7 @@ function EventoLiberoCard({
   const haPercorsi = evento.percorsi.length > 0
 
   return (
-    <div className="bg-[#FAF9F6] border border-[#CFD6DC] rounded-[2px] overflow-hidden">
+    <div className="shrink-0 bg-[#FAF9F6] border border-[#CFD6DC] rounded-[2px] overflow-hidden">
       <button
         onClick={() => setAperto(!aperto)}
         className="w-full px-3.5 py-3 bg-transparent text-left flex items-start gap-3 cursor-pointer"
@@ -425,7 +425,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
       </div>
 
       {/* Lista eventi datati */}
-      <div className="overflow-y-auto max-h-[60vh] pr-0.5 flex flex-col gap-2">
+      <div className="overflow-y-auto max-h-[60vh] pr-0.5 space-y-2">
         {eventiFiltrati.length === 0 ? (
           <div className="text-center py-8 px-4 bg-white border border-[#D8D4C9] rounded-[2px] text-xs text-[#5C5E56]">
             Nessun evento prossimo — passa a &quot;Tutti&quot; per la lista completa
