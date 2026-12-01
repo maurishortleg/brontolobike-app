@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import Calendario from '@/app/registra/Calendario'
-import Link from 'next/link'
 import PageShell from '@/components/PageShell'
 
 type Registrazione = {
@@ -76,22 +75,22 @@ export default function CalendarioClient() {
     : null
 
   return (
-    <PageShell title="Il mio calendario">
+    <PageShell title="Il mio calendario" eyebrow="AGENDA MENSILE · ATTIVITÀ">
       {/* Lightbox */}
       {imgIngrandita && (
         <div
-          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#141512]/85 z-50 flex items-center justify-center p-4"
           onClick={() => setImgIngrandita(null)}
         >
           <img
             src={imgIngrandita}
             alt="Locandina evento"
-            className="max-w-full max-h-full rounded-xl shadow-2xl"
+            className="max-w-full max-h-full rounded-[2px] border border-[#D8D4C9]"
           />
         </div>
       )}
-      <div>
 
+      <div>
         <Calendario
           onDataSelezionata={setDataSelezionata}
           dataSelezionata={dataSelezionata}
@@ -100,59 +99,52 @@ export default function CalendarioClient() {
 
         {/* Banner percorsi liberi (sempre visibile) */}
         {eventiLiberi.length > 0 && (
-          <div style={{
-            margin: '12px 0',
-            borderRadius: 12,
-            border: '1px solid rgba(6,182,212,0.25)',
-            background: 'rgba(6,182,212,0.05)',
-            overflow: 'hidden',
-          }}>
+          <div className="my-4 rounded-[2px] border border-[#CFD6DC] bg-[#FAF9F6] overflow-hidden">
             <button
               onClick={() => setLiberiAperti(!liberiAperti)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-              }}
+              className="w-full flex items-center justify-between px-3.5 py-3 text-left cursor-pointer"
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 13 }}>🔓</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#06b6d4' }}>
-                  {eventiLiberi.length} percors{eventiLiberi.length === 1 ? 'o libero' : 'i liberi'} disponibili tutto l&apos;anno
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#2E4A62]">
+                  {eventiLiberi.length} percors{eventiLiberi.length === 1 ? 'o libero' : 'i liberi'} tutto l&apos;anno
                 </span>
               </div>
-              <span style={{ color: '#06b6d4', fontSize: 12, transition: 'transform 0.2s', transform: liberiAperti ? 'rotate(180deg)' : 'none', display: 'inline-block' }}>▾</span>
+              <span className={`font-mono text-xs text-[#2E4A62] transition-transform ${liberiAperti ? 'rotate-180' : ''}`}>
+                ▾
+              </span>
             </button>
+
             {liberiAperti && (
-              <div style={{ padding: '0 14px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <p style={{ fontSize: 11, color: 'rgba(6,182,212,0.7)', marginBottom: 8 }}>
-                  Brevetti permanenti e percorsi con credenziale — nessuna data fissa, falli quando vuoi durante la stagione.
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-[#E2E7EB] flex flex-col gap-2 bg-white">
+                <p className="text-[11px] text-[#5C5E56] mb-1">
+                  Brevetti permanenti e percorsi con credenziale — nessuna data fissa, percorribili durante tutta la stagione.
                 </p>
                 {eventiLiberi.map(ev => (
-                  <div key={ev.id} style={{
-                    padding: '10px 12px',
-                    borderRadius: 10,
-                    background: 'rgba(6,182,212,0.07)',
-                    border: '1px solid rgba(6,182,212,0.15)',
-                  }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#ffffff', marginBottom: 2 }}>{ev.nome}</div>
-                    {ev.tipologia && <div style={{ fontSize: 10, color: '#06b6d4', marginBottom: 4 }}>{ev.tipologia}</div>}
+                  <div
+                    key={ev.id}
+                    className="p-3 rounded-[2px] bg-[#FAF9F6] border border-[#E2DED4]"
+                  >
+                    <div className="text-[13px] font-semibold text-[#141512]">{ev.nome}</div>
+                    {ev.tipologia && (
+                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#2E4A62] mt-0.5">
+                        {ev.tipologia}
+                      </div>
+                    )}
                     {ev.percorsi?.length > 0 && (
-                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>
+                      <div className="font-mono text-[11px] tabular-nums text-[#5C5E56] mt-1">
                         {ev.percorsi.map((p, i) => (
-                          <span key={i}>{i > 0 ? ' · ' : ''}{p.km ? `${p.km} km` : p.nome}</span>
+                          <span key={i}>{i > 0 ? ' · ' : ''}{p.km ? `${p.km} KM` : p.nome}</span>
                         ))}
                       </div>
                     )}
                     {ev.url && (
-                      <a href={ev.url} target="_blank" rel="noopener noreferrer"
-                        style={{ fontSize: 10, color: 'rgba(6,182,212,0.6)', marginTop: 4, display: 'block' }}>
-                        Sito ufficiale →
+                      <a
+                        href={ev.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#2E4A62] hover:text-[#141512] mt-1.5 inline-block"
+                      >
+                        Sito ufficiale ↗
                       </a>
                     )}
                   </div>
@@ -163,43 +155,52 @@ export default function CalendarioClient() {
         )}
 
         {!dataSelezionata && (
-          <p className="text-center text-sm text-gray-400 mt-4">
-            Seleziona un giorno per vedere i tuoi eventi
+          <p className="text-center font-mono text-[11px] uppercase tracking-[0.1em] text-[#8C8E85] mt-5">
+            Seleziona un giorno per visualizzare gli eventi
           </p>
         )}
 
         {loading && (
-          <div className="text-center text-sm text-gray-400 py-6">Caricamento...</div>
+          <div className="text-center font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85] py-6">
+            Caricamento...
+          </div>
         )}
 
         {dataSelezionata && !loading && (
-          <div className="mt-2">
-            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3 capitalize">
+          <div className="mt-4">
+            <h2 className="font-mono text-[11px] font-semibold text-[#5C5E56] uppercase tracking-[0.12em] pb-2 mb-3 border-b border-[#141512]">
               {dataFormattata}
             </h2>
 
             {/* Le mie registrazioni */}
             {registrazioni.length === 0 ? (
-              <div className="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-400 text-sm">
+              <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-6 text-center text-[#5C5E56] text-xs">
                 Nessuna registrazione per questo giorno
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2.5">
                 {registrazioni.map((r, i) => (
-                  <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
-                    <div className="font-semibold text-gray-900 mb-0.5">{r.evento}</div>
-                    <div className="text-sm text-gray-500 mb-3">
-                      {r.percorso} · {r.km} km · {r.dislivello_m} m ↑
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div>
+                  <div key={i} className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#141512] text-[14px]">{r.evento}</div>
+                        <div className="font-mono text-xs tabular-nums text-[#5C5E56] mt-1">
+                          {r.percorso} · {r.km} KM · +{r.dislivello_m} M
+                        </div>
                         {!r.completato && (
-                          <span className="text-xs text-yellow-600 bg-yellow-50 border border-yellow-200 rounded-full px-2 py-0.5">
-                            parziale · {r.km_effettivi} km
+                          <span className="inline-block mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C6239] bg-[#F5EFE6] border border-[#DECBB3] rounded-[2px] px-2 py-0.5">
+                            Parziale · {r.km_effettivi} KM
                           </span>
                         )}
                       </div>
-                      <span className="font-bold text-orange-500 text-lg">{r.punti} pt</span>
+                      <div className="text-right shrink-0">
+                        <span className="font-mono font-semibold text-[#C24626] text-base tabular-nums">
+                          {r.punti}
+                        </span>
+                        <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85]">
+                          PT
+                        </span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -209,61 +210,61 @@ export default function CalendarioClient() {
             {/* Eventi dal catalogo */}
             {eventiCatalogo.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+                <h3 className="font-mono text-[10px] font-semibold text-[#5C5E56] uppercase tracking-[0.14em] mb-2.5">
                   Eventi in calendario
                 </h3>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2.5">
                   {eventiCatalogo.map((ev) => (
-                    <div key={ev.id} className="bg-gray-50 rounded-xl border border-gray-100 overflow-hidden">
-                      <div className="p-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-gray-800 text-sm">{ev.nome}</div>
-                            {ev.luogo && (
-                              <div className="text-xs text-gray-400 mt-0.5">{ev.luogo}</div>
-                            )}
-                            {ev.percorsi?.length > 0 && (
-                              <div className="text-xs text-gray-500 mt-2 flex flex-col gap-1.5">
-                                {ev.percorsi.map((p, i) => (
-                                  <div key={i} className="flex flex-wrap items-center gap-1.5">
-                                    <span className="font-medium text-gray-700">
-                                      {p.nome !== 'Unico' && p.nome ? p.nome + ' · ' : ''}
-                                      {p.km} km{p.dislivello ? ` / ${p.dislivello} m ↑` : ''}
+                    <div key={ev.id} className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-3.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="font-semibold text-[#141512] text-sm">{ev.nome}</div>
+                          {ev.luogo && (
+                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] mt-0.5">
+                              {ev.luogo}
+                            </div>
+                          )}
+                          {ev.percorsi?.length > 0 && (
+                            <div className="mt-2.5 flex flex-col gap-1.5">
+                              {ev.percorsi.map((p, i) => (
+                                <div key={i} className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-mono text-[11px] tabular-nums text-[#141512]">
+                                    {p.nome !== 'Unico' && p.nome ? `${p.nome} · ` : ''}
+                                    {p.km} KM{p.dislivello ? ` · +${p.dislivello} M` : ''}
+                                  </span>
+                                  {p.tipologia && (
+                                    <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] bg-[#1F3A2E]/10 text-[#1F3A2E] border border-[#1F3A2E]/25 rounded-[2px] px-1.5 py-0.5 whitespace-nowrap">
+                                      {p.tipologia}
                                     </span>
-                                    {p.tipologia && (
-                                      <span className="text-[10px] bg-orange-50 text-orange-600 border border-orange-100 rounded px-1.5 py-0.5 whitespace-nowrap">
-                                        {p.tipologia}
-                                      </span>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex flex-col items-end gap-2 shrink-0">
-                            {ev.immagine_url && (
-                              <button onClick={() => setImgIngrandita(ev.immagine_url!)}>
-                                <img
-                                  src={ev.immagine_url}
-                                  alt={ev.nome}
-                                  className="w-16 h-16 object-cover rounded-lg border border-gray-200 hover:opacity-80 transition-opacity"
-                                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-                                />
-                              </button>
-                            )}
-                          </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                        {ev.url && (
-                          <a
-                            href={ev.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-500 hover:underline mt-2 inline-block"
-                          >
-                            Sito ufficiale →
-                          </a>
+
+                        {ev.immagine_url && (
+                          <button onClick={() => setImgIngrandita(ev.immagine_url!)} className="shrink-0 cursor-pointer">
+                            <img
+                              src={ev.immagine_url}
+                              alt={ev.nome}
+                              className="w-16 h-16 object-cover rounded-[2px] border border-[#D8D4C9] hover:opacity-80 transition-opacity"
+                              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                            />
+                          </button>
                         )}
                       </div>
+
+                      {ev.url && (
+                        <a
+                          href={ev.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#1F3A2E] hover:text-[#141512] mt-2.5 inline-block"
+                        >
+                          Sito ufficiale ↗
+                        </a>
+                      )}
                     </div>
                   ))}
                 </div>

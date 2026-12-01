@@ -109,126 +109,160 @@ export default async function HomePage() {
       return a.data.localeCompare(b.data)
     }),
     ...listaLiberi,
-
   ]
 
+  // Costruisce voci di navigazione numerate in stile Neo-Swiss
+  const menuItems: { href: string; label: string; meta: string; accent?: 'pine' | 'rust' }[] = [
+    { href: '/classifica', label: 'Classifica generale', meta: 'Ranking' },
+  ]
+  if (user) {
+    if (atletaId) {
+      menuItems.push({ href: `/atleta/${atletaId}`, label: 'La mia scheda', meta: 'Profilo' })
+    }
+    menuItems.push({ href: '/miei-eventi', label: 'I miei eventi', meta: 'Storico' })
+    menuItems.push({ href: '/calendario', label: 'Il mio calendario', meta: 'Mese' })
+    if (!atletaId) {
+      menuItems.push({ href: '/collega-profilo', label: 'Collega il tuo profilo atleta', meta: 'Richiesto', accent: 'rust' })
+    }
+    if (admin) {
+      menuItems.push({ href: '/admin', label: 'Pannello amministrazione', meta: 'Admin', accent: 'pine' })
+    }
+  } else {
+    menuItems.push({ href: '/login', label: 'Accedi o seleziona atleta', meta: 'Account' })
+  }
+
   return (
-    <main className="min-h-screen flex flex-col items-center px-4 pt-0 overflow-hidden">
+    <main className="min-h-screen flex flex-col">
+      {/* Hairline structural top bar */}
+      <div className="bb-stripe w-full h-[3px] shrink-0" />
 
-      {/* Header hero con blocchi geometrici diagonali */}
-      <div className="w-full relative overflow-hidden" style={{ minHeight: 220 }}>
-        {/* Blocchi colore ispirati alla maglia */}
-        <div className="absolute inset-0" style={{
-          background: 'linear-gradient(108deg, #FF006E 0% 22%, #0055CC 22% 42%, #FF5500 42% 62%, #D8FF00 62% 100%)',
-        }} />
-        {/* Sovrapposizione scura per leggibilità */}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(10,10,10,0.85) 100%)' }} />
+      {/* ── Editorial Masthead ─────────────────────────────────────────── */}
+      <header className="w-full relative overflow-hidden bg-[#FAF9F6] border-b border-[#D8D4C9]">
+        {/* Sottile motivo topografico outdoor in filigrana */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 800 220"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.06] text-[#141512]"
+        >
+          <path d="M-40 185 C 120 130, 210 195, 380 120 C 520 55, 640 140, 840 70" stroke="currentColor" strokeWidth="1" />
+          <path d="M-40 160 C 140 95, 230 165, 400 88 C 540 24, 650 110, 840 42" stroke="currentColor" strokeWidth="1" />
+          <path d="M-40 208 C 130 165, 250 210, 420 155 C 570 105, 670 175, 840 118" stroke="currentColor" strokeWidth="1" />
+        </svg>
 
-        {/* Rombi decorativi */}
-        <div className="absolute top-4 right-4 w-16 h-16 rotate-45 opacity-20" style={{ background: '#D8FF00' }} />
-        <div className="absolute bottom-6 left-6 w-10 h-10 rotate-12 opacity-15" style={{ background: '#FF006E' }} />
-        <div className="absolute top-10 right-20 w-6 h-6 rotate-45 opacity-25" style={{ background: '#fff' }} />
-
-        {/* Contenuto header */}
-        <div className="relative z-10 flex flex-col items-center justify-center pt-10 pb-8 px-4 text-center">
-          <div className="inline-flex items-center gap-2 mb-3">
-            <div className="w-3 h-3 rounded-full" style={{ background: '#FF006E' }} />
-            <div className="w-3 h-3 rounded-full" style={{ background: '#0055CC' }} />
-            <div className="w-3 h-3 rounded-full" style={{ background: '#FF5500' }} />
-            <div className="w-3 h-3 rounded-full" style={{ background: '#D8FF00' }} />
+        <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 pt-6 pb-8">
+          {/* Top coordinate / metadata bar */}
+          <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E5E1D8]">
+            <span className="bb-eyebrow flex items-center gap-2">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#1F3A2E]" />
+              BRONTOLOBIKE CYCLING CLUB
+            </span>
+            <span className="bb-eyebrow">
+              STAGIONE {annoStagione}
+            </span>
           </div>
-          <h1 className="text-5xl font-black tracking-tight leading-none mb-1 bb-text-gradient drop-shadow-lg">
-            BrontoloBike
+
+          {/* Editorial Title */}
+          <h1 className="text-[40px] sm:text-[52px] font-semibold tracking-[-0.045em] leading-[0.94] text-[#141512] uppercase">
+            Brontolo<span className="font-light text-[#5C5E56]">Bike</span>
           </h1>
-          <p className="text-xs font-bold tracking-[0.25em] uppercase mt-2"
-             style={{ color: 'rgba(255,255,255,0.55)' }}>
-            Campionato Sociale {annoStagione}
-          </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs sm:text-[13px] text-[#5C5E56] tracking-[-0.01em]">
+              Campionato Sociale · Registro uscite, eventi &amp; classifiche
+            </p>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8C8E85]">
+              {listaConData.length} Eventi · {listaLiberi.length} Permanenti
+            </span>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Contenuto principale */}
-      <div className="w-full max-w-sm -mt-2 pb-10">
+      {/* ── Contenuto principale ───────────────────────────────────────── */}
+      <div className="w-full max-w-xl mx-auto px-4 sm:px-6 py-7 pb-14 flex-1">
 
-        {/* Pulsante principale */}
+        {/* Primary CTA */}
         <Link
           href="/registra"
-          className="bb-btn-primary w-full py-4 rounded-2xl text-center block text-base mb-3 shadow-lg"
-          style={{ boxShadow: '0 0 24px rgba(255,85,0,0.35)' }}
+          className="bb-btn-primary w-full px-5 py-4 flex items-center justify-between text-xs sm:text-[13px] mb-5"
         >
-          🚴 Registra evento
+          <span className="flex items-center gap-3">
+            <span className="font-mono text-[10px] tracking-[0.14em] text-[#A8B5AD]">00</span>
+            <span>Registra evento</span>
+          </span>
+          <span className="font-mono text-sm leading-none">→</span>
         </Link>
 
-        {/* Card menu secondario */}
-        <div className="bb-card rounded-2xl p-4 flex flex-col gap-2 mb-4">
-          <Link href="/classifica" className="bb-btn-outline w-full py-3 rounded-xl text-center block text-sm">
-            Classifica
-          </Link>
-
-          {user ? (
-            <>
-              {atletaId && (
-                <Link href={`/atleta/${atletaId}`} className="bb-btn-outline w-full py-3 rounded-xl text-center block text-sm">
-                  La mia scheda
-                </Link>
-              )}
-              <Link href="/miei-eventi" className="bb-btn-outline w-full py-3 rounded-xl text-center block text-sm">
-                I miei eventi
-              </Link>
-              <Link href="/calendario" className="bb-btn-outline w-full py-3 rounded-xl text-center block text-sm">
-                Il mio calendario
-              </Link>
-              {!atletaId && (
-                <Link
-                  href="/collega-profilo"
-                  className="w-full py-3 rounded-xl text-center block text-sm font-semibold transition-all"
-                  style={{ border: '1.5px solid #D8FF00', color: '#D8FF00', background: 'rgba(216,255,0,0.06)' }}
+        {/* Swiss Index Menu */}
+        <nav aria-label="Menu principale" className="bb-card mb-4 divide-y divide-[#EAE6DD]">
+          {menuItems.map((item, idx) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`group flex items-center justify-between px-4 py-3.5 transition-colors ${
+                item.accent === 'rust'
+                  ? 'bg-[#F7EAE6]/60 hover:bg-[#F7EAE6]'
+                  : item.accent === 'pine'
+                  ? 'bg-[#1F3A2E]/[0.04] hover:bg-[#1F3A2E]/[0.08]'
+                  : 'hover:bg-[#FAF9F6]'
+              }`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="font-mono text-[11px] tabular-nums text-[#8C8E85] w-5 shrink-0">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span
+                  className={`text-[14px] font-medium tracking-[-0.01em] truncate ${
+                    item.accent === 'rust'
+                      ? 'text-[#C24626]'
+                      : item.accent === 'pine'
+                      ? 'text-[#1F3A2E]'
+                      : 'text-[#141512]'
+                  }`}
                 >
-                  Collega il tuo profilo atleta
-                </Link>
-              )}
-              {admin && (
-                <Link
-                  href="/admin"
-                  className="w-full py-3 rounded-xl text-center block text-sm font-bold transition-all"
-                  style={{
-                    border: '1.5px solid #D8FF00',
-                    color: '#D8FF00',
-                    background: 'rgba(216,255,0,0.07)',
-                    letterSpacing: '0.05em',
-                  }}
-                >
-                  ⚙️ Pannello Admin
-                </Link>
-              )}
-            </>
-          ) : (
-            <Link href="/login" className="bb-btn-outline w-full py-3 rounded-xl text-center block text-sm">
-              Accedi
+                  {item.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0 ml-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85] hidden sm:inline">
+                  {item.meta}
+                </span>
+                <span className="font-mono text-xs text-[#8C8E85] group-hover:text-[#141512] group-hover:translate-x-0.5 transition-all">
+                  ↗
+                </span>
+              </div>
             </Link>
-          )}
-        </div>
+          ))}
+        </nav>
 
+        {/* Session bar */}
         {user && (
-          <form action="/auth/logout" method="POST" className="text-center mb-6">
-            <button type="submit" className="text-xs transition-colors bb-btn-logout">
-              Esci ({user.email})
+          <form action="/auth/logout" method="POST" className="flex items-center justify-between px-1 mb-8">
+            <span className="font-mono text-[10px] tracking-[0.06em] text-[#8C8E85] truncate max-w-[75%]">
+              {user.email}
+            </span>
+            <button
+              type="submit"
+              className="font-mono text-[10px] uppercase tracking-[0.14em] bb-btn-logout cursor-pointer"
+            >
+              Esci ×
             </button>
           </form>
         )}
 
-        {/* ── Lista eventi ─────────────────────────────────────────────── */}
-        <div className="bb-card rounded-2xl p-4">
-          <HomeEventiList eventi={tuttiEventi} />
-        </div>
+        {/* ── Directory Eventi ─────────────────────────────────────────── */}
+        <section className="mt-6">
+          <div className="border-t-2 border-[#141512] pt-4">
+            <HomeEventiList eventi={tuttiEventi} />
+          </div>
+        </section>
 
-        {/* Decorazione geometrica bottom */}
-        <div className="flex justify-center gap-3 mt-8 opacity-20">
-          <div className="w-10 h-3 rounded-full rotate-12" style={{ background: '#FF006E' }} />
-          <div className="w-10 h-3 rounded-full -rotate-6" style={{ background: '#0055CC' }} />
-          <div className="w-10 h-3 rounded-full rotate-3"  style={{ background: '#FF5500' }} />
-          <div className="w-10 h-3 rounded-full -rotate-12" style={{ background: '#D8FF00' }} />
-        </div>
+        {/* Colophon editoriale */}
+        <footer className="mt-10 pt-5 border-t border-[#D8D4C9] flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8E85]">
+          <span>BrontoloBike · {annoStagione}</span>
+          <span>Road · Gravel · Randonnée</span>
+        </footer>
       </div>
     </main>
   )

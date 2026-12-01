@@ -16,39 +16,37 @@ export default function NavBar({ backHref }: Props) {
   }
 
   return (
-    <div
-      className="w-full flex items-center justify-between px-4 py-2 shrink-0"
-      style={{ background: 'rgba(10,10,10,0.75)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}
-    >
-      <button
-        onClick={goBack}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95"
-        style={{
-          background: 'rgba(216,255,0,0.08)',
-          color: '#D8FF00',
-          border: '1px solid rgba(216,255,0,0.22)',
-        }}
-      >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path d="M9 2L4 7L9 12" stroke="#D8FF00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        Indietro
-      </button>
+    <header className="w-full shrink-0 bg-[#F3F1EC]/95 backdrop-blur-sm border-b border-[#D8D4C9] sticky top-0 z-30">
+      <div className="max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-6 h-12">
+        <button
+          onClick={goBack}
+          className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[#141512] hover:text-[#1F3A2E] transition-colors cursor-pointer py-1"
+        >
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+          </svg>
+          Indietro
+        </button>
 
-      <Link
-        href="/"
-        aria-label="Home"
-        className="flex items-center justify-center w-9 h-9 rounded-xl transition-all active:scale-95"
-        style={{
-          background: 'rgba(255,0,110,0.1)',
-          border: '1px solid rgba(255,0,110,0.25)',
-        }}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M3 12L12 3L21 12" stroke="#FF006E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M5 10V20C5 20.55 5.45 21 6 21H9V15H15V21H18C18.55 21 19 20.55 19 20V10" stroke="#FF006E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </Link>
-    </div>
+        <Link
+          href="/"
+          aria-label="Home BrontoloBike"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#141512] hover:text-[#1F3A2E] transition-colors"
+        >
+          BRONTOLOBIKE
+        </Link>
+
+        <Link
+          href="/"
+          aria-label="Home"
+          className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] transition-colors py-1"
+        >
+          Index
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
+          </svg>
+        </Link>
+      </div>
+    </header>
   )
 }

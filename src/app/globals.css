@@ -1,92 +1,141 @@
 @import "tailwindcss";
 
-/* ── BrontoloBike Design System — Palette maglia ────────────────────────── */
-:root {
-  --bb-yellow: #D8FF00;   /* giallo neon maglia */
-  --bb-pink:   #FF006E;   /* fucsia maglia */
-  --bb-blue:   #0055CC;   /* blu elettrico maglia */
-  --bb-orange: #FF5500;   /* arancio maglia */
-  --bb-black:  #0A0A0A;   /* nero pantaloncini */
+@theme inline {
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Sfondo globale scuro stile sportivo */
+/* ── BrontoloBike Design System — Outdoor Editorial Minimalism / Neo-Swiss ── */
+:root {
+  --bb-canvas: #F3F1EC;         /* archival chalk / warm limestone */
+  --bb-surface: #FFFFFF;        /* crisp editorial card */
+  --bb-surface-soft: #FAF9F6;   /* subtle warm bone */
+  --bb-surface-alt: #EAE6DD;    /* gravel stone tint */
+  --bb-ink: #141512;            /* deep obsidian ink */
+  --bb-ink-muted: #5C5E56;      /* slate olive secondary */
+  --bb-ink-faint: #8C8E85;      /* technical coordinate grey */
+  --bb-border: #D8D4C9;         /* Swiss grid hairline */
+  --bb-border-strong: #141512;  /* structural black rule */
+
+  /* Signature outdoor accents */
+  --bb-pine: #1F3A2E;           /* alpine pine green */
+  --bb-pine-hover: #162B22;
+  --bb-rust: #C24626;           /* signal terracotta / ochre */
+  --bb-rust-soft: #F7EAE6;
+  --bb-slate: #2E4A62;          /* alpine slate blue */
+  --bb-moss: #3A5A40;           /* moss green */
+  --bb-ochre: #8C6239;          /* saddle ochre */
+}
+
+/* Sfondo globale — carta editoriale outdoor con leggerissima griglia tecnica */
 .bb-bg {
-  background-color: #0f0f0f;
+  background-color: var(--bb-canvas);
   background-image:
-    radial-gradient(ellipse 70% 50% at 100% 0%,   rgba(216,255,0,0.08)  0%, transparent 65%),
-    radial-gradient(ellipse 60% 40% at 0%   100%, rgba(255,0,110,0.07)  0%, transparent 65%),
-    radial-gradient(ellipse 50% 40% at 50%  50%,  rgba(0,85,204,0.05)   0%, transparent 70%);
+    linear-gradient(to right, rgba(20, 21, 18, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 21, 18, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--bb-ink);
   min-height: 100vh;
 }
 
-/* Striscia header diagonale multi-colore */
+/* Sottile barra top Neo-Swiss */
 .bb-stripe {
-  background: linear-gradient(105deg,
-    var(--bb-pink)   0%   18%,
-    var(--bb-blue)   18%  36%,
-    var(--bb-orange) 36%  54%,
-    var(--bb-yellow) 54%  100%
-  );
+  background: var(--bb-ink);
 }
 
-/* Gradiente testo logo */
+/* Titoli editoriali ad alto contrasto */
 .bb-text-gradient {
-  background: linear-gradient(105deg, var(--bb-pink) 0%, var(--bb-orange) 45%, var(--bb-yellow) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--bb-ink);
 }
 
-/* Pulsante primario neon */
+/* Label tecnica monospace */
+.bb-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bb-ink-muted);
+}
+
+/* Dati tabulari monospace (km, dislivello, punti, date) */
+.bb-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pulsante primario — nero inchiostro / pino alpino editoriale */
 .bb-btn-primary {
-  background: linear-gradient(105deg, var(--bb-pink) 0%, var(--bb-orange) 100%);
-  color: #fff;
-  font-weight: 700;
-  transition: filter 0.15s, transform 0.1s;
+  background-color: var(--bb-ink);
+  color: #FAF9F6;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--bb-ink);
+  border-radius: 2px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
 }
 .bb-btn-primary:hover {
-  filter: brightness(1.15);
-  transform: translateY(-1px);
+  background-color: var(--bb-pine);
+  border-color: var(--bb-pine);
 }
-.bb-btn-primary:active { transform: translateY(0); }
+.bb-btn-primary:active {
+  transform: translateY(1px);
+}
 
-/* Pulsante outline su dark */
+/* Pulsante outline Neo-Swiss */
 .bb-btn-outline {
-  border: 1.5px solid rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.85);
-  font-weight: 600;
-  background: rgba(255,255,255,0.04);
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  border: 1px solid var(--bb-border);
+  color: var(--bb-ink);
+  font-weight: 500;
+  background: var(--bb-surface);
+  border-radius: 2px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .bb-btn-outline:hover {
-  border-color: var(--bb-yellow);
-  color: var(--bb-yellow);
-  background: rgba(216,255,0,0.06);
+  border-color: var(--bb-ink);
+  background: var(--bb-surface-soft);
 }
 
-/* Card dark (menu home) */
+/* Card editoriale */
 .bb-card {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.09);
-  backdrop-filter: blur(8px);
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+  border-radius: 2px;
 }
 
-/* Card contenuto pagine interne — sfondo chiaro per compatibilità testo */
+/* Card contenuto pagine interne */
 .bb-card-content {
-  background: #ffffff;
-  border: 1px solid rgba(0,0,0,0.07);
-  border-radius: 1rem;
-  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+  border-radius: 2px;
+}
+
+/* Input editoriale standard */
+.bb-input {
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+  border-radius: 2px;
+  color: var(--bb-ink);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.bb-input:focus {
+  outline: none;
+  border-color: var(--bb-ink);
+  background: #FFFFFF;
 }
 
 /* Bottone logout */
 .bb-btn-logout {
-  color: rgba(255,255,255,0.25);
+  color: var(--bb-ink-faint);
+  transition: color 0.15s ease;
 }
-.bb-btn-logout:hover { color: #FF006E; }
+.bb-btn-logout:hover {
+  color: var(--bb-rust);
+}
 
 /* Placeholder */
 ::placeholder {
-  color: #6b7280;
+  color: #9A9C94;
   opacity: 1;
 }

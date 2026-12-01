@@ -8,7 +8,7 @@ type Props = {
   apiPallini?: '/api/eventi-calendario' | '/api/calendario-club'
 }
 
-const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']
+const GIORNI = ['LU', 'MA', 'ME', 'GI', 'VE', 'SA', 'DO']
 const MESI = [
   'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
   'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre',
@@ -16,15 +16,15 @@ const MESI = [
 
 function colorePerTipologia(tipologia: string): string {
   const t = tipologia.toLowerCase()
-  if (t.includes('gravel') || t.includes('brevetto permanente gravel')) return '#D8FF00'
-  if (t.includes('mtb'))                                                  return '#22c55e'
-  if (t.includes('randonn') || t.includes('brevetto permanente strada') || t.includes('percorso con credenziale')) return '#3b82f6'
-  if (t.includes('gran') || t.includes('fondo') || t.includes('crit'))   return '#FF5500'
-  if (t.includes('trail'))                                                return '#a855f7'
-  if (t.includes('ciclocross'))                                           return '#ef4444'
-  if (t.includes('pedalata'))                                             return '#14b8a6'
-  if (t.includes('uva fragola') || t.includes('brontolo') || t.includes('camp')) return '#FF006E'
-  return '#9ca3af' // grigio default
+  if (t.includes('gravel') || t.includes('brevetto permanente gravel')) return '#3A5A40'
+  if (t.includes('mtb'))                                                  return '#2F4F3E'
+  if (t.includes('randonn') || t.includes('brevetto permanente strada') || t.includes('percorso con credenziale')) return '#2E4A62'
+  if (t.includes('gran') || t.includes('fondo') || t.includes('crit'))   return '#1F3A2E'
+  if (t.includes('trail'))                                                return '#9A4326'
+  if (t.includes('ciclocross'))                                           return '#6B4E3D'
+  if (t.includes('pedalata'))                                             return '#7A683B'
+  if (t.includes('uva fragola') || t.includes('brontolo') || t.includes('camp')) return '#C24626'
+  return '#8C8E85'
 }
 
 export default function Calendario({ onDataSelezionata, dataSelezionata, apiPallini = '/api/eventi-calendario' }: Props) {
@@ -73,35 +73,39 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
   const oggiStr = oggi.toISOString().split('T')[0]
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+    <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 mb-4">
       {/* Header mese */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E4E0D6]">
         <button
           onClick={mesePrecedente}
-          className="text-gray-500 hover:text-gray-800 px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EAE6DD] rounded-[2px] transition-colors cursor-pointer"
+          aria-label="Mese precedente"
         >
-          ‹
+          ←
         </button>
-        <span className="font-semibold text-gray-800 text-sm">
+        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#141512]">
           {MESI[mese]} {anno}
         </span>
         <button
           onClick={meseSuccessivo}
-          className="text-gray-500 hover:text-gray-800 px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EAE6DD] rounded-[2px] transition-colors cursor-pointer"
+          aria-label="Mese successivo"
         >
-          ›
+          →
         </button>
       </div>
 
       {/* Intestazione giorni */}
-      <div className="grid grid-cols-7 mb-1">
+      <div className="grid grid-cols-7 mb-1.5">
         {GIORNI.map((g) => (
-          <div key={g} className="text-center text-xs text-gray-400 font-medium py-1">{g}</div>
+          <div key={g} className="text-center font-mono text-[10px] tracking-[0.12em] text-[#8C8E85] py-1">
+            {g}
+          </div>
         ))}
       </div>
 
       {/* Griglia giorni */}
-      <div className="grid grid-cols-7 gap-y-1">
+      <div className="grid grid-cols-7 gap-1">
         {griglia.map((giorno, i) => {
           if (!giorno) return <div key={i} />
 
@@ -116,17 +120,17 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
             <button
               key={i}
               onClick={() => onDataSelezionata(isSelezionato ? '' : dataStr)}
-              className={`relative flex flex-col items-center justify-center h-9 w-full rounded-lg text-sm font-medium transition-colors
-                ${isSelezionato ? 'bg-orange-500 text-white' : ''}
-                ${isOggi && !isSelezionato ? 'border border-orange-400 text-orange-500' : ''}
-                ${!isSelezionato && !isOggi ? 'text-gray-800 hover:bg-orange-50' : ''}
+              className={`relative flex flex-col items-center justify-center h-9 w-full rounded-[2px] font-mono text-xs tabular-nums transition-colors cursor-pointer
+                ${isSelezionato ? 'bg-[#141512] text-[#FAF9F6] font-semibold' : ''}
+                ${isOggi && !isSelezionato ? 'border border-[#C24626] text-[#C24626] font-semibold bg-white' : ''}
+                ${!isSelezionato && !isOggi ? 'text-[#141512] hover:bg-[#EAE6DD]' : ''}
               `}
             >
               {giorno}
               {haEventi && (
                 <span
                   className="absolute bottom-1 w-1.5 h-1.5 rounded-full"
-                  style={{ background: isSelezionato ? '#fff' : colore }}
+                  style={{ background: isSelezionato ? '#FAF9F6' : colore }}
                 />
               )}
             </button>
@@ -137,7 +141,7 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
       {dataSelezionata && (
         <button
           onClick={() => onDataSelezionata('')}
-          className="mt-3 text-xs text-gray-400 hover:text-gray-600 w-full text-center"
+          className="mt-3 pt-2.5 border-t border-[#E4E0D6] font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] w-full text-center cursor-pointer"
         >
           × Rimuovi filtro data
         </button>

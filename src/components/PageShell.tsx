@@ -2,39 +2,47 @@ import NavBar from '@/components/NavBar'
 
 type Props = {
   title: string
+  eyebrow?: string
   backHref?: string
+  wide?: boolean
   children: React.ReactNode
   actions?: React.ReactNode
 }
 
-export default function PageShell({ title, backHref, children, actions }: Props) {
+export default function PageShell({ title, eyebrow, backHref, wide = false, children, actions }: Props) {
+  const containerClass = wide ? 'max-w-5xl' : 'max-w-xl'
+
   return (
     <div className="min-h-screen flex flex-col">
+      {/* Hairline top rule */}
+      <div className="bb-stripe w-full shrink-0 h-[3px]" />
 
-      {/* Striscia top diagonale multi-colore */}
-      <div className="bb-stripe w-full shrink-0" style={{ height: 5 }} />
-
-      {/* Barra navigazione: ← Indietro + 🏠 Home */}
+      {/* Top Navigation */}
       <NavBar backHref={backHref} />
 
-      {/* Header pagina con solo il titolo */}
-      <div className="w-full px-4 py-3" style={{
-        background: 'linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 100%)',
-        borderBottom: '1px solid rgba(255,255,255,0.07)'
-      }}>
-        <div className="max-w-lg mx-auto flex items-center justify-between">
-          <h1 className="text-lg font-black tracking-tight bb-text-gradient">{title}</h1>
-          {actions && <div>{actions}</div>}
+      {/* Editorial Page Header */}
+      <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#D8D4C9] bg-[#FAF9F6]">
+        <div className={`${containerClass} mx-auto flex items-end justify-between gap-4`}>
+          <div>
+            <div className="bb-eyebrow mb-1.5">
+              {eyebrow ?? 'CAMPIONATO SOCIALE · STAGIONE 2027'}
+            </div>
+            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-none">
+              {title}
+            </h1>
+          </div>
+          {actions && <div className="shrink-0">{actions}</div>}
         </div>
       </div>
 
-      <div className="flex-1 py-6 px-4">
-        <div className="max-w-lg mx-auto">
-          <div className="bb-card-content p-5">
+      {/* Main Content Surface */}
+      <main className="flex-1 py-6 px-4 sm:px-6">
+        <div className={`${containerClass} mx-auto`}>
+          <div className="bb-card-content p-5 sm:p-6">
             {children}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

@@ -8,7 +8,7 @@ import PageShell from '@/components/PageShell'
 type AtletaConfronto = { id: string; nome: string; mensile: Record<string, number>; trimestrale: Record<string, number> }
 type AtletaMinimo = { id: string; nome: string }
 
-const COLORI_CONFRONTO = ['#FF5500', '#0055CC', '#D8FF00']
+const COLORI_CONFRONTO = ['#1F3A2E', '#C24626', '#2E4A62']
 
 function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; periodo: 'mensile' | 'trimestrale' }) {
   const MESI_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic']
@@ -38,10 +38,10 @@ function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; peri
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 160 }}>
-      {/* Griglia */}
+      {/* Griglia hairline */}
       {[0.25, 0.5, 0.75, 1].map((f) => {
         const y = PAD_T + chartH * (1 - f)
-        return <line key={f} x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#f0f0f0" strokeWidth="1" />
+        return <line key={f} x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#EAE6DD" strokeWidth="1" />
       })}
 
       {labels.map((label, gi) => {
@@ -56,16 +56,16 @@ function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; peri
               const y = PAD_T + chartH - barH
               return (
                 <g key={a.id}>
-                  <rect x={x} y={y} width={barW} height={Math.max(barH, 1)} fill={COLORI_CONFRONTO[ai]} rx="2" opacity={val === 0 ? 0.15 : 1} />
+                  <rect x={x} y={y} width={barW} height={Math.max(barH, 1)} fill={COLORI_CONFRONTO[ai]} rx="1" opacity={val === 0 ? 0.15 : 1} />
                   {val > 0 && barH > 14 && (
-                    <text x={x + barW / 2} y={y + 10} textAnchor="middle" fontSize="7" fill="#fff" fontWeight="600">
+                    <text x={x + barW / 2} y={y + 10} textAnchor="middle" fontSize="7" fill="#FAF9F6" fontWeight="600">
                       {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                     </text>
                   )}
                 </g>
               )
             })}
-            <text x={cx} y={H - 6} textAnchor="middle" fontSize="8" fill="#9ca3af">
+            <text x={cx} y={H - 6} textAnchor="middle" fontSize="8" fill="#8C8E85" fontFamily="monospace">
               {labelDisplay(label)}
             </text>
           </g>
@@ -92,7 +92,7 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
         setTuttiAtleti(lista)
       })
       .catch(() => {})
-  }, [atletaId])
+  }, [atletaId, categoria])
 
   const caricaConfronto = useCallback(async () => {
     const ids = [atletaId, ...selezionati.filter(Boolean)]
@@ -110,19 +110,19 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
   const atletiDaVisualizzare = dati ?? [{ id: atletaId, nome: atletaNome, mensile: {}, trimestrale: {} }]
 
   return (
-    <div className="mt-4 pt-4 border-t border-gray-100">
-      <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Confronto atleti</div>
+    <div>
+      <div className="bb-eyebrow mb-3">Confronto atleti</div>
 
       {/* Legenda colori */}
-      <div className="flex flex-wrap gap-2 mb-3">
+      <div className="flex flex-wrap gap-3 mb-3">
         {[atletaNome, selezionati[0], selezionati[1]].map((nome, i) => {
           if (!nome && i > 0) return null
           const label = nome ? tuttiAtleti.find((a) => a.id === nome)?.nome ?? (i === 0 ? nome : '') : ''
           const display = i === 0 ? atletaNome : label
           if (!display) return null
           return (
-            <div key={i} className="flex items-center gap-1 text-xs text-gray-600">
-              <span className="w-3 h-3 rounded-sm inline-block" style={{ background: COLORI_CONFRONTO[i] }} />
+            <div key={i} className="flex items-center gap-1.5 text-xs text-[#5C5E56]">
+              <span className="w-2.5 h-2.5 rounded-[1px] inline-block" style={{ background: COLORI_CONFRONTO[i] }} />
               <span>{display}</span>
             </div>
           )
@@ -140,9 +140,9 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
               nuovo[i] = e.target.value
               setSelezionati(nuovo)
             }}
-            className="text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-700 bg-white focus:outline-none focus:border-orange-400"
+            className="bb-input text-sm px-3 py-2"
           >
-            <option value="">— Atleta {i + 1} —</option>
+            <option value="">— Seleziona atleta {i + 1} —</option>
             {tuttiAtleti
               .filter((a) => a.id !== selezionati[i === 0 ? 1 : 0])
               .map((a) => (
@@ -153,13 +153,13 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
       </div>
 
       {/* Toggle periodo */}
-      <div className="flex gap-1 mb-3 bg-gray-100 rounded-lg p-1">
+      <div className="grid grid-cols-2 border border-[#141512] rounded-[2px] overflow-hidden mb-3 bg-[#FAF9F6]">
         {(['trimestrale', 'mensile'] as const).map((p) => (
           <button
             key={p}
             onClick={() => setPeriodo(p)}
-            className={`flex-1 text-xs font-medium py-1.5 rounded-md transition-colors capitalize ${
-              periodo === p ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500'
+            className={`font-mono text-[10px] uppercase tracking-[0.12em] py-2 transition-colors cursor-pointer ${
+              periodo === p ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
             }`}
           >
             {p}
@@ -171,7 +171,7 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
       <button
         onClick={caricaConfronto}
         disabled={!selezionati[0] && !selezionati[1]}
-        className="w-full text-sm font-semibold bg-orange-500 text-white rounded-xl py-2 mb-4 disabled:opacity-40 disabled:cursor-not-allowed active:bg-orange-600 transition-colors"
+        className="bb-btn-primary w-full text-xs py-2.5 mb-4 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
         {loading ? 'Caricamento...' : 'Confronta'}
       </button>
@@ -225,20 +225,27 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
   }, [atletaId])
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center text-sm text-gray-400">
-      Caricamento...
-    </div>
+    <PageShell title="Scheda atleta" eyebrow="PROFILO" backHref="/classifica">
+      <div className="py-12 text-center font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85]">
+        Caricamento...
+      </div>
+    </PageShell>
   )
 
   if (errore || !scheda) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center text-sm text-gray-400">
-      Atleta non trovato. <Link href="/" className="ml-2 text-orange-500 hover:underline">← Home</Link>
-    </div>
+    <PageShell title="Atleta non trovato" eyebrow="PROFILO" backHref="/classifica">
+      <div className="py-10 text-center text-sm text-[#5C5E56]">
+        Atleta non trovato.{' '}
+        <Link href="/" className="font-mono text-xs uppercase tracking-[0.1em] text-[#1F3A2E] underline ml-1">
+          ← Home
+        </Link>
+      </div>
+    </PageShell>
   )
 
   const { atleta, puntiTotali, posizione, finisher, progressione, sogliaFinisher, isMe, canSeeEvents, eventi, scadenza } = scheda
   const anno = new Date().getFullYear()
-  const categoriaLabel = atleta.categoria === 'AMATORI' ? 'Amatori TEST' : 'Cicloturisti TEST'
+  const categoriaLabel = atleta.categoria === 'AMATORI' ? 'Amatori' : 'Cicloturisti'
 
   // Statistiche aggregate
   const eventiOrdinati = [...(eventi ?? [])].sort((a, b) => a.data.localeCompare(b.data))
@@ -278,8 +285,8 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 100 }}>
         {/* Linea soglia finisher */}
         <line x1={PAD} y1={sogliaNormY} x2={W - PAD_R + 4} y2={sogliaNormY}
-          stroke={giaFinisher ? '#22c55e' : '#d1d5db'} strokeWidth="1.5" strokeDasharray="4 3" />
-        <text x={W - PAD_R + 7} y={sogliaNormY + 4} fontSize="9" fill={giaFinisher ? '#22c55e' : '#9ca3af'} fontWeight="600">
+          stroke={giaFinisher ? '#1F3A2E' : '#C8C4B8'} strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x={W - PAD_R + 7} y={sogliaNormY + 3} fontSize="8.5" fill={giaFinisher ? '#1F3A2E' : '#8C8E85'} fontFamily="monospace" fontWeight="600">
           {(sogliaFinisher / 1000).toFixed(0)}K
         </text>
 
@@ -287,201 +294,228 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
         {puntiCumulativi.length > 1 && (
           <polygon
             points={`${toX(0)},${H - PAD} ${pts.join(' ')} ${toX(puntiCumulativi.length - 1)},${H - PAD}`}
-            fill="rgba(255,85,0,0.08)"
+            fill="rgba(31,58,46,0.08)"
           />
         )}
 
         {/* Linea punti */}
-        <polyline points={pts.join(' ')} fill="none" stroke="#FF5500"
-          strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points={pts.join(' ')} fill="none" stroke="#1F3A2E"
+          strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" />
 
         {/* Punto finale */}
-        <circle cx={lastPt[0]} cy={lastPt[1]} r="4" fill="#FF5500" />
+        <circle cx={lastPt[0]} cy={lastPt[1]} r="3.5" fill="#C24626" />
       </svg>
     )
   }
 
   return (
-    <PageShell title="" backHref="/classifica">
-      <div>
-
-        {/* Card principale */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-4">
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">{atleta.nome}</h1>
-              <div className="text-sm text-gray-500 mt-0.5">
-                {categoriaLabel}
-                {atleta.numero_tessera && (
-                  <span className="ml-2 text-gray-400">· Tessera {atleta.numero_tessera}</span>
-                )}
-                {isMe && atleta.data_nascita && (
-                  <span className="ml-2 text-gray-400">
-                    · Nato/a il {new Date(atleta.data_nascita + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </span>
-                )}
-              </div>
-            </div>
-            {finisher && (
-              <span className="bg-orange-100 text-orange-600 text-xs font-bold px-3 py-1 rounded-full border border-orange-200">
-                FINISHER
+    <PageShell
+      title={atleta.nome}
+      eyebrow={`SCHEDA ATLETA · ${categoriaLabel.toUpperCase()}`}
+      backHref="/classifica"
+      actions={
+        finisher ? (
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#1F3A2E] text-[#FAF9F6] px-2.5 py-1 rounded-[2px]">
+            Finisher
+          </span>
+        ) : undefined
+      }
+    >
+      <div className="space-y-6">
+        {/* Meta info tessera / nascita */}
+        {(atleta.numero_tessera || (isMe && atleta.data_nascita)) && (
+          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#5C5E56] pb-3 border-b border-[#EAE6DD]">
+            {atleta.numero_tessera && <span>Tessera #{atleta.numero_tessera}</span>}
+            {isMe && atleta.data_nascita && (
+              <span>
+                Nato/a il {new Date(atleta.data_nascita + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}
               </span>
             )}
           </div>
+        )}
 
-          {/* Punti e posizione */}
-          <div className="flex gap-4 mb-4">
-            <div className="flex-1 bg-gray-50 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-gray-900">{puntiTotali.toLocaleString('it-IT')}</div>
-              <div className="text-xs text-gray-400 mt-0.5">punti {anno}</div>
+        {/* Punti e posizione — Swiss 2-col stat grid */}
+        <div className="grid grid-cols-2 border border-[#D8D4C9] divide-x divide-[#D8D4C9] bg-[#FAF9F6] rounded-[2px]">
+          <div className="p-4 text-center">
+            <div className="font-mono text-2xl font-semibold tabular-nums text-[#141512]">
+              {puntiTotali.toLocaleString('it-IT')}
             </div>
-            <div className="flex-1 bg-gray-50 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-orange-500">#{posizione}</div>
-              <div className="text-xs text-gray-400 mt-0.5">in classifica</div>
+            <div className="bb-eyebrow mt-1">Punti {anno}</div>
+          </div>
+          <div className="p-4 text-center">
+            <div className="font-mono text-2xl font-semibold tabular-nums text-[#C24626]">
+              #{String(posizione).padStart(2, '0')}
+            </div>
+            <div className="bb-eyebrow mt-1">In classifica</div>
+          </div>
+        </div>
+
+        {/* Barra progressione Finisher */}
+        {!finisher ? (
+          <div>
+            <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56] mb-1.5">
+              <span>Progressione Finisher</span>
+              <span className="tabular-nums">
+                {puntiTotali.toLocaleString('it-IT')} / {sogliaFinisher.toLocaleString('it-IT')} PT
+              </span>
+            </div>
+            <div className="w-full bg-[#EAE6DD] h-2 rounded-[1px] overflow-hidden">
+              <div
+                className="bg-[#1F3A2E] h-2 transition-all"
+                style={{ width: `${progressione}%` }}
+              />
+            </div>
+            <div className="font-mono text-[10px] text-[#8C8E85] text-right mt-1.5 tabular-nums">
+              Mancano {(sogliaFinisher - puntiTotali).toLocaleString('it-IT')} PT
             </div>
           </div>
+        ) : (
+          <div className="bg-[#1F3A2E]/[0.07] border border-[#1F3A2E]/30 rounded-[2px] py-2.5 px-3 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[#1F3A2E] font-semibold">
+            Soglia Finisher raggiunta
+          </div>
+        )}
 
-          {/* Barra progressione Finisher */}
-          {!finisher && (
+        {/* Statistiche stagione */}
+        {canSeeEvents && eventi && eventi.length > 0 && (
+          <div className="pt-5 border-t border-[#EAE6DD]">
+            <div className="bb-eyebrow mb-3">Statistiche stagione</div>
+            <div className="grid grid-cols-3 border border-[#D8D4C9] divide-x divide-[#D8D4C9] bg-[#FAF9F6] rounded-[2px] mb-5">
+              <div className="p-3 text-center">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
+                  {kmTotali.toLocaleString('it-IT')}
+                </div>
+                <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85] mt-0.5">
+                  KM totali
+                </div>
+              </div>
+              <div className="p-3 text-center">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
+                  {dislivelloTotale.toLocaleString('it-IT')}
+                </div>
+                <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85] mt-0.5">
+                  M dislivello
+                </div>
+              </div>
+              <div className="p-3 text-center">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
+                  {eventiCompletati}
+                </div>
+                <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85] mt-0.5">
+                  Completati
+                </div>
+              </div>
+            </div>
+
+            {/* Grafico punti cumulativi */}
             <div>
-              <div className="flex justify-between text-xs text-gray-400 mb-1">
-                <span>Progressione Finisher</span>
-                <span>{puntiTotali.toLocaleString('it-IT')} / {sogliaFinisher.toLocaleString('it-IT')} pt</span>
+              <div className="flex items-center justify-between mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">
+                <span>Andamento punti</span>
+                <span>
+                  Target <strong className="text-[#141512]">{sogliaFinisher.toLocaleString('it-IT')} PT</strong>
+                </span>
               </div>
-              <div className="w-full bg-gray-100 rounded-full h-2.5">
-                <div
-                  className="bg-orange-500 h-2.5 rounded-full transition-all"
-                  style={{ width: `${progressione}%` }}
-                />
-              </div>
-              <div className="text-xs text-gray-400 text-right mt-1">
-                mancano {(sogliaFinisher - puntiTotali).toLocaleString('it-IT')} pt
-              </div>
-            </div>
-          )}
-
-          {finisher && (
-            <div className="text-center text-sm text-orange-500 font-semibold mt-1">
-              Soglia Finisher raggiunta! 🎉
-            </div>
-          )}
-
-          {/* Statistiche stagione */}
-          {canSeeEvents && eventi && eventi.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Statistiche stagione</div>
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <div className="text-xl font-bold text-gray-900">{kmTotali.toLocaleString('it-IT')}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">km totali</div>
-                </div>
-                <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <div className="text-xl font-bold text-gray-900">{dislivelloTotale.toLocaleString('it-IT')}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">m dislivello</div>
-                </div>
-                <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <div className="text-xl font-bold text-gray-900">{eventiCompletati}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">completati</div>
-                </div>
-              </div>
-
-              {/* Grafico punti cumulativi */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-gray-400">Andamento punti</span>
-                  <span className="text-xs text-gray-400">
-                    Finisher: <span className="font-semibold text-gray-600">{sogliaFinisher.toLocaleString('it-IT')} pt</span>
-                  </span>
-                </div>
+              <div className="bg-[#FAF9F6] border border-[#E4E0D6] rounded-[2px] p-2">
                 <GraficoPunti />
-                {puntiCumulativi.length >= 2 && (
-                  <div className="flex justify-between text-xs text-gray-300 mt-0.5 mb-3">
-                    <span>{new Date(eventiOrdinati[0].data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</span>
-                    <span>{new Date(eventiOrdinati[eventiOrdinati.length - 1].data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</span>
-                  </div>
-                )}
-
-                {/* Info finisher */}
-                {!finisher ? (
-                  <div className="bg-orange-50 border border-orange-100 rounded-xl p-3 flex flex-col gap-1">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Punti mancanti</span>
-                      <span className="font-bold text-orange-500">{puntiMancanti.toLocaleString('it-IT')} pt</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Ritmo necessario</span>
-                      <span className="font-bold text-orange-500">{puntiSettimanaNecessari.toLocaleString('it-IT')} pt/settimana</span>
-                    </div>
-                    <div className="text-xs text-gray-400 mt-0.5">
-                      Scadenza: {scadenzaDate.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })} · {giorniRimasti} giorni rimanenti
-                    </div>
-                  </div>
-                ) : (
-                  <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-center text-sm font-semibold text-green-600">
-                    Soglia Finisher raggiunta!
-                  </div>
-                )}
               </div>
+              {puntiCumulativi.length >= 2 && (
+                <div className="flex justify-between font-mono text-[10px] text-[#8C8E85] mt-1 mb-3">
+                  <span>{new Date(eventiOrdinati[0].data + 'T12:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}</span>
+                  <span>{new Date(eventiOrdinati[eventiOrdinati.length - 1].data + 'T12:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}</span>
+                </div>
+              )}
+
+              {/* Info finisher */}
+              {!finisher && (
+                <div className="bg-[#FAF9F6] border border-[#D8D4C9] rounded-[2px] p-3.5 flex flex-col gap-1.5 mt-2">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#5C5E56]">Punti mancanti</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#C24626]">
+                      {puntiMancanti.toLocaleString('it-IT')} PT
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#5C5E56]">Ritmo necessario</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#141512]">
+                      {puntiSettimanaNecessari.toLocaleString('it-IT')} PT / sett.
+                    </span>
+                  </div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] pt-1.5 mt-1 border-t border-[#EAE6DD]">
+                    Scadenza {scadenzaDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} · {giorniRimasti} gg rimanenti
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Confronto atleti — solo per l'atleta stesso */}
         {isMe && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-4">
+          <div className="pt-5 border-t border-[#141512]">
             <SezioneConfronto atletaId={atleta.id} atletaNome={atleta.nome} categoria={atleta.categoria} />
           </div>
         )}
 
         {/* Storico eventi — visibile all'atleta e all'admin */}
         {canSeeEvents && eventi && (
-          <div>
-            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-              {isMe ? 'I tuoi eventi' : 'Eventi'} ({eventi.length})
-            </h2>
+          <div className="pt-5 border-t border-[#141512]">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="bb-eyebrow">
+                {isMe ? 'I tuoi eventi' : 'Eventi'}
+              </h2>
+              <span className="font-mono text-[10px] tabular-nums text-[#8C8E85]">
+                {eventi.length}
+              </span>
+            </div>
+
             {eventi.length === 0 ? (
-              <div className="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-400 text-sm">
+              <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-6 text-center text-[#5C5E56] text-xs">
                 Nessun evento registrato ancora.{' '}
-                <Link href="/registra" className="text-orange-500 hover:underline">Registra il primo →</Link>
+                <Link href="/registra" className="font-mono uppercase tracking-[0.1em] text-[#1F3A2E] underline ml-1">
+                  Registra il primo →
+                </Link>
               </div>
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className="divide-y divide-[#EAE6DD] border-t border-b border-[#EAE6DD]">
                 {eventi.map((e, i) => (
-                  <div key={i} className="bg-white rounded-xl border border-gray-200 px-4 py-3">
-                    <div className="flex items-start justify-between gap-2">
+                  <div key={i} className="py-3">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs text-gray-400 mb-0.5">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] mb-0.5">
                           {new Date(e.data + 'T12:00:00').toLocaleDateString('it-IT', {
-                            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+                            weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
                           })}
                           {e.luogo ? ` · ${e.luogo}` : ''}
                         </div>
-                        <div className="font-semibold text-gray-900 truncate">{e.nome}</div>
-                        <div className="text-sm text-gray-500 mt-0.5">
-                          {e.percorso} · {e.km} km · {e.dislivello_m} m ↑
+                        <div className="font-semibold text-[#141512] text-sm truncate">{e.nome}</div>
+                        <div className="font-mono text-xs tabular-nums text-[#5C5E56] mt-0.5">
+                          {e.percorso} · {e.km} KM · +{e.dislivello_m} M
                         </div>
-                        {e.tipologia && (
-                          <div className="text-xs text-gray-400 mt-0.5">{e.tipologia}</div>
-                        )}
-                        {!e.completato && (
-                          <span className="inline-block mt-1 text-xs text-yellow-600 bg-yellow-50 border border-yellow-200 rounded-full px-2 py-0.5">
-                            parziale · {e.km_effettivi} km
-                          </span>
-                        )}
-                        {e.url && (
-                          <a
-                            href={e.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-block mt-1 text-xs text-blue-500 hover:underline"
-                          >
-                            LINK ↗
-                          </a>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          {e.tipologia && (
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#1F3A2E] bg-[#1F3A2E]/10 px-1.5 py-0.5 rounded-[2px]">
+                              {e.tipologia}
+                            </span>
+                          )}
+                          {!e.completato && (
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#8C6239] bg-[#F5EFE6] border border-[#DECBB3] rounded-[2px] px-1.5 py-0.5">
+                              Parziale · {e.km_effettivi} KM
+                            </span>
+                          )}
+                          {e.url && (
+                            <a
+                              href={e.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#2E4A62] hover:text-[#141512]"
+                            >
+                              Link ↗
+                            </a>
+                          )}
+                        </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-bold text-orange-500 text-lg">{e.punti}</div>
-                        <div className="text-xs text-gray-400">pt</div>
+                        <div className="font-mono font-semibold text-[#C24626] text-base tabular-nums">{e.punti}</div>
+                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85]">pt</div>
                       </div>
                     </div>
                   </div>
@@ -493,8 +527,8 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
 
         {/* Messaggio se stai vedendo la scheda di un altro atleta senza permessi */}
         {!canSeeEvents && (
-          <div className="text-center text-xs text-gray-400 mt-4">
-            Lo storico eventi è visibile solo all'atleta stesso.
+          <div className="text-center font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] pt-2">
+            Lo storico eventi è visibile solo all&apos;atleta stesso.
           </div>
         )}
       </div>

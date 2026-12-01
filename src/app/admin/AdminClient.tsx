@@ -260,24 +260,24 @@ export default function AdminClient() {
   }
 
   return (
-    <PageShell title="Pannello Admin">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <PageShell title="Pannello Admin" eyebrow="AMMINISTRAZIONE · BACKOFFICE" wide>
+      <div className="space-y-6">
 
         {/* ── Tab Navigation ─────────────────────────────────────────────── */}
-        <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
+        <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#141512] rounded-[2px] overflow-hidden bg-[#FAF9F6]">
           {([
-            { id: 'registrazioni', label: '📋 Registrazioni' },
-            { id: 'atleti',        label: '👥 Atleti' },
-            { id: 'eventi',        label: '🗓 Eventi' },
-            { id: 'fonti',         label: '🔍 Fonti AI' },
+            { id: 'registrazioni', label: '01 · Registrazioni' },
+            { id: 'atleti',        label: '02 · Atleti' },
+            { id: 'eventi',        label: '03 · Eventi' },
+            { id: 'fonti',         label: '04 · Fonti AI' },
           ] as const).map((tab) => (
             <button
               key={tab.id}
               onClick={() => setTabAttiva(tab.id)}
-              className={`flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`py-2.5 px-2 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors cursor-pointer border-r border-b sm:border-b-0 border-[#D8D4C9] last:border-r-0 ${
                 tabAttiva === tab.id
-                  ? 'bg-white shadow text-gray-800'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'bg-[#141512] text-[#FAF9F6]'
+                  : 'text-[#5C5E56] hover:text-[#141512] hover:bg-white'
               }`}
             >
               {tab.label}
@@ -287,21 +287,21 @@ export default function AdminClient() {
 
         {/* ── Pannello Eventi ──────────────────────────────────────────────── */}
         {tabAttiva === 'eventi' && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-4">
+          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 sm:p-5">
             <AdminEventiPanel />
           </div>
         )}
 
         {/* ── Ultime Registrazioni ─────────────────────────────────────── */}
         {tabAttiva === 'registrazioni' && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-gray-700">📋 Ultime Registrazioni</h2>
+        <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-[#141512]">
+            <h2 className="bb-eyebrow text-[#141512]">Ultime Registrazioni</h2>
             <div className="flex items-center gap-2 flex-wrap justify-end">
               {lastRefresh && (
-                <span className="text-xs text-gray-400">
+                <span className="font-mono text-[10px] text-[#8C8E85]">
                   Aggiornato {lastRefresh.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                  {' '}· auto-refresh 30s
+                  {' '}· 30s
                 </span>
               )}
               <button
@@ -309,65 +309,67 @@ export default function AdminClient() {
                   if (!confirm('Ricalcola i punti di TUTTE le registrazioni in base alle tipologie attuali? L\'operazione può richiedere qualche secondo.')) return
                   const r = await fetch('/api/admin/ricalcola-punti', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) })
                   const d = await r.json()
-                  if (r.ok) alert(`✅ Ricalcolo completato: ${d.aggiornate} registrazioni aggiornate${d.errori > 0 ? ` (${d.errori} errori)` : ''}.`)
+                  if (r.ok) alert(`Ricalcolo completato: ${d.aggiornate} registrazioni aggiornate${d.errori > 0 ? ` (${d.errori} errori)` : ''}.`)
                   else alert('Errore: ' + d.error)
                   caricaTutteRegs()
                 }}
-                className="text-xs bg-blue-50 text-blue-600 border border-blue-200 rounded-lg px-3 py-1 hover:bg-blue-100 transition-colors"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-white text-[#2E4A62] border border-[#2E4A62]/40 rounded-[2px] px-2.5 py-1.5 hover:bg-[#2E4A62] hover:text-white transition-colors cursor-pointer"
               >
-                🔁 Ricalcola punti
+                Ricalcola punti
               </button>
               <button
                 onClick={caricaTutteRegs}
                 disabled={loadingTutte}
-                className="text-xs bg-orange-50 text-orange-600 border border-orange-200 rounded-lg px-3 py-1 hover:bg-orange-100 transition-colors disabled:opacity-50"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-[#141512] text-[#FAF9F6] rounded-[2px] px-2.5 py-1.5 hover:bg-[#1F3A2E] transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {loadingTutte ? '⏳' : '🔄'} Aggiorna
+                {loadingTutte ? '...' : 'Aggiorna'}
               </button>
             </div>
           </div>
 
           {loadingTutte && tutteRegs.length === 0 ? (
-            <div className="text-sm text-gray-400 text-center py-6">Caricamento...</div>
+            <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-8">Caricamento...</div>
           ) : tutteRegs.length === 0 ? (
-            <div className="text-sm text-gray-400 text-center py-6">Nessuna registrazione trovata.</div>
+            <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-8">Nessuna registrazione trovata.</div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto bg-white border border-[#E4E0D6] rounded-[2px]">
               <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b border-gray-100 text-xs text-gray-500 uppercase tracking-wide">
-                    <th className="pb-2 pr-3 font-medium">Atleta</th>
-                    <th className="pb-2 pr-3 font-medium">Evento</th>
-                    <th className="pb-2 pr-3 font-medium">Tipologia</th>
-                    <th className="pb-2 pr-3 font-medium">Percorso</th>
-                    <th className="pb-2 pr-3 font-medium text-right">Data Evento</th>
-                    <th className="pb-2 pr-3 font-medium text-right">Punti</th>
-                    <th className="pb-2 font-medium text-right">Registrato</th>
+                  <tr className="border-b border-[#D8D4C9] bg-[#FAF9F6] font-mono text-[10px] text-[#5C5E56] uppercase tracking-[0.1em]">
+                    <th className="py-2.5 px-3 font-medium">Atleta</th>
+                    <th className="py-2.5 px-3 font-medium">Evento</th>
+                    <th className="py-2.5 px-3 font-medium">Tipologia</th>
+                    <th className="py-2.5 px-3 font-medium">Percorso</th>
+                    <th className="py-2.5 px-3 font-medium text-right">Data</th>
+                    <th className="py-2.5 px-3 font-medium text-right">Punti</th>
+                    <th className="py-2.5 px-3 font-medium text-right">Registrato</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#EAE6DD]">
                   {tutteRegs.map((r) => (
-                    <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="py-2 pr-3 font-medium text-gray-800 whitespace-nowrap">{r.atleta}</td>
-                      <td className="py-2 pr-3 text-gray-700 max-w-[200px] truncate" title={r.evento}>{r.evento}</td>
-                      <td className="py-2 pr-3">
-                        <span className="text-xs bg-blue-50 text-blue-700 border border-blue-100 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    <tr key={r.id} className="hover:bg-[#FAF9F6] transition-colors">
+                      <td className="py-2.5 px-3 font-medium text-[#141512] whitespace-nowrap">{r.atleta}</td>
+                      <td className="py-2.5 px-3 text-[#5C5E56] max-w-[200px] truncate" title={r.evento}>{r.evento}</td>
+                      <td className="py-2.5 px-3">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.06em] bg-[#1F3A2E]/10 text-[#1F3A2E] rounded-[2px] px-1.5 py-0.5 whitespace-nowrap">
                           {r.tipologia ?? '—'}
                         </span>
                       </td>
-                      <td className="py-2 pr-3 text-gray-600 whitespace-nowrap">{r.percorso}</td>
-                      <td className="py-2 pr-3 text-gray-500 text-right whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-[#5C5E56] whitespace-nowrap">{r.percorso}</td>
+                      <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-[#5C5E56] text-right whitespace-nowrap">
                         {r.data ? new Date(r.data).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}
                       </td>
-                      <td className="py-2 pr-3 text-right font-semibold text-orange-600">{r.punti}</td>
-                      <td className="py-2 text-right text-xs text-gray-400 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-[#C24626]">{r.punti}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-[11px] tabular-nums text-[#8C8E85] whitespace-nowrap">
                         {r.created_at ? new Date(r.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="text-xs text-gray-400 mt-2 text-right">Mostra le ultime {tutteRegs.length} registrazioni</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] p-2.5 text-right border-t border-[#EAE6DD]">
+                Ultime {tutteRegs.length} registrazioni
+              </p>
             </div>
           )}
         </div>
@@ -375,72 +377,74 @@ export default function AdminClient() {
 
         {/* ── Atleti + Dettaglio ──────────────────────────────────────── */}
         {tabAttiva === 'atleti' && (<>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Lista atleti */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-4">
-            <h2 className="font-semibold text-gray-700 mb-3">Atleti</h2>
+          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4">
+            <h2 className="bb-eyebrow text-[#141512] mb-3">Atleti</h2>
             <input
               type="text"
               placeholder="Cerca atleta..."
               value={cerca}
               onChange={(e) => setCerca(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 mb-2 outline-none focus:border-orange-400"
+              className="bb-input w-full px-3 py-2 text-sm mb-2.5"
             />
-            <label className="flex items-center gap-2 text-xs text-gray-500 mb-3 cursor-pointer">
+            <label className="flex items-center gap-2 font-mono text-[11px] text-[#5C5E56] mb-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={mostraInattivi}
                 onChange={(e) => setMostraInattivi(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#1F3A2E]"
               />
               Mostra anche inattivi
             </label>
             {loading ? (
-              <div className="text-sm text-gray-400 text-center py-4">Caricamento...</div>
+              <div className="font-mono text-xs uppercase text-[#8C8E85] text-center py-4">Caricamento...</div>
             ) : (
-              <div className="flex flex-col gap-1 max-h-96 overflow-y-auto">
+              <div className="flex flex-col divide-y divide-[#EAE6DD] max-h-96 overflow-y-auto bg-white border border-[#E4E0D6] rounded-[2px]">
                 {atletiFiltrati.map((a) => (
                   <button
                     key={a.id}
                     onClick={() => selezionaAtleta(a)}
-                    className={`text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between gap-2 ${
+                    className={`text-left px-3 py-2.5 text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                       atletaSelezionato?.id === a.id
-                        ? 'bg-orange-50 border border-orange-300 text-orange-700'
-                        : 'hover:bg-gray-50 text-gray-800'
+                        ? 'bg-[#141512] text-[#FAF9F6]'
+                        : 'hover:bg-[#FAF9F6] text-[#141512]'
                     }`}
                   >
-                    <span className={a.attivo ? '' : 'line-through text-gray-400'}>{a.nome_cognome}</span>
-                    <span className="text-xs text-gray-400 shrink-0">
+                    <span className={a.attivo ? '' : 'line-through opacity-50'}>{a.nome_cognome}</span>
+                    <span className={`font-mono text-[10px] shrink-0 ${atletaSelezionato?.id === a.id ? 'text-[#A8B5AD]' : 'text-[#8C8E85]'}`}>
                       {a.categoria_corrente === 'AMATORI' ? 'AM' : 'CT'}
                     </span>
                   </button>
                 ))}
                 {atletiFiltrati.length === 0 && (
-                  <div className="text-sm text-gray-400 text-center py-4">Nessun atleta trovato</div>
+                  <div className="font-mono text-xs text-[#8C8E85] text-center py-4">Nessun atleta trovato</div>
                 )}
               </div>
             )}
           </div>
 
           {/* Dettaglio atleta */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-4">
+          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4">
             {!atletaSelezionato ? (
-              <div className="text-sm text-gray-400 text-center py-10">Seleziona un atleta</div>
+              <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-12">
+                Seleziona un atleta
+              </div>
             ) : (
               <div>
-                <h2 className="font-semibold text-gray-700 mb-3 truncate">{atletaSelezionato.nome_cognome}</h2>
+                <h2 className="font-semibold text-[#141512] text-base mb-3 truncate">{atletaSelezionato.nome_cognome}</h2>
 
                 {/* Stato attivo */}
-                <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-xl">
-                  <span className="text-sm text-gray-700">
+                <div className="flex items-center justify-between mb-4 p-3 bg-white border border-[#E4E0D6] rounded-[2px]">
+                  <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#5C5E56]">
                     {atletaSelezionato.attivo ? 'Atleta attivo' : 'Atleta inattivo'}
                   </span>
                   <button
                     onClick={() => toggleAttivo(atletaSelezionato)}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                    className={`font-mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-[2px] border transition-colors cursor-pointer ${
                       atletaSelezionato.attivo
-                        ? 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100'
-                        : 'bg-green-50 text-green-600 border border-green-200 hover:bg-green-100'
+                        ? 'bg-[#F7EAE6] text-[#C24626] border-[#C24626]/35 hover:bg-[#C24626] hover:text-white'
+                        : 'bg-[#1F3A2E]/10 text-[#1F3A2E] border-[#1F3A2E]/35 hover:bg-[#1F3A2E] hover:text-white'
                     }`}
                   >
                     {atletaSelezionato.attivo ? 'Disattiva' : 'Riattiva'}
@@ -449,11 +453,11 @@ export default function AdminClient() {
 
                 {/* Categoria */}
                 <div className="mb-3">
-                  <label className="text-xs text-gray-500 block mb-1">Categoria corrente</label>
+                  <label className="bb-eyebrow block mb-1">Categoria corrente</label>
                   <select
                     value={editAtleta.categoria_corrente ?? ''}
                     onChange={(e) => setEditAtleta((p) => ({ ...p, categoria_corrente: e.target.value }))}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 outline-none focus:border-orange-400"
+                    className="bb-input w-full px-3 py-2 text-sm"
                   >
                     <option value="AMATORI">Amatori</option>
                     <option value="CICLOTURISTI">Cicloturisti</option>
@@ -461,11 +465,11 @@ export default function AdminClient() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="text-xs text-gray-500 block mb-1">Categoria prossima stagione</label>
+                  <label className="bb-eyebrow block mb-1">Categoria prossima stagione</label>
                   <select
                     value={editAtleta.categoria_prossima ?? ''}
                     onChange={(e) => setEditAtleta((p) => ({ ...p, categoria_prossima: e.target.value }))}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 outline-none focus:border-orange-400"
+                    className="bb-input w-full px-3 py-2 text-sm"
                   >
                     <option value="AMATORI">Amatori</option>
                     <option value="CICLOTURISTI">Cicloturisti</option>
@@ -474,55 +478,57 @@ export default function AdminClient() {
 
                 {/* Numero tessera */}
                 <div className="mb-4">
-                  <label className="text-xs text-gray-500 block mb-1">Numero tessera</label>
+                  <label className="bb-eyebrow block mb-1">Numero tessera</label>
                   <input
                     type="text"
                     value={editAtleta.numero_tessera ?? ''}
                     onChange={(e) => setEditAtleta((p) => ({ ...p, numero_tessera: e.target.value }))}
                     placeholder="es. 12345"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 outline-none focus:border-orange-400"
+                    className="bb-input w-full px-3 py-2 text-sm font-mono"
                   />
                 </div>
 
                 <button
                   onClick={salvaAtleta}
-                  className="w-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-2 rounded-lg transition-colors mb-2"
+                  className="bb-btn-primary w-full text-xs py-2.5 mb-2 cursor-pointer"
                 >
                   Salva modifiche
                 </button>
-                {msg && <div className="text-xs text-center text-gray-500">{msg}</div>}
+                {msg && <div className="font-mono text-[11px] text-center text-[#1F3A2E]">{msg}</div>}
               </div>
             )}
           </div>
         </div>
 
         {/* ── Ricerca globale per evento ─────────────────────── */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
-          <h2 className="font-semibold text-gray-700 mb-3">🔍 Cerca registrazioni per evento</h2>
+        <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 mt-5">
+          <h2 className="bb-eyebrow text-[#141512] mb-3">Cerca registrazioni per evento</h2>
           <form onSubmit={cercaPerEvento} className="flex gap-2 mb-3">
             <input
               type="text"
               placeholder="Es. Brontolo Bike Day, Greenlands..."
               value={cercaEvento}
               onChange={(e) => setCercaEvento(e.target.value)}
-              className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 outline-none focus:border-orange-400"
+              className="bb-input flex-1 px-3 py-2 text-sm"
             />
             <button
               type="submit"
               disabled={loadingEvento}
-              className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-lg disabled:opacity-50 transition-colors"
+              className="bb-btn-primary text-xs px-4 py-2 disabled:opacity-50 cursor-pointer"
             >
               {loadingEvento ? '...' : 'Cerca'}
             </button>
           </form>
           {risultatiEvento.length > 0 && (
-            <div className="flex flex-col gap-1 max-h-80 overflow-y-auto">
-              <div className="text-xs text-gray-400 mb-1">{risultatiEvento.length} registrazioni trovate</div>
+            <div className="flex flex-col gap-1.5 max-h-80 overflow-y-auto">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] mb-1">
+                {risultatiEvento.length} registrazioni trovate
+              </div>
               {risultatiEvento.map((r) => (
-                <div key={r.id} className="border border-gray-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-[2px] px-3 py-2.5 flex items-center justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-gray-900 text-sm truncate">{r.atleta}</div>
-                    <div className="text-xs text-gray-500">{r.evento} · {r.km} km · {r.dislivello_m} m↑</div>
+                    <div className="font-medium text-[#141512] text-sm truncate">{r.atleta}</div>
+                    <div className="font-mono text-[11px] text-[#5C5E56]">{r.evento} · {r.km} KM · +{r.dislivello_m} M</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {editRegId === r.id ? (
@@ -531,18 +537,18 @@ export default function AdminClient() {
                           type="number"
                           value={editPunti}
                           onChange={(e) => setEditPunti(e.target.value)}
-                          className="w-16 border border-orange-300 rounded px-2 py-1 text-sm text-center"
+                          className="bb-input w-16 px-2 py-1 text-xs font-mono text-center"
                         />
-                        <button onClick={() => salvaPunti(r.id)} className="text-xs text-green-600 font-semibold hover:underline">OK</button>
-                        <button onClick={() => setEditRegId(null)} className="text-xs text-gray-400 hover:underline">✕</button>
+                        <button onClick={() => salvaPunti(r.id)} className="font-mono text-xs text-[#1F3A2E] font-semibold hover:underline cursor-pointer">OK</button>
+                        <button onClick={() => setEditRegId(null)} className="font-mono text-xs text-[#8C8E85] hover:underline cursor-pointer">×</button>
                       </>
                     ) : (
                       <>
                         <button
                           onClick={() => { setEditRegId(r.id); setEditPunti(String(r.punti)) }}
-                          className="font-bold text-orange-500 text-sm hover:underline"
+                          className="font-mono font-semibold text-[#C24626] text-xs hover:underline cursor-pointer"
                         >
-                          {r.punti} pt
+                          {r.punti} PT
                         </button>
                         <button
                           onClick={async () => {
@@ -550,9 +556,11 @@ export default function AdminClient() {
                             const res = await fetch('/api/admin/registrazioni', { method: 'DELETE', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id: r.id}) })
                             if (res.ok) setRisultatiEvento(prev => prev.filter(x => x.id !== r.id))
                           }}
-                          className="text-xs text-red-400 hover:text-red-600"
+                          className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C24626] hover:underline cursor-pointer ml-1"
                           title="Elimina"
-                        >🗑</button>
+                        >
+                          Elimina
+                        </button>
                       </>
                     )}
                   </div>
@@ -561,96 +569,102 @@ export default function AdminClient() {
             </div>
           )}
           {risultatiEvento.length === 0 && !loadingEvento && cercaEvento && (
-            <div className="text-sm text-gray-400 text-center py-3">Nessuna registrazione trovata</div>
+            <div className="font-mono text-xs text-[#8C8E85] text-center py-3">Nessuna registrazione trovata</div>
           )}
         </div>
         </>)}
 
         {/* Fonti eventi */}
         {tabAttiva === 'fonti' && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-gray-700">Siti fonte eventi</h2>
+        <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#141512]">
+            <h2 className="bb-eyebrow text-[#141512]">Siti fonte eventi</h2>
             <div className="flex gap-2">
               <button
                 onClick={backfillPercorsi}
                 disabled={backfilling || lanciando}
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-500 text-white disabled:opacity-50 hover:bg-blue-600 transition-colors"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-[2px] bg-[#2E4A62] text-white disabled:opacity-50 hover:bg-[#1F3A2E] transition-colors cursor-pointer"
               >
-                {backfilling ? 'Analisi...' : '🔧 Completa percorsi'}
+                {backfilling ? 'Analisi...' : 'Completa percorsi'}
               </button>
               <button
                 onClick={lanciaRicerca}
                 disabled={lanciando || backfilling}
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-orange-500 text-white disabled:opacity-50 hover:bg-orange-600 transition-colors"
+                className="bb-btn-primary text-[10px] px-3 py-1.5 disabled:opacity-50 cursor-pointer"
               >
-                {lanciando ? 'In corso...' : '▶ Lancia ricerca'}
+                {lanciando ? 'In corso...' : 'Lancia ricerca'}
               </button>
             </div>
           </div>
 
           {logBackfill.length > 0 && (
-            <div className="mb-4 bg-blue-50 border border-blue-100 rounded-xl p-3 flex flex-col gap-1">
+            <div className="mb-4 bg-[#F2F5F7] border border-[#CFDCE5] rounded-[2px] p-3 flex flex-col gap-1">
               {logBackfill.map((riga, i) => (
-                <div key={i} className="text-xs text-gray-700 font-mono">{riga}</div>
+                <div key={i} className="text-xs text-[#141512] font-mono">{riga}</div>
               ))}
             </div>
           )}
 
           {logRicerca.length > 0 && (
-            <div className="mb-4 bg-gray-50 border border-gray-100 rounded-xl p-3 flex flex-col gap-1">
+            <div className="mb-4 bg-white border border-[#D8D4C9] rounded-[2px] p-3 flex flex-col gap-1">
               {logRicerca.map((riga, i) => (
-                <div key={i} className="text-xs text-gray-700 font-mono">{riga}</div>
+                <div key={i} className="text-xs text-[#141512] font-mono">{riga}</div>
               ))}
             </div>
           )}
 
-          <div className="flex flex-col gap-2 mb-4">
+          <div className="flex flex-col gap-2 mb-5">
             {fonti.map((f) => (
-              <div key={f.id} className="flex items-center justify-between gap-2 border border-gray-100 rounded-xl px-3 py-2">
+              <div key={f.id} className="flex items-center justify-between gap-2 bg-white border border-[#E4E0D6] rounded-[2px] px-3 py-2.5">
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm text-gray-800">{f.nome}</div>
+                  <div className="font-medium text-sm text-[#141512]">{f.nome}</div>
                   <a href={f.url} target="_blank" rel="noopener noreferrer"
-                    className="text-xs text-blue-500 hover:underline truncate block">{f.url}</a>
+                    className="font-mono text-[11px] text-[#2E4A62] hover:underline truncate block">{f.url}</a>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => toggleFonte(f)}
-                    className={`text-xs px-2 py-0.5 rounded-full border ${f.attiva ? 'text-green-600 border-green-200 bg-green-50' : 'text-gray-400 border-gray-200 bg-gray-50'}`}
+                    className={`font-mono text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-[2px] border cursor-pointer ${
+                      f.attiva
+                        ? 'text-[#1F3A2E] border-[#1F3A2E]/35 bg-[#1F3A2E]/10'
+                        : 'text-[#8C8E85] border-[#D8D4C9] bg-[#FAF9F6]'
+                    }`}
                   >
                     {f.attiva ? 'attiva' : 'disattiva'}
                   </button>
-                  <button onClick={() => eliminaFonte(f.id)} className="text-xs text-red-400 hover:text-red-600">🗑</button>
+                  <button onClick={() => eliminaFonte(f.id)} className="font-mono text-[10px] uppercase text-[#C24626] hover:underline cursor-pointer">
+                    Elimina
+                  </button>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-gray-100 pt-4">
-            <div className="text-xs font-semibold text-gray-500 mb-2">Aggiungi sito</div>
+          <div className="border-t border-[#D8D4C9] pt-4">
+            <div className="bb-eyebrow mb-2.5">Aggiungi sito</div>
             <div className="flex flex-col gap-2">
               <input
                 type="text"
                 placeholder="Nome (es. Fiab)"
                 value={nuovaFonte.nome}
                 onChange={(e) => setNuovaFonte((p) => ({ ...p, nome: e.target.value }))}
-                className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
+                className="bb-input px-3 py-2 text-sm"
               />
               <input
                 type="url"
                 placeholder="URL (es. https://www.fiab.it/calendario)"
                 value={nuovaFonte.url}
                 onChange={(e) => setNuovaFonte((p) => ({ ...p, url: e.target.value }))}
-                className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
+                className="bb-input px-3 py-2 text-sm font-mono"
               />
               <button
                 onClick={aggiungiFonte}
                 disabled={!nuovaFonte.nome.trim() || !nuovaFonte.url.trim()}
-                className="bg-orange-500 text-white text-sm font-semibold rounded-lg py-2 disabled:opacity-40"
+                className="bb-btn-primary text-xs py-2.5 disabled:opacity-40 cursor-pointer"
               >
-                Aggiungi
+                Aggiungi fonte
               </button>
-              {msgFonti && <div className="text-xs text-center text-gray-500">{msgFonti}</div>}
+              {msgFonti && <div className="font-mono text-[11px] text-center text-[#5C5E56]">{msgFonti}</div>}
             </div>
           </div>
         </div>
@@ -658,27 +672,27 @@ export default function AdminClient() {
 
         {/* Registrazioni atleta selezionato (visibile nel tab Atleti) */}
         {tabAttiva === 'atleti' && atletaSelezionato && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 mt-6">
-            <h2 className="font-semibold text-gray-700 mb-3">
+          <div className="bg-[#FAF9F6] rounded-[2px] border border-[#D8D4C9] p-4 mt-5">
+            <h2 className="bb-eyebrow text-[#141512] mb-3">
               Registrazioni di {atletaSelezionato.nome_cognome}
             </h2>
             {loadingRegs ? (
-              <div className="text-sm text-gray-400 text-center py-4">Caricamento...</div>
+              <div className="font-mono text-xs text-[#8C8E85] text-center py-4">Caricamento...</div>
             ) : regs.length === 0 ? (
-              <div className="text-sm text-gray-400 text-center py-4">Nessuna registrazione</div>
+              <div className="font-mono text-xs text-[#8C8E85] text-center py-4">Nessuna registrazione</div>
             ) : (
               <div className="flex flex-col gap-2">
                 {regs.map((r) => (
-                  <div key={r.id} className="border border-gray-100 rounded-xl px-3 py-2">
+                  <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-[2px] px-3 py-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs text-gray-400">
+                        <div className="font-mono text-[10px] text-[#8C8E85]">
                           {r.data ? new Date(r.data + 'T12:00:00').toLocaleDateString('it-IT') : '—'}
                         </div>
-                        <div className="font-medium text-gray-900 text-sm truncate">{r.evento}</div>
-                        <div className="text-xs text-gray-500">{r.percorso} · {r.km} km</div>
+                        <div className="font-medium text-[#141512] text-sm truncate">{r.evento}</div>
+                        <div className="font-mono text-[11px] text-[#5C5E56]">{r.percorso} · {r.km} KM</div>
                         {!r.completato && (
-                          <div className="text-xs text-yellow-600">parziale · {r.km_effettivi} km</div>
+                          <div className="font-mono text-[10px] uppercase text-[#8C6239] mt-0.5">parziale · {r.km_effettivi} KM</div>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -688,35 +702,35 @@ export default function AdminClient() {
                               type="number"
                               value={editPunti}
                               onChange={(e) => setEditPunti(e.target.value)}
-                              className="w-16 border border-orange-300 rounded px-2 py-1 text-sm text-center"
+                              className="bb-input w-16 px-2 py-1 text-xs font-mono text-center"
                             />
                             <button
                               onClick={() => salvaPunti(r.id)}
-                              className="text-xs text-green-600 font-semibold hover:underline"
+                              className="font-mono text-xs text-[#1F3A2E] font-semibold hover:underline cursor-pointer"
                             >
                               OK
                             </button>
                             <button
                               onClick={() => setEditRegId(null)}
-                              className="text-xs text-gray-400 hover:underline"
+                              className="font-mono text-xs text-[#8C8E85] hover:underline cursor-pointer"
                             >
-                              ✕
+                              ×
                             </button>
                           </>
                         ) : (
                           <>
                             <button
                               onClick={() => { setEditRegId(r.id); setEditPunti(String(r.punti)) }}
-                              className="font-bold text-orange-500 text-sm hover:underline"
+                              className="font-mono font-semibold text-[#C24626] text-xs hover:underline cursor-pointer"
                             >
-                              {r.punti} pt
+                              {r.punti} PT
                             </button>
                             <button
                               onClick={() => eliminaRegistrazione(r.id)}
-                              className="text-xs text-red-400 hover:text-red-600"
+                              className="font-mono text-[10px] uppercase text-[#C24626] hover:underline cursor-pointer ml-1"
                               title="Elimina"
                             >
-                              🗑
+                              Elimina
                             </button>
                           </>
                         )}
