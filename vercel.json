@@ -1,3 +1,8 @@
 {
-  "crons": []
+  "crons": [
+    {
+      "path": "/api/cron/resoconto-whatsapp",
+      "schedule": "0 8 * * 2"
+    }
+  ]
 }

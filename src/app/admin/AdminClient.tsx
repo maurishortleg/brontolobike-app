@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import PageShell from '@/components/PageShell'
 import AdminEventiPanel from './AdminEventiPanel'
+import AdminWhatsAppPanel from './AdminWhatsAppPanel'
 
 type Atleta = {
   id: string
@@ -66,7 +67,7 @@ export default function AdminClient() {
   const [loadingTutte, setLoadingTutte] = useState(true)
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null)
   // Tab attiva
-  const [tabAttiva, setTabAttiva] = useState<'registrazioni' | 'atleti' | 'fonti' | 'eventi'>('registrazioni')
+  const [tabAttiva, setTabAttiva] = useState<'registrazioni' | 'atleti' | 'fonti' | 'eventi' | 'whatsapp'>('registrazioni')
 
   async function caricaTutteRegs() {
     setLoadingTutte(true)
@@ -264,12 +265,13 @@ export default function AdminClient() {
       <div className="space-y-6">
 
         {/* ── Tab Navigation ─────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 border border-[#DDD9CE] rounded-xl p-1 bg-[#FAF9F6]">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 border border-[#DDD9CE] rounded-xl p-1 bg-[#FAF9F6]">
           {([
             { id: 'registrazioni', label: '01 · Registrazioni' },
             { id: 'atleti',        label: '02 · Atleti' },
             { id: 'eventi',        label: '03 · Eventi' },
             { id: 'fonti',         label: '04 · Fonti AI' },
+            { id: 'whatsapp',      label: '05 · WhatsApp' },
           ] as const).map((tab) => (
             <button
               key={tab.id}
@@ -284,6 +286,13 @@ export default function AdminClient() {
             </button>
           ))}
         </div>
+
+        {/* ── Pannello WhatsApp ───────────────────────────────────────────── */}
+        {tabAttiva === 'whatsapp' && (
+          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
+            <AdminWhatsAppPanel />
+          </div>
+        )}
 
         {/* ── Pannello Eventi ──────────────────────────────────────────────── */}
         {tabAttiva === 'eventi' && (
