@@ -11,10 +11,10 @@ export default function AdminBar() {
     <div className="fixed bottom-4 right-4 z-50">
       <Link
         href="/admin"
-        className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#141512] text-[#FAF9F6] border border-[#141512] font-mono text-[11px] font-medium uppercase tracking-[0.14em] hover:bg-[#4E5D3E] hover:border-[#4E5D3E] transition-colors shadow-sm"
+        className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-pill bg-primary text-on-primary hover:bg-primary-hover text-[13px] font-semibold shadow-subtle tg-transition"
       >
-        <span className="w-2 h-2 rounded-full bg-[#D4FF00]" />
-        Admin
+        <span className="w-2 h-2 rounded-pill bg-accent" aria-hidden="true" />
+        <span>Admin</span>
       </Link>
     </div>
   )

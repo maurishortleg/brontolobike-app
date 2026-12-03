@@ -1,23 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { isAdmin } from "@/lib/is-admin";
 import AdminBar from "@/components/AdminBar";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "BrontoloBike — Campionato Sociale",
-  description: "Campionato Sociale Ciclistico BrontoloBike",
+  title: "Brontolobike — Campionato Sociale",
+  description: "Campionato Sociale Brontolobike Cycling Club",
 };
 
 export default async function RootLayout({
@@ -30,8 +34,8 @@ export default async function RootLayout({
   const admin = isAdmin(user);
 
   return (
-    <html lang="it" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bb-bg font-sans text-[#141512] selection:bg-[#4E5D3E] selection:text-[#FAF9F6]">
+    <html lang="it" className={`${bricolage.variable} ${dmSans.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-bg font-sans text-text selection:bg-primary selection:text-on-primary">
         {children}
         {admin && <AdminBar />}
       </body>

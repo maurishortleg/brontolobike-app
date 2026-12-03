@@ -261,59 +261,66 @@ export default function AdminClient() {
   }
 
   return (
-    <PageShell title="Pannello Admin" eyebrow="AMMINISTRAZIONE · BACKOFFICE" wide>
+    <PageShell title="Pannello Admin" eyebrow="Amministrazione · Gestione campionato" wide>
       <div className="space-y-6">
 
         {/* ── Tab Navigation ─────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 border border-[#DDD9CE] rounded-xl p-1 bg-[#FAF9F6]">
+        <div role="tablist" aria-label="Sezioni amministrazione" className="grid grid-cols-2 sm:grid-cols-5 gap-1 bg-surface-2 rounded-event sm:rounded-pill p-1">
           {([
-            { id: 'registrazioni', label: '01 · Registrazioni' },
-            { id: 'atleti',        label: '02 · Atleti' },
-            { id: 'eventi',        label: '03 · Eventi' },
-            { id: 'fonti',         label: '04 · Fonti AI' },
-            { id: 'whatsapp',      label: '05 · WhatsApp' },
-          ] as const).map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setTabAttiva(tab.id)}
-              className={`py-2 px-2 rounded-lg font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                tabAttiva === tab.id
-                  ? 'bg-[#141512] text-[#FAF9F6]'
-                  : 'text-[#5C5E56] hover:text-[#141512] hover:bg-white'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+            { id: 'registrazioni', label: 'Registrazioni' },
+            { id: 'atleti',        label: 'Atleti' },
+            { id: 'eventi',        label: 'Eventi' },
+            { id: 'fonti',         label: 'Fonti AI' },
+            { id: 'whatsapp',      label: 'WhatsApp' },
+          ] as const).map((tab) => {
+            const active = tabAttiva === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTabAttiva(tab.id)}
+                className={`min-h-[44px] px-3 rounded-date sm:rounded-pill text-[13px] tg-transition cursor-pointer ${
+                  active
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-primary font-medium hover:bg-surface/60'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
         </div>
 
         {/* ── Pannello WhatsApp ───────────────────────────────────────────── */}
         {tabAttiva === 'whatsapp' && (
-          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
+          <div className="bg-bg rounded-event border border-border p-4 sm:p-5">
             <AdminWhatsAppPanel />
           </div>
         )}
 
         {/* ── Pannello Eventi ──────────────────────────────────────────────── */}
         {tabAttiva === 'eventi' && (
-          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
+          <div className="bg-bg rounded-event border border-border p-4 sm:p-5">
             <AdminEventiPanel />
           </div>
         )}
 
         {/* ── Ultime Registrazioni ─────────────────────────────────────── */}
         {tabAttiva === 'registrazioni' && (
-        <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-[#4E5D3E]">
-            <h2 className="bb-eyebrow text-[#4E5D3E]">Ultime Registrazioni</h2>
+        <div className="bg-bg rounded-event border border-border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-2">
+            <h2 className="font-display text-[22px] font-semibold text-primary">Ultime Registrazioni</h2>
             <div className="flex items-center gap-2 flex-wrap justify-end">
               {lastRefresh && (
-                <span className="font-mono text-[10px] text-[#8C8E85]">
+                <span className="text-[12px] text-text-muted">
                   Aggiornato {lastRefresh.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                   {' '}· 30s
                 </span>
               )}
               <button
+                type="button"
                 onClick={async () => {
                   if (!confirm('Ricalcola i punti di TUTTE le registrazioni in base alle tipologie attuali? L\'operazione può richiedere qualche secondo.')) return
                   const r = await fetch('/api/admin/ricalcola-punti', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) })
@@ -322,14 +329,15 @@ export default function AdminClient() {
                   else alert('Errore: ' + d.error)
                   caricaTutteRegs()
                 }}
-                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-white text-[#6D3B8E] border border-[#6D3B8E]/40 rounded-lg px-3 py-1.5 hover:bg-[#6D3B8E] hover:text-white transition-colors cursor-pointer"
+                className="tg-btn-secondary"
               >
                 Ricalcola punti
               </button>
               <button
+                type="button"
                 onClick={caricaTutteRegs}
                 disabled={loadingTutte}
-                className="font-mono text-[10px] uppercase tracking-[0.1em] bg-[#141512] text-[#FAF9F6] rounded-lg px-3 py-1.5 hover:bg-[#4E5D3E] transition-colors disabled:opacity-50 cursor-pointer"
+                className="tg-btn-primary"
               >
                 {loadingTutte ? '...' : 'Aggiorna'}
               </button>
@@ -337,46 +345,48 @@ export default function AdminClient() {
           </div>
 
           {loadingTutte && tutteRegs.length === 0 ? (
-            <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-8">Caricamento...</div>
+            <div className="space-y-2" aria-label="Caricamento registrazioni">
+              {[0, 1, 2].map((i) => <div key={i} className="tg-skeleton h-12 w-full" />)}
+            </div>
           ) : tutteRegs.length === 0 ? (
-            <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-8">Nessuna registrazione trovata.</div>
+            <div className="text-[14px] text-text-muted text-center py-8">Nessuna registrazione trovata.</div>
           ) : (
-            <div className="overflow-x-auto bg-white border border-[#E4E0D6] rounded-xl">
-              <table className="w-full text-sm text-left">
+            <div className="overflow-x-auto bg-surface border border-border rounded-event">
+              <table className="w-full text-[14px] text-left">
                 <thead>
-                  <tr className="border-b border-[#DDD9CE] bg-[#FAF9F6] font-mono text-[10px] text-[#5C5E56] uppercase tracking-[0.1em]">
-                    <th className="py-2.5 px-3 font-medium">Atleta</th>
-                    <th className="py-2.5 px-3 font-medium">Evento</th>
-                    <th className="py-2.5 px-3 font-medium">Tipologia</th>
-                    <th className="py-2.5 px-3 font-medium">Percorso</th>
-                    <th className="py-2.5 px-3 font-medium text-right">Data</th>
-                    <th className="py-2.5 px-3 font-medium text-right">Punti</th>
-                    <th className="py-2.5 px-3 font-medium text-right">Registrato</th>
+                  <tr className="border-b border-border bg-surface-2 text-[12px] text-text-muted">
+                    <th className="py-3 px-3 font-semibold">Atleta</th>
+                    <th className="py-3 px-3 font-semibold">Evento</th>
+                    <th className="py-3 px-3 font-semibold">Tipologia</th>
+                    <th className="py-3 px-3 font-semibold">Percorso</th>
+                    <th className="py-3 px-3 font-semibold text-right">Data</th>
+                    <th className="py-3 px-3 font-semibold text-right">Punti</th>
+                    <th className="py-3 px-3 font-semibold text-right">Registrato</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAE6DD]">
+                <tbody className="divide-y divide-surface-2">
                   {tutteRegs.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#FAF9F6] transition-colors">
-                      <td className="py-2.5 px-3 font-medium text-[#141512] whitespace-nowrap">{r.atleta}</td>
-                      <td className="py-2.5 px-3 text-[#5C5E56] max-w-[200px] truncate" title={r.evento}>{r.evento}</td>
+                    <tr key={r.id} className="hover:bg-bg tg-transition">
+                      <td className="py-2.5 px-3 font-medium text-text whitespace-nowrap">{r.atleta}</td>
+                      <td className="py-2.5 px-3 text-text-muted max-w-[200px] truncate" title={r.evento}>{r.evento}</td>
                       <td className="py-2.5 px-3">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] rounded-full px-2 py-0.5 whitespace-nowrap">
+                        <span className="tg-pill text-[11px] bg-bg whitespace-nowrap">
                           {r.tipologia ?? '—'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-[#5C5E56] whitespace-nowrap">{r.percorso}</td>
-                      <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-[#5C5E56] text-right whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-text-muted whitespace-nowrap">{r.percorso}</td>
+                      <td className="py-2.5 px-3 text-[12px] tg-tabular text-text-muted text-right whitespace-nowrap">
                         {r.data ? new Date(r.data).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-[#6D3B8E]">{r.punti}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-[11px] tabular-nums text-[#8C8E85] whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-display font-semibold tg-tabular text-accent">{r.punti}</td>
+                      <td className="py-2.5 px-3 text-right text-[12px] tg-tabular text-text-muted whitespace-nowrap">
                         {r.created_at ? new Date(r.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] p-2.5 text-right border-t border-[#EAE6DD]">
+              <p className="text-[12px] text-text-muted p-3 text-right border-t border-surface-2">
                 Ultime {tutteRegs.length} registrazioni
               </p>
             </div>
@@ -388,185 +398,193 @@ export default function AdminClient() {
         {tabAttiva === 'atleti' && (<>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Lista atleti */}
-          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4">
-            <h2 className="bb-eyebrow text-[#4E5D3E] mb-3">Atleti</h2>
-            <input
-              type="text"
-              placeholder="Cerca atleta..."
-              value={cerca}
-              onChange={(e) => setCerca(e.target.value)}
-              className="bb-input w-full px-3 py-2 text-sm mb-2.5"
-            />
-            <label className="flex items-center gap-2 font-mono text-[11px] text-[#5C5E56] mb-3 cursor-pointer">
+          <div className="bg-bg rounded-event border border-border p-4 space-y-3">
+            <h2 className="font-display text-[22px] font-semibold text-primary">Atleti</h2>
+            <div>
+              <label htmlFor="admin-cerca-atleta" className="tg-label">Cerca atleta</label>
+              <input
+                id="admin-cerca-atleta"
+                type="text"
+                placeholder="Cerca atleta..."
+                value={cerca}
+                onChange={(e) => setCerca(e.target.value)}
+                className="tg-input"
+              />
+            </div>
+            <label className="flex items-center gap-2 min-h-[44px] text-[13px] text-text-muted cursor-pointer">
               <input
                 type="checkbox"
                 checked={mostraInattivi}
                 onChange={(e) => setMostraInattivi(e.target.checked)}
-                className="accent-[#6D3B8E]"
+                className="accent-primary w-4 h-4"
               />
               Mostra anche inattivi
             </label>
             {loading ? (
-              <div className="font-mono text-xs uppercase text-[#8C8E85] text-center py-4">Caricamento...</div>
+              <div className="space-y-2" aria-label="Caricamento atleti">
+                {[0, 1, 2].map((i) => <div key={i} className="tg-skeleton h-12 w-full" />)}
+              </div>
             ) : (
-              <div className="divide-y divide-[#EAE6DD] max-h-96 overflow-y-auto bg-white border border-[#E4E0D6] rounded-xl">
+              <div className="divide-y divide-surface-2 max-h-96 overflow-y-auto bg-surface border border-border rounded-event">
                 {atletiFiltrati.map((a) => (
                   <button
                     key={a.id}
+                    type="button"
                     onClick={() => selezionaAtleta(a)}
-                    className={`w-full text-left px-3.5 py-2.5 text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                    className={`w-full min-h-[48px] text-left px-3.5 py-2.5 text-[14px] tg-transition flex items-center justify-between gap-2 cursor-pointer ${
                       atletaSelezionato?.id === a.id
-                        ? 'bg-[#141512] text-[#FAF9F6]'
-                        : 'hover:bg-[#EEF1EA]/60 text-[#141512]'
+                        ? 'bg-primary text-on-primary font-semibold'
+                        : 'hover:bg-surface-2/60 text-text'
                     }`}
                   >
-                    <span className={a.attivo ? '' : 'line-through opacity-50'}>{a.nome_cognome}</span>
-                    <span className={`font-mono text-[10px] shrink-0 ${atletaSelezionato?.id === a.id ? 'text-[#D4FF00]' : 'text-[#6D3B8E]'}`}>
+                    <span className={a.attivo ? '' : 'line-through opacity-60'}>{a.nome_cognome}</span>
+                    <span className={`text-[12px] shrink-0 ${atletaSelezionato?.id === a.id ? 'text-on-primary-muted' : 'text-text-muted'}`}>
                       {a.categoria_corrente === 'AMATORI' ? 'AM' : 'CT'}
                     </span>
                   </button>
                 ))}
                 {atletiFiltrati.length === 0 && (
-                  <div className="font-mono text-xs text-[#8C8E85] text-center py-4">Nessun atleta trovato</div>
+                  <div className="text-[14px] text-text-muted text-center py-6">Nessun atleta trovato</div>
                 )}
               </div>
             )}
           </div>
 
           {/* Dettaglio atleta */}
-          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4">
+          <div className="bg-bg rounded-event border border-border p-4">
             {!atletaSelezionato ? (
-              <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] text-center py-12">
+              <div className="text-[14px] text-text-muted text-center py-12">
                 Seleziona un atleta
               </div>
             ) : (
-              <div>
-                <h2 className="font-semibold text-[#141512] text-base mb-3 truncate">{atletaSelezionato.nome_cognome}</h2>
+              <div className="space-y-3.5">
+                <h2 className="font-display text-[22px] font-semibold text-primary truncate">{atletaSelezionato.nome_cognome}</h2>
 
-                {/* Stato attivo */}
-                <div className="flex items-center justify-between mb-4 p-3 bg-white border border-[#E4E0D6] rounded-lg">
-                  <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#5C5E56]">
+                <div className="flex items-center justify-between p-3.5 bg-surface border border-border rounded-date">
+                  <span className="text-[14px] text-text font-medium">
                     {atletaSelezionato.attivo ? 'Atleta attivo' : 'Atleta inattivo'}
                   </span>
                   <button
+                    type="button"
                     onClick={() => toggleAttivo(atletaSelezionato)}
-                    className={`font-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1 rounded-full border transition-colors cursor-pointer ${
-                      atletaSelezionato.attivo
-                        ? 'bg-[#F3EDF7] text-[#6D3B8E] border-[#6D3B8E]/35 hover:bg-[#6D3B8E] hover:text-white'
-                        : 'bg-[#EEF1EA] text-[#4E5D3E] border-[#4E5D3E]/35 hover:bg-[#4E5D3E] hover:text-white'
-                    }`}
+                    className={atletaSelezionato.attivo ? 'tg-btn-accent-outline' : 'tg-btn-secondary'}
                   >
                     {atletaSelezionato.attivo ? 'Disattiva' : 'Riattiva'}
                   </button>
                 </div>
 
-                {/* Categoria */}
-                <div className="mb-3">
-                  <label className="bb-eyebrow block mb-1">Categoria corrente</label>
+                <div>
+                  <label htmlFor="admin-cat-corrente" className="tg-label">Categoria corrente</label>
                   <select
+                    id="admin-cat-corrente"
                     value={editAtleta.categoria_corrente ?? ''}
                     onChange={(e) => setEditAtleta((p) => ({ ...p, categoria_corrente: e.target.value }))}
-                    className="bb-input w-full px-3 py-2 text-sm"
+                    className="tg-input"
                   >
                     <option value="AMATORI">Amatori</option>
                     <option value="CICLOTURISTI">Cicloturisti</option>
                   </select>
                 </div>
 
-                <div className="mb-3">
-                  <label className="bb-eyebrow block mb-1">Categoria prossima stagione</label>
+                <div>
+                  <label htmlFor="admin-cat-prossima" className="tg-label">Categoria prossima stagione</label>
                   <select
+                    id="admin-cat-prossima"
                     value={editAtleta.categoria_prossima ?? ''}
                     onChange={(e) => setEditAtleta((p) => ({ ...p, categoria_prossima: e.target.value }))}
-                    className="bb-input w-full px-3 py-2 text-sm"
+                    className="tg-input"
                   >
                     <option value="AMATORI">Amatori</option>
                     <option value="CICLOTURISTI">Cicloturisti</option>
                   </select>
                 </div>
 
-                {/* Numero tessera */}
-                <div className="mb-4">
-                  <label className="bb-eyebrow block mb-1">Numero tessera</label>
+                <div>
+                  <label htmlFor="admin-tessera" className="tg-label">Numero tessera</label>
                   <input
+                    id="admin-tessera"
                     type="text"
                     value={editAtleta.numero_tessera ?? ''}
                     onChange={(e) => setEditAtleta((p) => ({ ...p, numero_tessera: e.target.value }))}
                     placeholder="es. 12345"
-                    className="bb-input w-full px-3 py-2 text-sm font-mono"
+                    className="tg-input tg-tabular"
                   />
                 </div>
 
                 <button
+                  type="button"
                   onClick={salvaAtleta}
-                  className="bb-btn-primary w-full text-xs py-2.5 mb-2 cursor-pointer"
+                  className="tg-btn-primary w-full"
                 >
                   Salva modifiche
                 </button>
-                {msg && <div className="font-mono text-[11px] text-center text-[#4E5D3E]">{msg}</div>}
+                {msg && <div className="text-[13px] text-center text-primary font-medium">{msg}</div>}
               </div>
             )}
           </div>
         </div>
 
         {/* ── Ricerca globale per evento ─────────────────────── */}
-        <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 mt-5">
-          <h2 className="bb-eyebrow text-[#4E5D3E] mb-3">Cerca registrazioni per evento</h2>
-          <form onSubmit={cercaPerEvento} className="flex gap-2 mb-3">
+        <div className="bg-bg rounded-event border border-border p-4 space-y-3">
+          <h2 className="font-display text-[22px] font-semibold text-primary">Cerca registrazioni per evento</h2>
+          <form onSubmit={cercaPerEvento} className="flex gap-[10px]">
             <input
               type="text"
+              aria-label="Cerca registrazioni per evento"
               placeholder="Es. Brontolo Bike Day, Greenlands..."
               value={cercaEvento}
               onChange={(e) => setCercaEvento(e.target.value)}
-              className="bb-input flex-1 px-3 py-2 text-sm"
+              className="tg-input flex-1"
             />
             <button
               type="submit"
               disabled={loadingEvento}
-              className="bb-btn-primary text-xs px-4 py-2 disabled:opacity-50 cursor-pointer"
+              className="tg-btn-primary px-5"
             >
               {loadingEvento ? '...' : 'Cerca'}
             </button>
           </form>
           {risultatiEvento.length > 0 && (
-            <div className="space-y-1.5 max-h-80 overflow-y-auto">
-              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] mb-1">
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              <div className="text-[12px] text-text-muted">
                 {risultatiEvento.length} registrazioni trovate
               </div>
               {risultatiEvento.map((r) => (
-                <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div key={r.id} className="bg-surface border border-border rounded-date px-3.5 py-2.5 flex items-center justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-[#141512] text-sm truncate">{r.atleta}</div>
-                    <div className="font-mono text-[11px] text-[#5C5E56]">{r.evento} · {r.km} KM · +{r.dislivello_m} M</div>
+                    <div className="font-semibold text-text text-[14px] truncate">{r.atleta}</div>
+                    <div className="text-[12px] text-text-muted tg-tabular">{r.evento} · {r.km} km · +{r.dislivello_m} m</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {editRegId === r.id ? (
                       <>
                         <input
                           type="number"
+                          aria-label="Modifica punti"
                           value={editPunti}
                           onChange={(e) => setEditPunti(e.target.value)}
-                          className="bb-input w-16 px-2 py-1 text-xs font-mono text-center"
+                          className="tg-input w-20 text-center tg-tabular"
                         />
-                        <button onClick={() => salvaPunti(r.id)} className="font-mono text-xs text-[#4E5D3E] font-semibold hover:underline cursor-pointer">OK</button>
-                        <button onClick={() => setEditRegId(null)} className="font-mono text-xs text-[#8C8E85] hover:underline cursor-pointer">×</button>
+                        <button type="button" onClick={() => salvaPunti(r.id)} className="min-h-[44px] px-2 text-[13px] font-semibold text-primary cursor-pointer">OK</button>
+                        <button type="button" onClick={() => setEditRegId(null)} className="min-h-[44px] px-2 text-[13px] text-text-muted cursor-pointer" aria-label="Annulla">Annulla</button>
                       </>
                     ) : (
                       <>
                         <button
+                          type="button"
                           onClick={() => { setEditRegId(r.id); setEditPunti(String(r.punti)) }}
-                          className="font-mono font-semibold text-[#6D3B8E] text-xs hover:underline cursor-pointer"
+                          className="min-h-[44px] px-2 font-display font-semibold text-primary text-[15px] hover:text-accent cursor-pointer tg-tabular"
                         >
-                          {r.punti} PT
+                          {r.punti} pt
                         </button>
                         <button
+                          type="button"
                           onClick={async () => {
                             if (!confirm(`Eliminare registrazione di ${r.atleta}?`)) return
                             const res = await fetch('/api/admin/registrazioni', { method: 'DELETE', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id: r.id}) })
                             if (res.ok) setRisultatiEvento(prev => prev.filter(x => x.id !== r.id))
                           }}
-                          className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6D3B8E] hover:underline cursor-pointer ml-1"
-                          title="Elimina"
+                          className="min-h-[44px] px-2 text-[13px] font-medium text-accent hover:underline cursor-pointer"
                         >
                           Elimina
                         </button>
@@ -578,28 +596,30 @@ export default function AdminClient() {
             </div>
           )}
           {risultatiEvento.length === 0 && !loadingEvento && cercaEvento && (
-            <div className="font-mono text-xs text-[#8C8E85] text-center py-3">Nessuna registrazione trovata</div>
+            <div className="text-[14px] text-text-muted text-center py-3">Nessuna registrazione trovata</div>
           )}
         </div>
         </>)}
 
         {/* Fonti eventi */}
         {tabAttiva === 'fonti' && (
-        <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#4E5D3E]">
-            <h2 className="bb-eyebrow text-[#4E5D3E]">Siti fonte eventi</h2>
-            <div className="flex gap-2">
+        <div className="bg-bg rounded-event border border-border p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-surface-2">
+            <h2 className="font-display text-[22px] font-semibold text-primary">Siti fonte eventi</h2>
+            <div className="flex gap-2 flex-wrap">
               <button
+                type="button"
                 onClick={backfillPercorsi}
                 disabled={backfilling || lanciando}
-                className="font-mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-lg bg-[#6D3B8E] text-white disabled:opacity-50 hover:bg-[#542B70] transition-colors cursor-pointer"
+                className="tg-btn-secondary"
               >
                 {backfilling ? 'Analisi...' : 'Completa percorsi'}
               </button>
               <button
+                type="button"
                 onClick={lanciaRicerca}
                 disabled={lanciando || backfilling}
-                className="bb-btn-primary text-[10px] px-3 py-1.5 disabled:opacity-50 cursor-pointer"
+                className="tg-btn-primary"
               >
                 {lanciando ? 'In corso...' : 'Lancia ricerca'}
               </button>
@@ -607,41 +627,42 @@ export default function AdminClient() {
           </div>
 
           {logBackfill.length > 0 && (
-            <div className="mb-4 bg-[#F3EDF7] border border-[#DFD2EA] rounded-xl p-3 flex flex-col gap-1">
+            <div className="bg-surface-2 rounded-date p-3 space-y-1">
               {logBackfill.map((riga, i) => (
-                <div key={i} className="text-xs text-[#141512] font-mono">{riga}</div>
+                <div key={i} className="text-[12px] text-text">{riga}</div>
               ))}
             </div>
           )}
 
           {logRicerca.length > 0 && (
-            <div className="mb-4 bg-white border border-[#DDD9CE] rounded-xl p-3 flex flex-col gap-1">
+            <div className="bg-surface border border-border rounded-date p-3 space-y-1">
               {logRicerca.map((riga, i) => (
-                <div key={i} className="text-xs text-[#141512] font-mono">{riga}</div>
+                <div key={i} className="text-[12px] text-text">{riga}</div>
               ))}
             </div>
           )}
 
-          <div className="flex flex-col gap-2 mb-5">
+          <div className="space-y-2">
             {fonti.map((f) => (
-              <div key={f.id} className="flex items-center justify-between gap-2 bg-white border border-[#E4E0D6] rounded-lg px-3.5 py-2.5">
+              <div key={f.id} className="flex items-center justify-between gap-2 bg-surface border border-border rounded-date px-3.5 py-2.5">
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm text-[#141512]">{f.nome}</div>
+                  <div className="font-semibold text-[14px] text-text">{f.nome}</div>
                   <a href={f.url} target="_blank" rel="noopener noreferrer"
-                    className="font-mono text-[11px] text-[#6D3B8E] hover:underline truncate block">{f.url}</a>
+                    className="text-[12px] text-accent hover:underline truncate block">{f.url}</a>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
+                    type="button"
                     onClick={() => toggleFonte(f)}
-                    className={`font-mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full border cursor-pointer ${
+                    className={`min-h-[44px] px-3 rounded-pill text-[12px] font-medium border cursor-pointer tg-transition ${
                       f.attiva
-                        ? 'text-[#4E5D3E] border-[#4E5D3E]/35 bg-[#EEF1EA]'
-                        : 'text-[#8C8E85] border-[#DDD9CE] bg-[#FAF9F6]'
+                        ? 'bg-primary text-on-primary border-primary'
+                        : 'bg-bg text-text-muted border-border-strong'
                     }`}
                   >
-                    {f.attiva ? 'attiva' : 'disattiva'}
+                    {f.attiva ? 'Attiva' : 'Disattiva'}
                   </button>
-                  <button onClick={() => eliminaFonte(f.id)} className="font-mono text-[10px] uppercase text-[#6D3B8E] hover:underline cursor-pointer">
+                  <button type="button" onClick={() => eliminaFonte(f.id)} className="min-h-[44px] px-2 text-[13px] font-medium text-accent hover:underline cursor-pointer">
                     Elimina
                   </button>
                 </div>
@@ -649,31 +670,40 @@ export default function AdminClient() {
             ))}
           </div>
 
-          <div className="border-t border-[#DDD9CE] pt-4">
-            <div className="bb-eyebrow mb-2.5">Aggiungi sito</div>
-            <div className="flex flex-col gap-2">
-              <input
-                type="text"
-                placeholder="Nome (es. Fiab)"
-                value={nuovaFonte.nome}
-                onChange={(e) => setNuovaFonte((p) => ({ ...p, nome: e.target.value }))}
-                className="bb-input px-3 py-2 text-sm"
-              />
-              <input
-                type="url"
-                placeholder="URL (es. https://www.fiab.it/calendario)"
-                value={nuovaFonte.url}
-                onChange={(e) => setNuovaFonte((p) => ({ ...p, url: e.target.value }))}
-                className="bb-input px-3 py-2 text-sm font-mono"
-              />
+          <div className="border-t border-surface-2 pt-4 space-y-3">
+            <h3 className="font-display text-[18px] font-semibold text-primary">Aggiungi sito</h3>
+            <div className="space-y-2.5">
+              <div>
+                <label htmlFor="fonte-nome" className="tg-label">Nome</label>
+                <input
+                  id="fonte-nome"
+                  type="text"
+                  placeholder="Nome (es. Fiab)"
+                  value={nuovaFonte.nome}
+                  onChange={(e) => setNuovaFonte((p) => ({ ...p, nome: e.target.value }))}
+                  className="tg-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="fonte-url" className="tg-label">URL</label>
+                <input
+                  id="fonte-url"
+                  type="url"
+                  placeholder="URL (es. https://www.fiab.it/calendario)"
+                  value={nuovaFonte.url}
+                  onChange={(e) => setNuovaFonte((p) => ({ ...p, url: e.target.value }))}
+                  className="tg-input"
+                />
+              </div>
               <button
+                type="button"
                 onClick={aggiungiFonte}
                 disabled={!nuovaFonte.nome.trim() || !nuovaFonte.url.trim()}
-                className="bb-btn-primary text-xs py-2.5 disabled:opacity-40 cursor-pointer"
+                className="tg-btn-primary w-full"
               >
                 Aggiungi fonte
               </button>
-              {msgFonti && <div className="font-mono text-[11px] text-center text-[#5C5E56]">{msgFonti}</div>}
+              {msgFonti && <div className="text-[13px] text-center text-text-muted">{msgFonti}</div>}
             </div>
           </div>
         </div>
@@ -681,27 +711,27 @@ export default function AdminClient() {
 
         {/* Registrazioni atleta selezionato */}
         {tabAttiva === 'atleti' && atletaSelezionato && (
-          <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 mt-5">
-            <h2 className="bb-eyebrow text-[#4E5D3E] mb-3">
+          <div className="bg-bg rounded-event border border-border p-4 space-y-3">
+            <h2 className="font-display text-[22px] font-semibold text-primary">
               Registrazioni di {atletaSelezionato.nome_cognome}
             </h2>
             {loadingRegs ? (
-              <div className="font-mono text-xs text-[#8C8E85] text-center py-4">Caricamento...</div>
+              <div className="space-y-2"><div className="tg-skeleton h-14 w-full" /></div>
             ) : regs.length === 0 ? (
-              <div className="font-mono text-xs text-[#8C8E85] text-center py-4">Nessuna registrazione</div>
+              <div className="text-[14px] text-text-muted text-center py-4">Nessuna registrazione</div>
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className="space-y-2">
                 {regs.map((r) => (
-                  <div key={r.id} className="bg-white border border-[#E4E0D6] rounded-lg px-3.5 py-2.5">
+                  <div key={r.id} className="bg-surface border border-border rounded-date px-3.5 py-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="font-mono text-[10px] text-[#4E5D3E]">
+                        <div className="text-[12px] font-medium text-accent">
                           {r.data ? new Date(r.data + 'T12:00:00').toLocaleDateString('it-IT') : '—'}
                         </div>
-                        <div className="font-medium text-[#141512] text-sm truncate">{r.evento}</div>
-                        <div className="font-mono text-[11px] text-[#5C5E56]">{r.percorso} · {r.km} KM</div>
+                        <div className="font-semibold text-text text-[14px] truncate">{r.evento}</div>
+                        <div className="text-[12px] text-text-muted tg-tabular">{r.percorso} · {r.km} km</div>
                         {!r.completato && (
-                          <div className="font-mono text-[10px] uppercase text-[#8C6239] mt-0.5">parziale · {r.km_effettivi} KM</div>
+                          <div className="text-[12px] text-accent mt-0.5">Parziale · {r.km_effettivi} km</div>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -709,35 +739,39 @@ export default function AdminClient() {
                           <>
                             <input
                               type="number"
+                              aria-label="Modifica punti"
                               value={editPunti}
                               onChange={(e) => setEditPunti(e.target.value)}
-                              className="bb-input w-16 px-2 py-1 text-xs font-mono text-center"
+                              className="tg-input w-20 text-center tg-tabular"
                             />
                             <button
+                              type="button"
                               onClick={() => salvaPunti(r.id)}
-                              className="font-mono text-xs text-[#4E5D3E] font-semibold hover:underline cursor-pointer"
+                              className="min-h-[44px] px-2 text-[13px] font-semibold text-primary cursor-pointer"
                             >
                               OK
                             </button>
                             <button
+                              type="button"
                               onClick={() => setEditRegId(null)}
-                              className="font-mono text-xs text-[#8C8E85] hover:underline cursor-pointer"
+                              className="min-h-[44px] px-2 text-[13px] text-text-muted cursor-pointer"
                             >
-                              ×
+                              Annulla
                             </button>
                           </>
                         ) : (
                           <>
                             <button
+                              type="button"
                               onClick={() => { setEditRegId(r.id); setEditPunti(String(r.punti)) }}
-                              className="font-mono font-semibold text-[#6D3B8E] text-xs hover:underline cursor-pointer"
+                              className="min-h-[44px] px-2 font-display font-semibold text-primary text-[15px] hover:text-accent cursor-pointer tg-tabular"
                             >
-                              {r.punti} PT
+                              {r.punti} pt
                             </button>
                             <button
+                              type="button"
                               onClick={() => eliminaRegistrazione(r.id)}
-                              className="font-mono text-[10px] uppercase text-[#6D3B8E] hover:underline cursor-pointer ml-1"
-                              title="Elimina"
+                              className="min-h-[44px] px-2 text-[13px] font-medium text-accent hover:underline cursor-pointer"
                             >
                               Elimina
                             </button>

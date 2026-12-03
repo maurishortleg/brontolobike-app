@@ -54,7 +54,6 @@ export default function CalendarioClient() {
   const [imgIngrandita, setImgIngrandita] = useState<string | null>(null)
   const [liberiAperti, setLiberiAperti] = useState(false)
 
-  // Carica i percorsi liberi una sola volta (non dipendono dalla data)
   useEffect(() => {
     fetch('/api/eventi-per-data?data=2099-01-01')
       .then(r => r.json())
@@ -100,64 +99,77 @@ export default function CalendarioClient() {
     : null
 
   return (
-    <PageShell title="Calendario eventi" eyebrow="AGENDA MENSILE · EVENTI IN PROGRAMMA">
-      {/* Lightbox */}
+    <PageShell title="Calendario eventi" eyebrow="Agenda mensile · Eventi in programma">
+      {/* Lightbox modale */}
       {imgIngrandita && (
         <div
-          className="fixed inset-0 bg-[#141512]/85 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Locandina evento"
+          className="fixed inset-0 bg-backdrop z-50 flex flex-col items-center justify-center p-5 gap-4"
           onClick={() => setImgIngrandita(null)}
         >
+          <button
+            type="button"
+            onClick={() => setImgIngrandita(null)}
+            aria-label="Chiudi locandina"
+            className="min-h-[44px] px-4 rounded-pill bg-surface text-primary font-semibold text-[14px] cursor-pointer"
+          >
+            Chiudi
+          </button>
           <img
             src={imgIngrandita}
             alt="Locandina evento"
-            className="max-w-full max-h-full rounded-xl border border-[#DDD9CE]"
+            className="max-w-full max-h-[80vh] rounded-event border border-border"
+            onClick={(e) => e.stopPropagation()}
           />
         </div>
       )}
 
-      <div>
-        {/* Calendario mensile con pallini su tutti i giorni con eventi in programma */}
+      <div className="space-y-[18px]">
         <Calendario
           onDataSelezionata={setDataSelezionata}
           dataSelezionata={dataSelezionata}
           apiPallini="/api/eventi-calendario"
         />
 
-        {/* Banner percorsi liberi (se presenti) */}
+        {/* Banner percorsi liberi */}
         {eventiLiberi.length > 0 && (
-          <div className="my-4 rounded-xl border border-[#DDD5E4] bg-[#FAF9F6] overflow-hidden">
+          <div className="rounded-event border border-border bg-bg overflow-hidden">
             <button
+              type="button"
               onClick={() => setLiberiAperti(!liberiAperti)}
-              className="w-full flex items-center justify-between px-4 py-3 text-left cursor-pointer"
+              aria-expanded={liberiAperti}
+              className="w-full min-h-[52px] flex items-center justify-between px-4 py-3 text-left cursor-pointer hover:bg-surface-2/50 tg-transition"
             >
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6D3B8E]">
+              <span className="text-[14px] font-semibold text-primary">
                 {eventiLiberi.length} percors{eventiLiberi.length === 1 ? 'o libero' : 'i liberi'} tutto l&apos;anno
               </span>
-              <span className={`font-mono text-xs text-[#6D3B8E] transition-transform ${liberiAperti ? 'rotate-180' : ''}`}>
-                ▾
+              <span
+                aria-hidden="true"
+                className={`text-text-muted ${liberiAperti ? 'rotate-180' : ''}`}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </span>
             </button>
 
             {liberiAperti && (
-              <div className="px-4 pb-4 pt-2 border-t border-[#E6DFED] flex flex-col gap-2 bg-white">
-                <p className="text-[11px] text-[#5C5E56] mb-1">
+              <div className="px-4 pb-4 pt-3 border-t border-border space-y-[10px] bg-surface">
+                <p className="text-[12px] text-text-muted">
                   Brevetti permanenti e percorsi con credenziale — nessuna data fissa, percorribili durante tutta la stagione.
                 </p>
                 {eventiLiberi.map(ev => (
-                  <div
-                    key={ev.id}
-                    className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E2DED4]"
-                  >
-                    <div className="text-[13px] font-semibold text-[#141512]">{ev.nome}</div>
+                  <div key={ev.id} className="p-3.5 rounded-date bg-bg border border-border">
+                    <div className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</div>
                     {ev.tipologia && (
-                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6D3B8E] mt-0.5">
-                        {ev.tipologia}
-                      </div>
+                      <div className="text-[12px] text-accent font-medium mt-0.5">{ev.tipologia}</div>
                     )}
                     {ev.percorsi?.length > 0 && (
-                      <div className="font-mono text-[11px] tabular-nums text-[#5C5E56] mt-1">
+                      <div className="text-[12px] text-text-muted tg-tabular mt-1">
                         {ev.percorsi.map((p, i) => (
-                          <span key={i}>{i > 0 ? ' · ' : ''}{p.km ? `${p.km} KM` : p.nome}</span>
+                          <span key={i}>{i > 0 ? ' · ' : ''}{p.km ? `${p.km} km` : p.nome}</span>
                         ))}
                       </div>
                     )}
@@ -166,9 +178,9 @@ export default function CalendarioClient() {
                         href={ev.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:text-[#141512] mt-1.5 inline-block"
+                        className="inline-flex items-center min-h-[44px] text-[13px] font-medium text-accent hover:text-primary tg-transition mt-1"
                       >
-                        Sito ufficiale ↗
+                        Sito ufficiale →
                       </a>
                     )}
                   </div>
@@ -179,53 +191,56 @@ export default function CalendarioClient() {
         )}
 
         {!dataSelezionata && (
-          <p className="text-center font-mono text-[11px] uppercase tracking-[0.1em] text-[#8C8E85] mt-5">
+          <p className="text-center text-[14px] text-text-muted py-4">
             Seleziona un giorno per visualizzare gli eventi in programma
           </p>
         )}
 
         {loading && (
-          <div className="text-center font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85] py-6">
-            Caricamento...
+          <div className="space-y-[10px]" aria-label="Caricamento eventi del giorno">
+            <div className="tg-skeleton h-6 w-48" />
+            <div className="tg-skeleton h-28 w-full" />
           </div>
         )}
 
         {dataSelezionata && !loading && (
-          <div className="mt-4 space-y-5">
-            <div className="flex items-center justify-between pb-2 border-b-2 border-[#4E5D3E]">
-              <h2 className="font-mono text-[11px] font-semibold text-[#141512] uppercase tracking-[0.12em]">
+          <div className="space-y-[18px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-surface-2">
+              <h2 className="font-display text-[22px] font-semibold text-primary capitalize leading-tight">
                 {dataFormattata}
               </h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-full bg-[#EEF1EA] text-[#4E5D3E]">
+              <span className="tg-pill tg-tabular">
                 {eventiCatalogo.length} {eventiCatalogo.length === 1 ? 'evento' : 'eventi'}
               </span>
             </div>
 
-            {/* Eventi in programma del giorno selezionato */}
             {eventiCatalogo.length === 0 ? (
-              <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-6 text-center text-[#5C5E56] text-xs">
+              <div className="bg-bg rounded-event border border-border p-6 text-center text-[14px] text-text-muted">
                 Nessun evento in programma per questo giorno
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
+              <div className="space-y-[10px]">
                 {eventiCatalogo.map((ev) => (
-                  <div key={ev.id} className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4">
+                  <article key={ev.id} className="bg-bg rounded-event border border-border p-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-[#141512] text-[15px] leading-snug">{ev.nome}</div>
+                        <h3 className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</h3>
                         {ev.luogo && (
-                          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#5C5E56] mt-0.5">
-                            {ev.luogo}
-                          </div>
+                          <div className="text-[12px] text-text-muted mt-0.5">{ev.luogo}</div>
                         )}
                       </div>
 
                       {ev.immagine_url && (
-                        <button onClick={() => setImgIngrandita(ev.immagine_url!)} className="shrink-0 cursor-pointer">
+                        <button
+                          type="button"
+                          onClick={() => setImgIngrandita(ev.immagine_url!)}
+                          aria-label={`Apri locandina di ${ev.nome}`}
+                          className="shrink-0 rounded-date overflow-hidden border border-border cursor-pointer"
+                        >
                           <img
                             src={ev.immagine_url}
                             alt={ev.nome}
-                            className="w-16 h-16 object-cover rounded-lg border border-[#DDD9CE] hover:opacity-80 transition-opacity"
+                            className="w-16 h-16 object-cover"
                             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                           />
                         </button>
@@ -233,28 +248,28 @@ export default function CalendarioClient() {
                     </div>
 
                     {ev.percorsi?.length > 0 ? (
-                      <div className="mt-3 flex flex-col gap-2">
+                      <div className="space-y-2">
                         {ev.percorsi.map((p, i) => {
                           const dettagli = [
-                            p.km != null && Number(p.km) > 0 ? `${p.km} KM` : null,
-                            p.dislivello != null && Number(p.dislivello) > 0 ? `+${p.dislivello} M` : null,
+                            p.km != null && Number(p.km) > 0 ? `${p.km} km` : null,
+                            p.dislivello != null && Number(p.dislivello) > 0 ? `+${p.dislivello} m` : null,
                           ].filter(Boolean).join(' · ') || 'Dati non disponibili'
 
                           return (
                             <div
                               key={i}
-                              className="flex items-center justify-between gap-2.5 bg-white border border-[#E2DED4] rounded-lg px-3 py-2"
+                              className="flex items-center justify-between gap-3 bg-surface border border-border rounded-date px-3.5 py-2.5"
                             >
                               <div className="min-w-0">
-                                <div className="text-[13px] font-medium text-[#141512] truncate">
+                                <div className="text-[14px] font-semibold text-text truncate">
                                   {p.nome && p.nome !== 'Unico' ? p.nome : 'Percorso unico'}
                                 </div>
-                                <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                                  <span className="font-mono text-[11px] tabular-nums text-[#5C5E56]">
+                                <div className="flex flex-wrap items-center gap-2 mt-1">
+                                  <span className="text-[12px] text-text-muted tg-tabular">
                                     {dettagli}
                                   </span>
                                   {p.tipologia && (
-                                    <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] border border-[#4E5D3E]/25 rounded-full px-2 py-0.5 whitespace-nowrap">
+                                    <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-pill border border-border-strong text-text bg-bg whitespace-nowrap">
                                       {p.tipologia}
                                     </span>
                                   )}
@@ -262,8 +277,9 @@ export default function CalendarioClient() {
                               </div>
 
                               <button
+                                type="button"
                                 onClick={() => handleRegistra(ev, p)}
-                                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#141512] text-[#FAF9F6] hover:bg-[#4E5D3E] font-mono text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap"
+                                className="shrink-0 min-h-[44px] px-3.5 rounded-input bg-primary hover:bg-primary-hover text-on-primary text-[13px] font-semibold tg-transition cursor-pointer whitespace-nowrap"
                               >
                                 + Registra
                               </button>
@@ -273,8 +289,9 @@ export default function CalendarioClient() {
                       </div>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => handleRegistra(ev)}
-                        className="mt-3 w-full py-2 rounded-lg bg-[#141512] text-[#FAF9F6] hover:bg-[#4E5D3E] font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors cursor-pointer"
+                        className="tg-btn-primary w-full"
                       >
                         + Registra evento
                       </button>
@@ -285,49 +302,43 @@ export default function CalendarioClient() {
                         href={ev.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] mt-3 inline-block"
+                        className="inline-flex items-center min-h-[44px] text-[13px] font-medium text-accent hover:text-primary tg-transition"
                       >
-                        Sito ufficiale ↗
+                        Sito ufficiale →
                       </a>
                     )}
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
 
-            {/* Le mie registrazioni in questo giorno (solo se presenti) */}
+            {/* Registrazioni personali del giorno (se presenti) */}
             {registrazioni.length > 0 && (
-              <div className="pt-4 border-t border-[#E4E0D6]">
-                <h3 className="bb-eyebrow text-[#6D3B8E] mb-2.5">
+              <div className="pt-4 border-t border-surface-2 space-y-[10px]">
+                <h3 className="font-display text-[18px] font-semibold text-primary">
                   Le tue registrazioni in questo giorno
                 </h3>
-                <div className="flex flex-col gap-2.5">
-                  {registrazioni.map((r, i) => (
-                    <div key={i} className="bg-[#F3EDF7]/60 rounded-xl border border-[#DFD2EA] p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="font-semibold text-[#141512] text-[14px]">{r.evento}</div>
-                          <div className="font-mono text-xs tabular-nums text-[#5C5E56] mt-1">
-                            {r.percorso} · {r.km} KM · +{r.dislivello_m} M
-                          </div>
-                          {!r.completato && (
-                            <span className="inline-block mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C6239] bg-[#F5EFE6] border border-[#DECBB3] rounded-full px-2.5 py-0.5">
-                              Parziale · {r.km_effettivi} KM
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-right shrink-0">
-                          <span className="font-mono font-semibold text-[#6D3B8E] text-base tabular-nums">
-                            {r.punti}
-                          </span>
-                          <span className="block font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85]">
-                            PT
-                          </span>
-                        </div>
+                {registrazioni.map((r, i) => (
+                  <div key={i} className="bg-surface-2 rounded-event p-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-semibold text-text">{r.evento}</div>
+                      <div className="text-[12px] text-text-muted tg-tabular mt-1">
+                        {r.percorso} · {r.km} km · +{r.dislivello_m} m
                       </div>
+                      {!r.completato && (
+                        <span className="inline-block mt-2 tg-pill bg-surface text-accent">
+                          Parziale · {r.km_effettivi} km
+                        </span>
+                      )}
                     </div>
-                  ))}
-                </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-display text-[22px] font-extrabold text-accent tg-tabular leading-none">
+                        {r.punti}
+                      </span>
+                      <span className="block text-[11px] text-text-muted mt-0.5">pt</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

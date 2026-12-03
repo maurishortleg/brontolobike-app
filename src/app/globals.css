@@ -1,149 +1,253 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* ── BrontoloBike Design System — Outdoor Editorial Minimalism / Neo-Swiss ── */
+/* ── BrontoloBike — Design Token "Terra Gravel" (Unico punto centrale) ───── */
 :root {
-  --bb-canvas: #F3F1EC;         /* archival chalk / warm limestone */
-  --bb-surface: #FFFFFF;        /* crisp editorial card */
-  --bb-surface-soft: #FAF9F6;   /* subtle warm bone */
-  --bb-surface-alt: #EAE6DD;    /* gravel stone tint */
-  --bb-ink: #141512;            /* deep obsidian ink */
-  --bb-ink-muted: #5C5E56;      /* slate olive secondary */
-  --bb-ink-faint: #8C8E85;      /* technical coordinate grey */
-  --bb-border: #DDD9CE;         /* soft Swiss hairline */
-  --bb-border-strong: #141512;  /* structural rule */
+  /* Colori */
+  --bg:               #F3EFE6;
+  --surface:          #FBF9F4;
+  --surface-2:        #E7E1D3;
+  --border:           #D9D2C1;
+  --border-strong:    #B9B3A3;
+  --primary:          #3F4A2E;
+  --primary-hover:    #35402A;
+  --on-primary:       #F3EFE6;
+  --on-primary-muted: #D3D6C4;
+  --text:             #2B3220;
+  --text-muted:       #5A6150;
+  --accent:           #A9471F;
+  --accent-hover:     #8F3B19;
+  --on-accent:        #FFFFFF;
 
-  /* Brand Outdoor Accents: Verde Oliva, Viola & micro Giallo Fluo */
-  --bb-olive: #4E5D3E;          /* verde oliva gravel */
-  --bb-olive-dark: #3B472E;     /* verde oliva scuro */
-  --bb-olive-soft: #EEF1EA;     /* tinta oliva tenue */
-  --bb-violet: #6D3B8E;         /* viola editoriale */
-  --bb-violet-dark: #542B70;    /* viola profondo */
-  --bb-violet-soft: #F3EDF7;    /* tinta viola tenue */
-  --bb-fluo: #D4FF00;           /* giallo fluo (accenti mirati) */
-  --bb-slate: #2E4A62;          /* blu ardesia alpino */
-  --bb-ochre: #8C6239;          /* ocra sella */
+  /* Focus, ombra discreta e backdrop modale */
+  --focus-ring-primary: rgba(63, 74, 46, 0.15);
+  --shadow-subtle:      0 1px 2px rgba(43, 50, 32, 0.06);
+  --backdrop:           rgba(43, 50, 32, 0.78);
+
+  /* Raggi */
+  --radius-cta:   22px;
+  --radius-card:  20px;
+  --radius-event: 18px;
+  --radius-date:  12px;
+  --radius-input: 12px;
+  --radius-pill:  999px;
+
+  /* Spaziature layout */
+  --container-max: 1120px;
+  --transition-fast: 150ms;
 }
 
-/* Sfondo globale — carta editoriale outdoor con leggerissima griglia tecnica */
-.bb-bg {
-  background-color: var(--bb-canvas);
-  background-image:
-    linear-gradient(to right, rgba(78, 93, 62, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(78, 93, 62, 0.03) 1px, transparent 1px);
-  background-size: 32px 32px;
-  color: var(--bb-ink);
-  min-height: 100vh;
+@theme inline {
+  /* Colori semantici Tailwind v4 */
+  --color-bg:               var(--bg);
+  --color-surface:          var(--surface);
+  --color-surface-2:        var(--surface-2);
+  --color-border:           var(--border);
+  --color-border-strong:    var(--border-strong);
+  --color-primary:          var(--primary);
+  --color-primary-hover:    var(--primary-hover);
+  --color-on-primary:       var(--on-primary);
+  --color-on-primary-muted: var(--on-primary-muted);
+  --color-text:             var(--text);
+  --color-text-muted:       var(--text-muted);
+  --color-accent:           var(--accent);
+  --color-accent-hover:     var(--accent-hover);
+  --color-on-accent:        var(--on-accent);
+  --color-backdrop:         var(--backdrop);
+
+  /* Tipografia */
+  --font-display: var(--font-bricolage), system-ui, -apple-system, sans-serif;
+  --font-sans:    var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+
+  /* Raggi */
+  --radius-cta:   var(--radius-cta);
+  --radius-card:  var(--radius-card);
+  --radius-event: var(--radius-event);
+  --radius-date:  var(--radius-date);
+  --radius-input: var(--radius-input);
+  --radius-pill:  var(--radius-pill);
+
+  /* Ombra */
+  --shadow-subtle: var(--shadow-subtle);
 }
 
-/* Sottile barra top Neo-Swiss: oliva + viola + punta giallo fluo */
-.bb-stripe {
-  background: linear-gradient(
-    90deg,
-    var(--bb-olive) 0% 56%,
-    var(--bb-violet) 56% 88%,
-    var(--bb-fluo) 88% 100%
-  );
+/* ── Base & Accessibilità ────────────────────────────────────────────────── */
+html {
+  background-color: var(--bg);
+  color: var(--text);
 }
 
-/* Titoli editoriali ad alto contrasto */
-.bb-text-gradient {
-  color: var(--bb-ink);
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-/* Label tecnica monospace */
-.bb-eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 10px;
+/* Focus visibile coerente su tutti gli elementi interattivi */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Transizione breve (150ms) solo su colore e sfondo */
+.tg-transition {
+  transition-property: color, background-color;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: ease;
+}
+
+/* ── Componenti base guidati dai token ───────────────────────────────────── */
+
+/* Pulsante primario */
+.tg-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius-input);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition-property: color, background-color;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: ease;
+}
+.tg-btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+.tg-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Pulsante secondario (bordo 1px --border-strong, testo --primary) */
+.tg-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  background-color: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-input);
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--bb-ink-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition-property: color, background-color;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: ease;
+}
+.tg-btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-2);
+}
+.tg-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-/* Dati tabulari monospace (km, dislivello, punti, date) */
-.bb-mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+/* Pulsante azione distruttiva/accento */
+.tg-btn-accent-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background-color: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-input);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition-property: color, background-color;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: ease;
+}
+.tg-btn-accent-outline:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Card standard */
+.tg-card {
+  background-color: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* Input / Select / Textarea — 48px altezza, raggio 12px, focus --primary + anello 3px */
+.tg-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  font-size: 15px;
+  line-height: 1.4;
+  transition-property: color, background-color;
+  transition-duration: var(--transition-fast);
+  transition-timing-function: ease;
+}
+.tg-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring-primary);
+}
+.tg-input-textarea {
+  min-height: 140px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* Label form */
+.tg-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+/* Badge / Pill */
+.tg-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  line-height: 1.2;
+}
+
+/* Numeri tabulari */
+.tg-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Pulsante primario — nero inchiostro con transizione oliva e angoli arrotondati */
-.bb-btn-primary {
-  background-color: var(--bb-ink);
-  color: #FAF9F6;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 1px solid var(--bb-ink);
-  border-radius: 10px;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
-}
-.bb-btn-primary:hover {
-  background-color: var(--bb-olive);
-  border-color: var(--bb-olive);
-}
-.bb-btn-primary:active {
-  transform: translateY(1px);
+/* Skeleton sobrio (senza animazioni vistose) */
+.tg-skeleton {
+  background-color: var(--surface-2);
+  border-radius: var(--radius-input);
 }
 
-/* Pulsante outline Neo-Swiss arrotondato */
-.bb-btn-outline {
-  border: 1px solid var(--bb-border);
-  color: var(--bb-ink);
-  font-weight: 500;
-  background: var(--bb-surface);
-  border-radius: 10px;
-  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
-}
-.bb-btn-outline:hover {
-  border-color: var(--bb-olive);
-  background: var(--bb-olive-soft);
-}
-
-/* Card editoriale */
-.bb-card {
-  background: var(--bb-surface);
-  border: 1px solid var(--bb-border);
-  border-radius: 14px;
-}
-
-/* Card contenuto pagine interne */
-.bb-card-content {
-  background: var(--bb-surface);
-  border: 1px solid var(--bb-border);
-  border-radius: 14px;
-}
-
-/* Input editoriale standard */
-.bb-input {
-  background: var(--bb-surface);
-  border: 1px solid var(--bb-border);
-  border-radius: 10px;
-  color: var(--bb-ink);
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-.bb-input:focus {
-  outline: none;
-  border-color: var(--bb-violet);
-  box-shadow: 0 0 0 3px rgba(109, 59, 142, 0.1);
-  background: #FFFFFF;
-}
-
-/* Bottone logout */
-.bb-btn-logout {
-  color: var(--bb-ink-faint);
-  transition: color 0.15s ease;
-}
-.bb-btn-logout:hover {
-  color: var(--bb-violet);
-}
-
-/* Placeholder */
+/* Placeholder con contrasto leggibile */
 ::placeholder {
-  color: #9A9C94;
-  opacity: 1;
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
+/* Rispetto prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
 }

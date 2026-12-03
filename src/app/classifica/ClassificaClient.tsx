@@ -61,42 +61,48 @@ export default function ClassificaClient() {
   const finishers = classifica.filter((a) => a.finisher)
 
   return (
-    <PageShell title={`Classifica ${anno}`} eyebrow="RANKING · CAMPIONATO SOCIALE">
-      <div>
+    <PageShell title={`Classifica ${anno}`} eyebrow="Campionato Sociale · Ranking">
+      <div className="space-y-[18px]">
 
         {/* Selettore Stagione */}
         {stagioni.length > 1 && (
-          <div className="flex gap-2 mb-5">
-            {stagioni.map((s) => (
-              <button
-                key={s.anno}
-                onClick={() => setAnno(s.anno)}
-                className={`flex-1 py-2 px-3 rounded-lg font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
-                  anno === s.anno
-                    ? 'bg-[#141512] text-[#FAF9F6] border-[#141512]'
-                    : 'bg-[#FAF9F6] text-[#5C5E56] border-[#DDD9CE] hover:border-[#4E5D3E] hover:text-[#141512]'
-                }`}
-              >
-                {s.attiva ? `Stagione ${s.anno}` : `Archivio ${s.anno}`}
-              </button>
-            ))}
+          <div role="group" aria-label="Seleziona stagione" className="flex flex-wrap gap-[10px]">
+            {stagioni.map((s) => {
+              const active = anno === s.anno
+              return (
+                <button
+                  key={s.anno}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setAnno(s.anno)}
+                  className={`flex-1 min-h-[44px] px-4 rounded-pill text-[14px] font-medium tg-transition cursor-pointer ${
+                    active
+                      ? 'bg-primary text-on-primary font-semibold'
+                      : 'bg-surface border border-border-strong text-primary hover:bg-surface-2'
+                  }`}
+                >
+                  {s.attiva ? `Stagione ${s.anno}` : `Archivio ${s.anno}`}
+                </button>
+              )
+            })}
           </div>
         )}
 
         {/* Campione Sociale */}
         {campione && (
-          <div className="bg-[#141512] text-[#FAF9F6] rounded-xl p-4 mb-5 border border-[#4E5D3E]">
-            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4FF00] mb-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
+          <div className="bg-primary text-on-primary rounded-event p-5">
+            <div className="text-[12px] font-medium text-on-primary-muted mb-1">
               Campione Sociale {anno}
             </div>
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="font-semibold text-lg tracking-[-0.02em]">{campione.nome}</div>
-              <div className="font-mono text-base font-semibold tabular-nums">
-                {campione.punti.toLocaleString('it-IT')} <span className="text-[10px] text-[#D4FF00]">PT</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div className="font-display text-[22px] font-semibold leading-tight">
+                {campione.nome}
+              </div>
+              <div className="font-display text-[24px] font-extrabold tg-tabular">
+                {campione.punti.toLocaleString('it-IT')} <span className="text-[12px] font-medium text-on-primary-muted">pt</span>
               </div>
             </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A8B5AD] mt-1">
+            <div className="text-[12px] text-on-primary-muted mt-1">
               Categoria {campione.categoria === 'AMATORI' ? 'Amatori' : 'Cicloturisti'}
             </div>
           </div>
@@ -104,21 +110,19 @@ export default function ClassificaClient() {
 
         {/* Banner Finisher */}
         {finishers.length > 0 && (
-          <div className="bg-[#EEF1EA]/70 border border-[#4E5D3E]/30 rounded-xl p-4 mb-5">
-            <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#4E5D3E]/15">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4E5D3E]">
+          <div className="bg-surface-2 rounded-event p-4">
+            <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-border">
+              <h2 className="font-display text-[18px] font-semibold text-primary">
                 Finisher {anno} · {categoria === 'AMATORI' ? 'Amatori' : 'Cicloturisti'}
-              </span>
-              <span className="font-mono text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[#4E5D3E] text-[#FAF9F6]">
-                {finishers.length}
-              </span>
+              </h2>
+              <span className="tg-pill bg-surface tg-tabular">{finishers.length}</span>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="space-y-1.5">
               {finishers.map((a) => (
-                <div key={a.id} className="flex justify-between items-baseline text-sm">
-                  <span className="font-medium text-[#141512]">{a.nome}</span>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#4E5D3E]">
-                    {a.punti.toLocaleString('it-IT')} PT
+                <div key={a.id} className="flex justify-between items-baseline text-[14px]">
+                  <span className="font-medium text-text">{a.nome}</span>
+                  <span className="font-display font-semibold tg-tabular text-primary">
+                    {a.punti.toLocaleString('it-IT')} pt
                   </span>
                 </div>
               ))}
@@ -126,87 +130,100 @@ export default function ClassificaClient() {
           </div>
         )}
 
-        {/* Info scadenza campione */}
-        {!campione && scadenzaFormattata && (
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] text-center mb-4">
-            Chiusura classifica: {scadenzaFormattata}
+        {/* Controllo segmentato categorie + scadenza */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div
+            role="group"
+            aria-label="Filtra per categoria"
+            className="grid grid-cols-2 bg-surface-2 rounded-pill p-[3px] w-full sm:w-auto sm:min-w-[280px]"
+          >
+            {(['AMATORI', 'CICLOTURISTI'] as const).map((cat) => {
+              const active = categoria === cat
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategoria(cat)}
+                  className={`min-h-[44px] px-4 rounded-pill text-[14px] tg-transition cursor-pointer ${
+                    active
+                      ? 'bg-primary text-on-primary font-semibold'
+                      : 'bg-transparent text-primary font-medium hover:bg-surface/60'
+                  }`}
+                >
+                  {cat === 'AMATORI' ? 'Amatori' : 'Cicloturisti'}
+                </button>
+              )
+            })}
           </div>
-        )}
 
-        {/* Tab categorie */}
-        <div className="grid grid-cols-2 border border-[#DDD9CE] rounded-xl p-1 mb-3 bg-[#FAF9F6]">
-          {(['AMATORI', 'CICLOTURISTI'] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategoria(cat)}
-              className={`py-2 rounded-lg font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                categoria === cat
-                  ? 'bg-[#141512] text-[#FAF9F6]'
-                  : 'text-[#5C5E56] hover:text-[#141512]'
-              }`}
-            >
-              {cat === 'AMATORI' ? 'Amatori' : 'Cicloturisti'}
-            </button>
-          ))}
+          <div className="text-[12px] text-text-muted sm:text-right">
+            <div>Soglia Finisher: <span className="font-semibold text-primary tg-tabular">{sogliaFinisher.toLocaleString('it-IT')} pt</span></div>
+            {!campione && scadenzaFormattata && (
+              <div>Chiusura al {scadenzaFormattata}</div>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center justify-between pb-2 mb-1 border-b-2 border-[#4E5D3E]">
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85]">
-            Pos / Atleta
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#4E5D3E]">
-            Soglia Finisher {sogliaFinisher.toLocaleString('it-IT')} PT
-          </span>
-        </div>
-
+        {/* Lista classifica */}
         {loading ? (
-          <div className="text-center font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85] py-10">
-            Caricamento...
+          <div className="space-y-[10px]" aria-label="Caricamento classifica">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="tg-skeleton h-[60px] w-full" />
+            ))}
           </div>
         ) : classifica.length === 0 ? (
-          <div className="py-10 text-center font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85]">
+          <div className="py-10 text-center text-[14px] text-text-muted">
             Nessun atleta in questa categoria
           </div>
         ) : (
-          <div className="divide-y divide-[#EAE6DD]">
-            {classifica.map((a, i) => (
-              <div
-                key={a.id}
-                className={`py-3 px-2 rounded-lg flex items-center gap-3.5 transition-colors hover:bg-[#FAF9F6] ${
-                  a.finisher ? 'bg-[#EEF1EA]/45' : ''
-                }`}
-              >
-                <span
-                  className={`font-mono text-xs tabular-nums w-7 shrink-0 ${
-                    i === 0 && a.punti > 0 ? 'font-semibold text-[#6D3B8E]' : 'text-[#8C8E85]'
+          <div className="space-y-[10px]">
+            {classifica.map((a, i) => {
+              const isPodio = i < 3
+              return (
+                <div
+                  key={a.id}
+                  className={`rounded-event px-4 py-3 flex items-center gap-3.5 ${
+                    isPodio
+                      ? 'bg-surface-2'
+                      : 'bg-surface border border-border'
                   }`}
                 >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <Link
-                    href={`/atleta/${a.id}`}
-                    className="text-[14px] font-medium text-[#141512] hover:text-[#6D3B8E] truncate block transition-colors"
+                  <span
+                    className={`font-display text-[22px] font-extrabold leading-none w-9 text-center shrink-0 tg-tabular ${
+                      isPodio ? 'text-accent' : 'text-primary'
+                    }`}
                   >
-                    {a.nome}
-                  </Link>
-                  {a.finisher && (
-                    <span className="inline-flex items-center gap-1 mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#FAF9F6] bg-[#4E5D3E] px-2 py-0.5 rounded-full">
-                      <span className="w-1 h-1 rounded-full bg-[#D4FF00]" />
-                      Finisher
-                    </span>
-                  )}
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="font-mono text-sm font-semibold tabular-nums text-[#141512]">
-                    {a.punti.toLocaleString('it-IT')}
+                    {i + 1}
+                  </span>
+
+                  <div className="flex-1 min-w-0">
+                    <Link
+                      href={`/atleta/${a.id}`}
+                      className="inline-flex items-center min-h-[44px] text-[15px] font-semibold text-text hover:text-primary tg-transition max-w-full"
+                    >
+                      <span className="truncate">{a.nome}</span>
+                    </Link>
+                    {a.finisher && (
+                      <div className="-mt-1.5 mb-1">
+                        <span className="tg-pill bg-surface text-primary text-[11px]">
+                          Finisher
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85]">
-                    pt
+
+                  <div className="text-right shrink-0">
+                    <div className="font-display text-[20px] font-extrabold leading-none text-primary tg-tabular">
+                      {a.punti.toLocaleString('it-IT')}
+                    </div>
+                    <div className="text-[11px] text-text-muted mt-0.5">
+                      pt
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

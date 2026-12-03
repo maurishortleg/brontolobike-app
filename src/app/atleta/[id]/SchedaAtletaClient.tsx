@@ -8,7 +8,7 @@ import PageShell from '@/components/PageShell'
 type AtletaConfronto = { id: string; nome: string; mensile: Record<string, number>; trimestrale: Record<string, number> }
 type AtletaMinimo = { id: string; nome: string }
 
-const COLORI_CONFRONTO = ['#4E5D3E', '#6D3B8E', '#2E4A62']
+const COLORI_CONFRONTO = ['var(--primary)', 'var(--accent)', 'var(--text-muted)']
 
 function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; periodo: 'mensile' | 'trimestrale' }) {
   const MESI_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic']
@@ -37,10 +37,10 @@ function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; peri
     : (l: string) => l
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 160 }}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-40" role="img" aria-label="Grafico confronto punti">
       {[0.25, 0.5, 0.75, 1].map((f) => {
         const y = PAD_T + chartH * (1 - f)
-        return <line key={f} x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#EAE6DD" strokeWidth="1" />
+        return <line key={f} x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="var(--border)" strokeWidth="1" />
       })}
 
       {labels.map((label, gi) => {
@@ -55,16 +55,16 @@ function GraficoConfronto({ atleti, periodo }: { atleti: AtletaConfronto[]; peri
               const y = PAD_T + chartH - barH
               return (
                 <g key={a.id}>
-                  <rect x={x} y={y} width={barW} height={Math.max(barH, 1)} fill={COLORI_CONFRONTO[ai]} rx="3" opacity={val === 0 ? 0.15 : 1} />
+                  <rect x={x} y={y} width={barW} height={Math.max(barH, 1)} fill={COLORI_CONFRONTO[ai]} rx="3" opacity={val === 0 ? 0.18 : 1} />
                   {val > 0 && barH > 14 && (
-                    <text x={x + barW / 2} y={y + 10} textAnchor="middle" fontSize="7" fill="#FAF9F6" fontWeight="600">
+                    <text x={x + barW / 2} y={y + 10} textAnchor="middle" fontSize="7" fill="var(--on-primary)" fontWeight="600">
                       {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                     </text>
                   )}
                 </g>
               )
             })}
-            <text x={cx} y={H - 6} textAnchor="middle" fontSize="8" fill="#8C8E85" fontFamily="monospace">
+            <text x={cx} y={H - 6} textAnchor="middle" fontSize="8" fill="var(--text-muted)">
               {labelDisplay(label)}
             </text>
           </g>
@@ -109,75 +109,83 @@ function SezioneConfronto({ atletaId, atletaNome, categoria }: { atletaId: strin
   const atletiDaVisualizzare = dati ?? [{ id: atletaId, nome: atletaNome, mensile: {}, trimestrale: {} }]
 
   return (
-    <div>
-      <div className="bb-eyebrow text-[#6D3B8E] mb-3">Confronto atleti</div>
+    <div className="space-y-3.5">
+      <h2 className="font-display text-[22px] font-semibold text-primary">Confronto atleti</h2>
 
-      {/* Legenda colori */}
-      <div className="flex flex-wrap gap-3 mb-3">
+      <div className="flex flex-wrap gap-3">
         {[atletaNome, selezionati[0], selezionati[1]].map((nome, i) => {
           if (!nome && i > 0) return null
           const label = nome ? tuttiAtleti.find((a) => a.id === nome)?.nome ?? (i === 0 ? nome : '') : ''
           const display = i === 0 ? atletaNome : label
           if (!display) return null
           return (
-            <div key={i} className="flex items-center gap-1.5 text-xs text-[#5C5E56]">
-              <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: COLORI_CONFRONTO[i] }} />
+            <div key={i} className="flex items-center gap-1.5 text-[12px] text-text-muted">
+              <span className="w-2.5 h-2.5 rounded-pill inline-block" style={{ backgroundColor: COLORI_CONFRONTO[i] }} />
               <span>{display}</span>
             </div>
           )
         })}
       </div>
 
-      {/* Selettori atleti */}
-      <div className="flex flex-col gap-2 mb-3">
+      <div className="space-y-2.5">
         {[0, 1].map((i) => (
-          <select
-            key={i}
-            value={selezionati[i]}
-            onChange={(e) => {
-              const nuovo = [...selezionati] as [string, string]
-              nuovo[i] = e.target.value
-              setSelezionati(nuovo)
-            }}
-            className="bb-input text-sm px-3 py-2"
-          >
-            <option value="">— Seleziona atleta {i + 1} —</option>
-            {tuttiAtleti
-              .filter((a) => a.id !== selezionati[i === 0 ? 1 : 0])
-              .map((a) => (
-                <option key={a.id} value={a.id}>{a.nome}</option>
-              ))}
-          </select>
+          <div key={i}>
+            <label htmlFor={`confronto-atleta-${i}`} className="tg-label">
+              Atleta {i + 1} da confrontare
+            </label>
+            <select
+              id={`confronto-atleta-${i}`}
+              value={selezionati[i]}
+              onChange={(e) => {
+                const nuovo = [...selezionati] as [string, string]
+                nuovo[i] = e.target.value
+                setSelezionati(nuovo)
+              }}
+              className="tg-input"
+            >
+              <option value="">— Seleziona atleta {i + 1} —</option>
+              {tuttiAtleti
+                .filter((a) => a.id !== selezionati[i === 0 ? 1 : 0])
+                .map((a) => (
+                  <option key={a.id} value={a.id}>{a.nome}</option>
+                ))}
+            </select>
+          </div>
         ))}
       </div>
 
-      {/* Toggle periodo */}
-      <div className="grid grid-cols-2 border border-[#DDD9CE] rounded-xl p-1 mb-3 bg-[#FAF9F6]">
-        {(['trimestrale', 'mensile'] as const).map((p) => (
-          <button
-            key={p}
-            onClick={() => setPeriodo(p)}
-            className={`font-mono text-[10px] uppercase tracking-[0.12em] py-1.5 rounded-lg transition-colors cursor-pointer ${
-              periodo === p ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
-            }`}
-          >
-            {p}
-          </button>
-        ))}
+      <div role="group" aria-label="Periodo confronto" className="grid grid-cols-2 bg-surface-2 rounded-pill p-[3px]">
+        {(['trimestrale', 'mensile'] as const).map((p) => {
+          const active = periodo === p
+          return (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setPeriodo(p)}
+              className={`min-h-[44px] rounded-pill text-[13px] capitalize tg-transition cursor-pointer ${
+                active ? 'bg-primary text-on-primary font-semibold' : 'text-primary font-medium'
+              }`}
+            >
+              {p}
+            </button>
+          )
+        })}
       </div>
 
-      {/* Bottone confronta */}
       <button
+        type="button"
         onClick={caricaConfronto}
         disabled={!selezionati[0] && !selezionati[1]}
-        className="bb-btn-primary w-full text-xs py-2.5 mb-4 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        className="tg-btn-primary w-full"
       >
         {loading ? 'Caricamento...' : 'Confronta'}
       </button>
 
-      {/* Grafico */}
       {dati && (
-        <GraficoConfronto atleti={atletiDaVisualizzare} periodo={periodo} />
+        <div className="bg-bg border border-border rounded-event p-3">
+          <GraficoConfronto atleti={atletiDaVisualizzare} periodo={periodo} />
+        </div>
       )}
     </div>
   )
@@ -224,19 +232,23 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
   }, [atletaId])
 
   if (loading) return (
-    <PageShell title="Scheda atleta" eyebrow="PROFILO" backHref="/classifica">
-      <div className="py-12 text-center font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85]">
-        Caricamento...
+    <PageShell title="Scheda atleta" eyebrow="Profilo" backHref="/classifica">
+      <div className="space-y-4" aria-label="Caricamento scheda atleta">
+        <div className="grid grid-cols-2 gap-[10px]">
+          <div className="tg-skeleton h-20" />
+          <div className="tg-skeleton h-20" />
+        </div>
+        <div className="tg-skeleton h-24 w-full" />
       </div>
     </PageShell>
   )
 
   if (errore || !scheda) return (
-    <PageShell title="Atleta non trovato" eyebrow="PROFILO" backHref="/classifica">
-      <div className="py-10 text-center text-sm text-[#5C5E56]">
-        Atleta non trovato.{' '}
-        <Link href="/" className="font-mono text-xs uppercase tracking-[0.1em] text-[#4E5D3E] underline ml-1">
-          ← Home
+    <PageShell title="Atleta non trovato" eyebrow="Profilo" backHref="/classifica">
+      <div className="py-10 text-center space-y-3">
+        <p className="text-[14px] text-text-muted">Atleta non trovato.</p>
+        <Link href="/" className="tg-btn-secondary">
+          Torna alla Home
         </Link>
       </div>
     </PageShell>
@@ -279,24 +291,25 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
     const giaFinisher = puntiTotali >= sogliaFinisher
 
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 100 }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-[100px]" role="img" aria-label="Andamento punti cumulativi">
         <line x1={PAD} y1={sogliaNormY} x2={W - PAD_R + 4} y2={sogliaNormY}
-          stroke={giaFinisher ? '#4E5D3E' : '#C8C4B8'} strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x={W - PAD_R + 7} y={sogliaNormY + 3} fontSize="8.5" fill={giaFinisher ? '#4E5D3E' : '#8C8E85'} fontFamily="monospace" fontWeight="600">
+          stroke={giaFinisher ? 'var(--primary)' : 'var(--border-strong)'} strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x={W - PAD_R + 7} y={sogliaNormY + 3} fontSize="8.5" fill={giaFinisher ? 'var(--primary)' : 'var(--text-muted)'} fontWeight="600">
           {(sogliaFinisher / 1000).toFixed(0)}K
         </text>
 
         {puntiCumulativi.length > 1 && (
           <polygon
             points={`${toX(0)},${H - PAD} ${pts.join(' ')} ${toX(puntiCumulativi.length - 1)},${H - PAD}`}
-            fill="rgba(78,93,62,0.1)"
+            fill="var(--surface-2)"
+            opacity="0.7"
           />
         )}
 
-        <polyline points={pts.join(' ')} fill="none" stroke="#4E5D3E"
+        <polyline points={pts.join(' ')} fill="none" stroke="var(--primary)"
           strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
-        <circle cx={lastPt[0]} cy={lastPt[1]} r="4" fill="#6D3B8E" stroke="#D4FF00" strokeWidth="1.2" />
+        <circle cx={lastPt[0]} cy={lastPt[1]} r="4" fill="var(--accent)" />
       </svg>
     )
   }
@@ -304,12 +317,11 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
   return (
     <PageShell
       title={atleta.nome}
-      eyebrow={`SCHEDA ATLETA · ${categoriaLabel.toUpperCase()}`}
+      eyebrow={`Scheda atleta · ${categoriaLabel}`}
       backHref="/classifica"
       actions={
         finisher ? (
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#141512] text-[#FAF9F6] px-3 py-1 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
+          <span className="inline-flex items-center px-3 py-1 rounded-pill bg-primary text-on-primary text-[12px] font-semibold">
             Finisher
           </span>
         ) : undefined
@@ -317,7 +329,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
     >
       <div className="space-y-6">
         {(atleta.numero_tessera || (isMe && atleta.data_nascita)) && (
-          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#5C5E56] pb-3 border-b border-[#EAE6DD]">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-muted pb-3 border-b border-surface-2">
             {atleta.numero_tessera && <span>Tessera #{atleta.numero_tessera}</span>}
             {isMe && atleta.data_nascita && (
               <span>
@@ -328,110 +340,102 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
         )}
 
         {/* Punti e posizione */}
-        <div className="grid grid-cols-2 border border-[#DDD9CE] divide-x divide-[#DDD9CE] bg-[#FAF9F6] rounded-xl overflow-hidden">
-          <div className="p-4 text-center">
-            <div className="font-mono text-2xl font-semibold tabular-nums text-[#141512]">
+        <div className="grid grid-cols-2 gap-[10px]">
+          <div className="bg-surface-2 rounded-event px-4 py-[14px]">
+            <div className="font-display text-[30px] font-extrabold leading-none text-primary tg-tabular">
               {puntiTotali.toLocaleString('it-IT')}
             </div>
-            <div className="bb-eyebrow mt-1">Punti {anno}</div>
+            <div className="text-[12px] text-text-muted mt-1.5">punti {anno}</div>
           </div>
-          <div className="p-4 text-center">
-            <div className="font-mono text-2xl font-semibold tabular-nums text-[#6D3B8E]">
-              #{String(posizione).padStart(2, '0')}
+          <div className="bg-surface-2 rounded-event px-4 py-[14px]">
+            <div className="font-display text-[30px] font-extrabold leading-none text-accent tg-tabular">
+              #{posizione}
             </div>
-            <div className="bb-eyebrow mt-1">In classifica</div>
+            <div className="text-[12px] text-text-muted mt-1.5">in classifica</div>
           </div>
         </div>
 
-        {/* Barra progressione Finisher */}
+        {/* Progressione Finisher */}
         {!finisher ? (
           <div>
-            <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56] mb-1.5">
+            <div className="flex justify-between text-[12px] text-text-muted mb-1.5">
               <span>Progressione Finisher</span>
-              <span className="tabular-nums">
-                {puntiTotali.toLocaleString('it-IT')} / {sogliaFinisher.toLocaleString('it-IT')} PT
+              <span className="tg-tabular font-medium text-text">
+                {puntiTotali.toLocaleString('it-IT')} / {sogliaFinisher.toLocaleString('it-IT')} pt
               </span>
             </div>
-            <div className="w-full bg-[#EAE6DD] h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-surface-2 h-2.5 rounded-pill overflow-hidden">
               <div
-                className="bg-gradient-to-r from-[#4E5D3E] to-[#6D3B8E] h-2.5 rounded-full transition-all"
+                className="bg-primary h-2.5 rounded-pill"
                 style={{ width: `${progressione}%` }}
               />
             </div>
-            <div className="font-mono text-[10px] text-[#8C8E85] text-right mt-1.5 tabular-nums">
-              Mancano {(sogliaFinisher - puntiTotali).toLocaleString('it-IT')} PT
+            <div className="text-[12px] text-text-muted text-right mt-1.5 tg-tabular">
+              Mancano {(sogliaFinisher - puntiTotali).toLocaleString('it-IT')} pt
             </div>
           </div>
         ) : (
-          <div className="bg-[#EEF1EA] border border-[#4E5D3E]/30 rounded-xl py-2.5 px-3 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[#4E5D3E] font-semibold">
+          <div className="bg-surface-2 rounded-event py-3 px-4 text-center text-[14px] font-semibold text-primary">
             Soglia Finisher raggiunta
           </div>
         )}
 
         {/* Statistiche stagione */}
         {canSeeEvents && eventi && eventi.length > 0 && (
-          <div className="pt-5 border-t border-[#EAE6DD]">
-            <div className="bb-eyebrow text-[#4E5D3E] mb-3">Statistiche stagione</div>
-            <div className="grid grid-cols-3 border border-[#DDD9CE] divide-x divide-[#DDD9CE] bg-[#FAF9F6] rounded-xl overflow-hidden mb-5">
-              <div className="p-3 text-center">
-                <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
+          <div className="pt-5 border-t border-surface-2 space-y-4">
+            <h2 className="font-display text-[22px] font-semibold text-primary">Statistiche stagione</h2>
+            <div className="grid grid-cols-3 gap-[10px]">
+              <div className="bg-surface-2 rounded-event p-3 text-center">
+                <div className="font-display text-[22px] font-extrabold text-primary tg-tabular leading-none">
                   {kmTotali.toLocaleString('it-IT')}
                 </div>
-                <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85] mt-0.5">
-                  KM totali
-                </div>
+                <div className="text-[12px] text-text-muted mt-1">km totali</div>
               </div>
-              <div className="p-3 text-center">
-                <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
+              <div className="bg-surface-2 rounded-event p-3 text-center">
+                <div className="font-display text-[22px] font-extrabold text-primary tg-tabular leading-none">
                   {dislivelloTotale.toLocaleString('it-IT')}
                 </div>
-                <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85] mt-0.5">
-                  M dislivello
-                </div>
+                <div className="text-[12px] text-text-muted mt-1">m dislivello</div>
               </div>
-              <div className="p-3 text-center">
-                <div className="font-mono text-lg font-semibold tabular-nums text-[#141512]">
+              <div className="bg-surface-2 rounded-event p-3 text-center">
+                <div className="font-display text-[22px] font-extrabold text-primary tg-tabular leading-none">
                   {eventiCompletati}
                 </div>
-                <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85] mt-0.5">
-                  Completati
-                </div>
+                <div className="text-[12px] text-text-muted mt-1">completati</div>
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">
+              <div className="flex items-center justify-between mb-1.5 text-[12px] text-text-muted">
                 <span>Andamento punti</span>
-                <span>
-                  Target <strong className="text-[#141512]">{sogliaFinisher.toLocaleString('it-IT')} PT</strong>
-                </span>
+                <span>Target <strong className="text-primary">{sogliaFinisher.toLocaleString('it-IT')} pt</strong></span>
               </div>
-              <div className="bg-[#FAF9F6] border border-[#E4E0D6] rounded-xl p-2">
+              <div className="bg-bg border border-border rounded-event p-2.5">
                 <GraficoPunti />
               </div>
               {puntiCumulativi.length >= 2 && (
-                <div className="flex justify-between font-mono text-[10px] text-[#8C8E85] mt-1 mb-3">
+                <div className="flex justify-between text-[12px] text-text-muted mt-1">
                   <span>{new Date(eventiOrdinati[0].data + 'T12:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}</span>
                   <span>{new Date(eventiOrdinati[eventiOrdinati.length - 1].data + 'T12:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}</span>
                 </div>
               )}
 
               {!finisher && (
-                <div className="bg-[#FAF9F6] border border-[#DDD9CE] rounded-xl p-3.5 flex flex-col gap-1.5 mt-2">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#5C5E56]">Punti mancanti</span>
-                    <span className="font-mono font-semibold tabular-nums text-[#6D3B8E]">
-                      {puntiMancanti.toLocaleString('it-IT')} PT
+                <div className="bg-bg border border-border rounded-event p-4 space-y-1.5 mt-3">
+                  <div className="flex justify-between text-[14px]">
+                    <span className="text-text-muted">Punti mancanti</span>
+                    <span className="font-display font-semibold tg-tabular text-accent">
+                      {puntiMancanti.toLocaleString('it-IT')} pt
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#5C5E56]">Ritmo necessario</span>
-                    <span className="font-mono font-semibold tabular-nums text-[#141512]">
-                      {puntiSettimanaNecessari.toLocaleString('it-IT')} PT / sett.
+                  <div className="flex justify-between text-[14px]">
+                    <span className="text-text-muted">Ritmo necessario</span>
+                    <span className="font-display font-semibold tg-tabular text-primary">
+                      {puntiSettimanaNecessari.toLocaleString('it-IT')} pt / sett.
                     </span>
                   </div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] pt-1.5 mt-1 border-t border-[#EAE6DD]">
-                    Scadenza {scadenzaDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} · {giorniRimasti} gg rimanenti
+                  <div className="text-[12px] text-text-muted pt-1.5 mt-1 border-t border-surface-2">
+                    Scadenza {scadenzaDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} · {giorniRimasti} giorni rimanenti
                   </div>
                 </div>
               )}
@@ -441,55 +445,51 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
 
         {/* Confronto atleti */}
         {isMe && (
-          <div className="pt-5 border-t-2 border-[#4E5D3E]">
+          <div className="pt-5 border-t border-surface-2">
             <SezioneConfronto atletaId={atleta.id} atletaNome={atleta.nome} categoria={atleta.categoria} />
           </div>
         )}
 
         {/* Storico eventi */}
         {canSeeEvents && eventi && (
-          <div className="pt-5 border-t-2 border-[#4E5D3E]">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="bb-eyebrow text-[#4E5D3E]">
+          <div className="pt-5 border-t border-surface-2 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-[22px] font-semibold text-primary">
                 {isMe ? 'I tuoi eventi' : 'Eventi'}
               </h2>
-              <span className="font-mono text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[#EEF1EA] text-[#4E5D3E]">
-                {eventi.length}
-              </span>
+              <span className="tg-pill tg-tabular">{eventi.length}</span>
             </div>
 
             {eventi.length === 0 ? (
-              <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-6 text-center text-[#5C5E56] text-xs">
-                Nessun evento registrato ancora.{' '}
-                <Link href="/registra" className="font-mono uppercase tracking-[0.1em] text-[#6D3B8E] underline ml-1">
+              <div className="bg-bg rounded-event border border-border p-6 text-center space-y-3">
+                <p className="text-[14px] text-text-muted">Nessun evento registrato ancora.</p>
+                <Link href="/registra" className="tg-btn-primary">
                   Registra il primo →
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-[#EAE6DD] border-t border-b border-[#EAE6DD]">
+              <div className="divide-y divide-surface-2">
                 {eventi.map((e, i) => (
-                  <div key={i} className="py-3">
+                  <article key={i} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#4E5D3E] mb-0.5">
+                        <div className="text-[12px] font-medium text-accent mb-0.5">
                           {new Date(e.data + 'T12:00:00').toLocaleDateString('it-IT', {
                             weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
                           })}
                           {e.luogo ? ` · ${e.luogo}` : ''}
                         </div>
-                        <div className="font-semibold text-[#141512] text-sm truncate">{e.nome}</div>
-                        <div className="font-mono text-xs tabular-nums text-[#5C5E56] mt-0.5">
-                          {e.percorso} · {e.km} KM · +{e.dislivello_m} M
+                        <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">{e.nome}</div>
+                        <div className="text-[12px] text-text-muted tg-tabular mt-0.5">
+                          {e.percorso} · {e.km} km · +{e.dislivello_m} m
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <div className="flex flex-wrap items-center gap-2 mt-1.5">
                           {e.tipologia && (
-                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#4E5D3E] bg-[#EEF1EA] px-2 py-0.5 rounded-full">
-                              {e.tipologia}
-                            </span>
+                            <span className="tg-pill text-[11px]">{e.tipologia}</span>
                           )}
                           {!e.completato && (
-                            <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#8C6239] bg-[#F5EFE6] border border-[#DECBB3] rounded-full px-2 py-0.5">
-                              Parziale · {e.km_effettivi} KM
+                            <span className="tg-pill text-[11px] text-accent">
+                              Parziale · {e.km_effettivi} km
                             </span>
                           )}
                           {e.url && (
@@ -497,19 +497,19 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                               href={e.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:text-[#141512]"
+                              className="inline-flex items-center min-h-[44px] text-[12px] font-medium text-accent hover:text-primary tg-transition"
                             >
-                              Link ↗
+                              Sito evento →
                             </a>
                           )}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-mono font-semibold text-[#6D3B8E] text-base tabular-nums">{e.punti}</div>
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8C8E85]">pt</div>
+                        <div className="font-display text-[22px] font-extrabold text-primary tg-tabular leading-none">{e.punti}</div>
+                        <div className="text-[11px] text-text-muted mt-0.5">pt</div>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
@@ -517,9 +517,9 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
         )}
 
         {!canSeeEvents && (
-          <div className="text-center font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] pt-2">
+          <p className="text-center text-[13px] text-text-muted pt-2">
             Lo storico eventi è visibile solo all&apos;atleta stesso.
-          </div>
+          </p>
         )}
       </div>
     </PageShell>

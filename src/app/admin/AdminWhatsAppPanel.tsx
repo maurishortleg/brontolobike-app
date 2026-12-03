@@ -117,57 +117,58 @@ export default function AdminWhatsAppPanel() {
     : '#'
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#4E5D3E]">
-        <div>
-          <h2 className="bb-eyebrow text-[#4E5D3E]">Resoconto WhatsApp · Gemini AI</h2>
-          <p className="text-xs text-[#5C5E56] mt-0.5">
-            Riassunto bisettimanale delle classifiche Amatori &amp; Cicloturisti pronto per il gruppo BrontoloBike
-          </p>
-        </div>
+    <div className="space-y-[18px]">
+      <div className="pb-3 border-b border-surface-2">
+        <h2 className="font-display text-[22px] font-semibold text-primary">
+          Resoconto WhatsApp
+        </h2>
+        <p className="text-[13px] text-text-muted mt-0.5">
+          Riassunto bisettimanale delle classifiche Amatori e Cicloturisti pronto per il gruppo Brontolobike
+        </p>
       </div>
 
       {/* Banner pianificazione automatica */}
-      <div className="bg-[#141512] text-[#FAF9F6] rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#D4FF00] shrink-0" />
-          <div>
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#D4FF00]">
-              Cron attivo · ogni martedì a settimane alterne (09:00)
-            </div>
-            {prossimoFormattato && (
-              <div className="font-mono text-[11px] text-[#C8CFC4] mt-0.5 capitalize">
-                Prossima generazione automatica: {prossimoFormattato}
-              </div>
-            )}
+      <div className="bg-primary text-on-primary rounded-event px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-[14px] font-semibold">
+            Cron attivo · ogni martedì a settimane alterne (09:00)
           </div>
+          {prossimoFormattato && (
+            <div className="text-[12px] text-on-primary-muted mt-0.5 capitalize">
+              Prossima generazione automatica: {prossimoFormattato}
+            </div>
+          )}
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-[#4E5D3E] text-[#FAF9F6]">
+        <span className="inline-flex items-center px-3 py-1 rounded-pill bg-accent text-on-accent text-[12px] font-semibold">
           Gemini 2.5 Flash
         </span>
       </div>
 
       {/* Generazione manuale */}
-      <div className="bg-white border border-[#DDD9CE] rounded-xl p-4 space-y-3">
-        <label className="block bb-eyebrow">Spunto extra per Gemini (opzionale)</label>
-        <div className="flex flex-col sm:flex-row gap-2">
+      <div className="bg-surface border border-border rounded-event p-4 space-y-3">
+        <label htmlFor="spunto-whatsapp-input" className="tg-label">
+          Spunto extra per Gemini (opzionale)
+        </label>
+        <div className="flex flex-col sm:flex-row gap-[10px]">
           <input
+            id="spunto-whatsapp-input"
             type="text"
             value={spunto}
             onChange={(e) => setSpunto(e.target.value)}
             placeholder="Es. Fai i complimenti al gruppo per il weekend di pioggia..."
-            className="bb-input flex-1 px-3.5 py-2.5 text-sm"
+            className="tg-input flex-1"
           />
           <button
+            type="button"
             onClick={generaOra}
             disabled={generando}
-            className="bb-btn-primary px-4 py-2.5 text-xs whitespace-nowrap disabled:opacity-50 cursor-pointer"
+            className="tg-btn-primary whitespace-nowrap"
           >
-            {generando ? 'Generazione in corso...' : 'Genera ora con Gemini →'}
+            {generando ? 'Generazione in corso...' : 'Genera ora'}
           </button>
         </div>
         {errore && (
-          <div className="px-3.5 py-2.5 rounded-lg border border-[#6D3B8E]/40 bg-[#F3EDF7] text-xs text-[#542B70]">
+          <div role="alert" className="px-4 py-3 rounded-input border border-accent bg-bg text-[14px] font-medium text-accent">
             {errore}
           </div>
         )}
@@ -175,21 +176,21 @@ export default function AdminWhatsAppPanel() {
 
       {/* Anteprima e Invio WhatsApp */}
       {loading ? (
-        <div className="text-center font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85] py-8">
-          Caricamento resoconti...
+        <div className="space-y-3" aria-label="Caricamento resoconti">
+          <div className="tg-skeleton h-40 w-full" />
         </div>
       ) : !selezionato ? (
-        <div className="bg-white border border-[#DDD9CE] rounded-xl p-8 text-center">
-          <p className="text-sm text-[#5C5E56] mb-1">Nessun resoconto generato ancora.</p>
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#8C8E85]">
-            Premi &quot;Genera ora con Gemini&quot; per creare la prima bozza o attendi il prossimo martedì automatico.
+        <div className="bg-surface border border-border rounded-event p-8 text-center space-y-1">
+          <p className="text-[14px] font-medium text-text">Nessun resoconto generato ancora.</p>
+          <p className="text-[13px] text-text-muted">
+            Premi &quot;Genera ora&quot; per creare la prima bozza o attendi il prossimo martedì automatico.
           </p>
         </div>
       ) : (
-        <div className="bg-white border border-[#DDD9CE] rounded-xl p-4 sm:p-5 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE6DD]">
+        <div className="bg-surface border border-border rounded-event p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-surface-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-xs font-semibold text-[#141512]">
+              <span className="text-[14px] font-semibold text-text tg-tabular">
                 {new Date(selezionato.created_at).toLocaleString('it-IT', {
                   day: '2-digit',
                   month: 'short',
@@ -198,21 +199,15 @@ export default function AdminWhatsAppPanel() {
                   minute: '2-digit',
                 })}
               </span>
-              <span
-                className={`font-mono text-[9.5px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-full ${
-                  selezionato.origine === 'cron'
-                    ? 'bg-[#EEF1EA] text-[#4E5D3E]'
-                    : 'bg-[#F3EDF7] text-[#6D3B8E]'
-                }`}
-              >
+              <span className="tg-pill text-[11px] bg-bg">
                 {selezionato.origine === 'cron' ? 'Automatico' : 'Manuale'}
               </span>
-              <span className="font-mono text-[10px] text-[#8C8E85]">
+              <span className="text-[12px] text-text-muted">
                 Sett. ISO {selezionato.settimana_iso} · Stagione {selezionato.stagione}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-[10px] text-[#5C5E56]">
+            <div className="flex items-center gap-2 text-[12px] text-text-muted tg-tabular">
               <span>AM: {selezionato.stats.amatori_con_punti}</span>
               <span>·</span>
               <span>CT: {selezionato.stats.cicloturisti_con_punti}</span>
@@ -221,27 +216,34 @@ export default function AdminWhatsAppPanel() {
             </div>
           </div>
 
-          <textarea
-            value={testoEdit}
-            onChange={(e) => setTestoEdit(e.target.value)}
-            rows={13}
-            className="bb-input w-full p-3.5 text-sm leading-relaxed font-sans resize-y"
-          />
+          <div>
+            <label htmlFor="testo-whatsapp-edit" className="tg-label">
+              Testo pronto per WhatsApp (modificabile)
+            </label>
+            <textarea
+              id="testo-whatsapp-edit"
+              value={testoEdit}
+              onChange={(e) => setTestoEdit(e.target.value)}
+              rows={12}
+              className="tg-input tg-input-textarea resize-y"
+            />
+          </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex flex-col sm:flex-row gap-[10px]">
             <button
+              type="button"
               onClick={copiaTesto}
-              className="bb-btn-primary flex-1 py-3 px-4 text-xs cursor-pointer"
+              className="tg-btn-primary flex-1"
             >
-              {copiato ? 'Testo copiato negli appunti ✓' : 'Copia per WhatsApp'}
+              {copiato ? 'Testo copiato negli appunti' : 'Copia per WhatsApp'}
             </button>
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-3 px-4 rounded-[10px] border border-[#4E5D3E] bg-[#EEF1EA] text-[#3B472E] hover:bg-[#4E5D3E] hover:text-[#FAF9F6] font-mono text-xs font-semibold uppercase tracking-[0.08em] text-center transition-colors"
+              className="tg-btn-secondary flex-1"
             >
-              Apri in WhatsApp ↗
+              Apri in WhatsApp →
             </a>
           </div>
         </div>
@@ -249,44 +251,46 @@ export default function AdminWhatsAppPanel() {
 
       {/* Storico resoconti */}
       {resoconti.length > 1 && (
-        <div className="bg-white border border-[#DDD9CE] rounded-xl p-4">
-          <div className="bb-eyebrow text-[#6D3B8E] mb-3">
+        <div className="bg-surface border border-border rounded-event p-4 space-y-2.5">
+          <h3 className="font-display text-[18px] font-semibold text-primary">
             Storico resoconti ({resoconti.length})
-          </div>
-          <div className="divide-y divide-[#EAE6DD]">
+          </h3>
+          <div className="divide-y divide-surface-2">
             {resoconti.map((r) => (
               <div
                 key={r.id}
-                className={`py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 transition-colors ${
-                  r.id === selezionatoId ? 'bg-[#EEF1EA]/70' : 'hover:bg-[#FAF9F6]'
+                className={`py-2.5 px-2 rounded-date flex items-center justify-between gap-3 ${
+                  r.id === selezionatoId ? 'bg-surface-2' : ''
                 }`}
               >
                 <button
+                  type="button"
                   onClick={() => {
                     setSelezionatoId(r.id)
                     setTestoEdit(r.testo)
                   }}
-                  className="flex-1 min-w-0 text-left cursor-pointer"
+                  className="flex-1 min-w-0 min-h-[44px] text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#141512]">
+                    <span className="text-[14px] font-semibold text-text tg-tabular">
                       {new Date(r.created_at).toLocaleDateString('it-IT', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric',
                       })}
                     </span>
-                    <span className="font-mono text-[9.5px] uppercase px-2 py-0.5 rounded-full bg-[#FAF9F6] border border-[#DDD9CE] text-[#5C5E56]">
+                    <span className="tg-pill text-[11px] bg-bg">
                       {r.origine === 'cron' ? 'Auto' : 'Manuale'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5C5E56] truncate mt-0.5">
+                  <p className="text-[12px] text-text-muted truncate mt-0.5">
                     {r.testo.replace(/\n+/g, ' ').slice(0, 100)}...
                   </p>
                 </button>
                 <button
+                  type="button"
                   onClick={() => elimina(r.id)}
-                  className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6D3B8E] hover:underline shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-2 text-[13px] font-medium text-accent hover:underline shrink-0 cursor-pointer"
                 >
                   Elimina
                 </button>

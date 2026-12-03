@@ -184,82 +184,97 @@ export default function AdminEventiPanel() {
     setTimeout(() => setMsg(""), 3000)
   }
 
-  const inputClass = "bb-input w-full px-3 py-1.5 text-sm"
-  const labelClass = "block bb-eyebrow mb-1"
+  const inputClass = "tg-input"
+  const labelClass = "tg-label"
 
   return (
-    <div>
-      <h2 className="bb-eyebrow text-[#4E5D3E] pb-3 mb-4 border-b-2 border-[#4E5D3E]">Gestione Eventi &amp; Percorsi</h2>
+    <div className="space-y-4">
+      <h2 className="font-display text-[22px] font-semibold text-primary pb-3 border-b border-surface-2">
+        Gestione Eventi &amp; Percorsi
+      </h2>
 
       {msg && (
-        <div className="mb-3 px-3.5 py-2 rounded-lg font-mono text-xs bg-[#141512] text-[#D4FF00]">
+        <div role="status" className="px-4 py-3 rounded-input text-[14px] font-medium bg-primary text-on-primary">
           {msg}
         </div>
       )}
 
       {/* Ricerca */}
-      <input
-        type="search"
-        placeholder="Cerca evento per nome..."
-        value={query}
-        onChange={(e) => { setQuery(e.target.value); setPage(0) }}
-        className={inputClass + " mb-3"}
-      />
+      <div>
+        <label htmlFor="admin-cerca-evento" className="tg-label">Cerca evento</label>
+        <input
+          id="admin-cerca-evento"
+          type="search"
+          placeholder="Cerca evento per nome..."
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setPage(0) }}
+          className={inputClass}
+        />
+      </div>
 
-      <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85] mb-2.5">
+      <div className="text-[12px] text-text-muted">
         {loading ? "Caricamento..." : `${total} eventi trovati`}
       </div>
 
       {/* Lista eventi */}
-      <div className="space-y-2">
+      <div className="space-y-[10px]">
         {eventi.map((ev) => (
-          <div key={ev.id} className="bg-white border border-[#DDD9CE] rounded-xl overflow-hidden">
+          <div key={ev.id} className="bg-surface border border-border rounded-event overflow-hidden">
             {/* Header evento */}
-            <div
-              className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-[#FAF9F6] transition-colors"
+            <button
+              type="button"
+              className="w-full min-h-[56px] flex items-center justify-between px-4 py-3 text-left cursor-pointer hover:bg-surface-2/40 tg-transition"
               onClick={() => apriEvento(ev)}
+              aria-expanded={eventoAperto === ev.id}
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-[#141512] text-sm truncate">{ev.nome}</span>
+                  <span className="font-semibold text-text text-[15px] truncate">{ev.nome}</span>
                   {ev.data_evento && (
-                    <span className="font-mono text-[11px] text-[#4E5D3E] shrink-0">
+                    <span className="text-[12px] text-accent font-medium tg-tabular shrink-0">
                       {new Date(ev.data_evento).toLocaleDateString("it-IT")}
                     </span>
                   )}
-                  <span className={`font-mono text-[9.5px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-full ${
-                    ev.attivo ? "bg-[#EEF1EA] text-[#4E5D3E]" : "bg-[#F3EDF7] text-[#6D3B8E]"
+                  <span className={`tg-pill text-[11px] ${
+                    ev.attivo ? "bg-bg text-primary" : "bg-surface-2 text-accent"
                   }`}>
-                    {ev.attivo ? "attivo" : "inattivo"}
+                    {ev.attivo ? "Attivo" : "Inattivo"}
                   </span>
                   {ev.stato === "confermato" && (
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] px-2 py-0.5 rounded-full bg-[#F3EDF7] text-[#6D3B8E]">
-                      conf.
+                    <span className="tg-pill text-[11px] bg-surface-2 text-primary">
+                      Confermato
                     </span>
                   )}
                 </div>
-                {ev.tipologia && <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] mt-0.5">{ev.tipologia}</div>}
+                {ev.tipologia && <div className="text-[12px] text-text-muted mt-0.5">{ev.tipologia}</div>}
               </div>
-              <span className="font-mono text-xs text-[#6D3B8E] ml-2 shrink-0">{eventoAperto === ev.id ? "▴" : "▾"}</span>
-            </div>
+              <span
+                aria-hidden="true"
+                className={`text-text-muted ml-2 shrink-0 ${eventoAperto === ev.id ? "rotate-180" : ""}`}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </button>
 
             {/* Pannello editing evento */}
             {eventoAperto === ev.id && (
-              <div className="border-t border-[#E4E0D6] px-4 py-4 bg-[#FAF9F6]">
+              <div className="border-t border-surface-2 px-4 py-4 bg-bg space-y-5">
 
                 {/* Form evento */}
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  <div className="col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
                     <label className={labelClass}>Nome evento</label>
                     <input className={inputClass} value={editEvento.nome ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, nome: e.target.value }))} />
                   </div>
                   <div>
                     <label className={labelClass}>Data inizio</label>
-                    <input type="date" className={inputClass + " font-mono"} value={editEvento.data_evento ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, data_evento: e.target.value || null }))} />
+                    <input type="date" className={inputClass + " tg-tabular"} value={editEvento.data_evento ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, data_evento: e.target.value || null }))} />
                   </div>
                   <div>
                     <label className={labelClass}>Data fine</label>
-                    <input type="date" className={inputClass + " font-mono"} value={editEvento.data_fine ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, data_fine: e.target.value || null }))} />
+                    <input type="date" className={inputClass + " tg-tabular"} value={editEvento.data_fine ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, data_fine: e.target.value || null }))} />
                   </div>
                   <div>
                     <label className={labelClass}>Tipologia</label>
@@ -274,47 +289,52 @@ export default function AdminEventiPanel() {
                       {STATI.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
-                  <div className="col-span-2">
+                  <div className="sm:col-span-2">
                     <label className={labelClass}>Luogo</label>
                     <input className={inputClass} value={editEvento.luogo ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, luogo: e.target.value || null }))} />
                   </div>
-                  <div className="col-span-2">
+                  <div className="sm:col-span-2">
                     <label className={labelClass}>URL</label>
-                    <input className={inputClass + " font-mono"} value={editEvento.url ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, url: e.target.value || null }))} />
+                    <input className={inputClass} value={editEvento.url ?? ""} onChange={(e) => setEditEvento((p) => ({ ...p, url: e.target.value || null }))} />
                   </div>
-                  <div className="flex items-center gap-2 col-span-2">
+                  <div className="flex items-center gap-2 sm:col-span-2 min-h-[44px]">
                     <input type="checkbox" id={"attivo-" + ev.id} checked={editEvento.attivo ?? true}
-                      className="accent-[#6D3B8E]"
+                      className="accent-primary w-4 h-4"
                       onChange={(e) => setEditEvento((p) => ({ ...p, attivo: e.target.checked }))} />
-                    <label htmlFor={"attivo-" + ev.id} className="text-xs font-mono uppercase tracking-[0.08em] text-[#5C5E56]">Evento attivo</label>
+                    <label htmlFor={"attivo-" + ev.id} className="text-[14px] text-text">Evento attivo</label>
                   </div>
                 </div>
 
                 {/* Bottoni evento */}
-                <div className="flex gap-2 mb-5">
-                  <button onClick={() => salvaEvento(ev.id)} className="bb-btn-primary px-4 py-2 text-xs cursor-pointer">
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => salvaEvento(ev.id)} className="tg-btn-primary">
                     Salva evento
                   </button>
-                  <button onClick={() => eliminaEvento(ev.id)} className="px-4 py-2 rounded-lg font-mono text-xs uppercase tracking-[0.08em] bg-[#F3EDF7] text-[#6D3B8E] border border-[#6D3B8E]/35 hover:bg-[#6D3B8E] hover:text-white transition-colors cursor-pointer">
+                  <button type="button" onClick={() => eliminaEvento(ev.id)} className="tg-btn-accent-outline">
                     Elimina evento
                   </button>
                 </div>
 
                 {/* Percorsi */}
-                <div className="pt-4 border-t border-[#DDD9CE]">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <h3 className="bb-eyebrow text-[#4E5D3E]">Percorsi ({(percorsiMap[ev.id] ?? []).length})</h3>
-                    <button onClick={() => setAggiungiPercorsoId(ev.id === aggiungiPercorsoId ? null : ev.id)}
-                      className="font-mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-lg bg-[#F3EDF7] text-[#6D3B8E] hover:bg-[#6D3B8E] hover:text-white transition-colors cursor-pointer">
+                <div className="pt-4 border-t border-surface-2 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-display text-[18px] font-semibold text-primary">
+                      Percorsi ({(percorsiMap[ev.id] ?? []).length})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setAggiungiPercorsoId(ev.id === aggiungiPercorsoId ? null : ev.id)}
+                      className="tg-btn-secondary"
+                    >
                       {aggiungiPercorsoId === ev.id ? "Annulla" : "+ Aggiungi"}
                     </button>
                   </div>
 
                   {/* Form nuovo percorso */}
                   {aggiungiPercorsoId === ev.id && (
-                    <div className="border border-[#DFD2EA] rounded-xl p-3.5 mb-3 bg-[#F3EDF7]/60">
-                      <div className="grid grid-cols-2 gap-2 mb-2.5">
-                        <div className="col-span-2">
+                    <div className="border border-border rounded-date p-4 bg-surface-2 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="sm:col-span-2">
                           <label className={labelClass}>Nome percorso</label>
                           <input className={inputClass} placeholder="Es. Percorso Lungo"
                             value={nuovoPercorso.nome_percorso ?? ""}
@@ -322,17 +342,17 @@ export default function AdminEventiPanel() {
                         </div>
                         <div>
                           <label className={labelClass}>Km</label>
-                          <input type="number" className={inputClass + " font-mono"}
+                          <input type="number" className={inputClass + " tg-tabular"}
                             value={nuovoPercorso.km ?? ""}
                             onChange={(e) => setNuovoPercorso((p) => ({ ...p, km: Number(e.target.value) || null }))} />
                         </div>
                         <div>
                           <label className={labelClass}>Dislivello (m)</label>
-                          <input type="number" className={inputClass + " font-mono"}
+                          <input type="number" className={inputClass + " tg-tabular"}
                             value={nuovoPercorso.dislivello_m ?? ""}
                             onChange={(e) => setNuovoPercorso((p) => ({ ...p, dislivello_m: Number(e.target.value) || null }))} />
                         </div>
-                        <div className="col-span-2">
+                        <div className="sm:col-span-2">
                           <label className={labelClass}>Tipologia</label>
                           <select className={inputClass}
                             value={nuovoPercorso.tipologia_id ?? ""}
@@ -342,8 +362,7 @@ export default function AdminEventiPanel() {
                           </select>
                         </div>
                       </div>
-                      <button onClick={() => aggiungiPercorso(ev.id)}
-                        className="w-full px-3 py-2 rounded-lg font-mono text-xs uppercase tracking-[0.1em] bg-[#6D3B8E] text-white hover:bg-[#4E5D3E] transition-colors cursor-pointer">
+                      <button type="button" onClick={() => aggiungiPercorso(ev.id)} className="tg-btn-primary w-full">
                         Aggiungi percorso
                       </button>
                     </div>
@@ -351,14 +370,14 @@ export default function AdminEventiPanel() {
 
                   {/* Lista percorsi esistenti */}
                   {(percorsiMap[ev.id] ?? []).length === 0 && (
-                    <p className="font-mono text-[11px] text-[#8C8E85]">Nessun percorso associato</p>
+                    <p className="text-[13px] text-text-muted">Nessun percorso associato</p>
                   )}
                   {(percorsiMap[ev.id] ?? []).map((p) => {
                     const ep = editPercorso[p.id] ?? {}
                     return (
-                      <div key={p.id} className="border border-[#DDD9CE] rounded-xl p-3 mb-2 bg-white">
-                        <div className="grid grid-cols-2 gap-2 mb-2.5">
-                          <div className="col-span-2">
+                      <div key={p.id} className="border border-border rounded-date p-4 bg-surface space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="sm:col-span-2">
                             <label className={labelClass}>Nome percorso</label>
                             <input className={inputClass}
                               value={ep.nome_percorso ?? p.nome_percorso ?? ""}
@@ -366,17 +385,17 @@ export default function AdminEventiPanel() {
                           </div>
                           <div>
                             <label className={labelClass}>Km</label>
-                            <input type="number" className={inputClass + " font-mono"}
+                            <input type="number" className={inputClass + " tg-tabular"}
                               value={ep.km !== undefined ? (ep.km ?? "") : (p.km ?? "")}
                               onChange={(e) => setEditPercorso((prev) => ({ ...prev, [p.id]: { ...prev[p.id], km: Number(e.target.value) || null } }))} />
                           </div>
                           <div>
                             <label className={labelClass}>Dislivello (m)</label>
-                            <input type="number" className={inputClass + " font-mono"}
+                            <input type="number" className={inputClass + " tg-tabular"}
                               value={ep.dislivello_m !== undefined ? (ep.dislivello_m ?? "") : (p.dislivello_m ?? "")}
                               onChange={(e) => setEditPercorso((prev) => ({ ...prev, [p.id]: { ...prev[p.id], dislivello_m: Number(e.target.value) || null } }))} />
                           </div>
-                          <div className="col-span-2">
+                          <div className="sm:col-span-2">
                             <label className={labelClass}>Tipologia</label>
                             <select className={inputClass}
                               value={ep.tipologia_id !== undefined ? (ep.tipologia_id ?? "") : (p.tipologia_id ?? "")}
@@ -387,12 +406,10 @@ export default function AdminEventiPanel() {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <button onClick={() => salvaPercorso(p.id)}
-                            className="bb-btn-primary px-3 py-1.5 text-[10px] cursor-pointer">
+                          <button type="button" onClick={() => salvaPercorso(p.id)} className="tg-btn-primary">
                             Salva
                           </button>
-                          <button onClick={() => eliminaPercorso(p.id, ev.id)}
-                            className="px-3 py-1.5 rounded-lg font-mono text-[10px] uppercase tracking-[0.08em] bg-[#F3EDF7] text-[#6D3B8E] border border-[#6D3B8E]/35 hover:bg-[#6D3B8E] hover:text-white transition-colors cursor-pointer">
+                          <button type="button" onClick={() => eliminaPercorso(p.id, ev.id)} className="tg-btn-accent-outline">
                             Elimina
                           </button>
                         </div>
@@ -408,16 +425,14 @@ export default function AdminEventiPanel() {
 
       {/* Paginazione */}
       {total > LIMIT && (
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#DDD9CE]">
-          <button disabled={page === 0} onClick={() => setPage((p) => p - 1)}
-            className="bb-btn-outline px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] disabled:opacity-40 cursor-pointer">
+        <div className="flex items-center justify-between pt-3 border-t border-surface-2">
+          <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="tg-btn-secondary">
             ← Precedente
           </button>
-          <span className="font-mono text-[11px] tabular-nums text-[#5C5E56]">
+          <span className="text-[12px] tg-tabular text-text-muted">
             {page * LIMIT + 1}–{Math.min((page + 1) * LIMIT, total)} di {total}
           </span>
-          <button disabled={(page + 1) * LIMIT >= total} onClick={() => setPage((p) => p + 1)}
-            className="bb-btn-outline px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] disabled:opacity-40 cursor-pointer">
+          <button type="button" disabled={(page + 1) * LIMIT >= total} onClick={() => setPage((p) => p + 1)} className="tg-btn-secondary">
             Successivo →
           </button>
         </div>

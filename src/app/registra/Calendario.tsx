@@ -8,31 +8,17 @@ type Props = {
   apiPallini?: '/api/eventi-calendario' | '/api/calendario-club'
 }
 
-const GIORNI = ['LU', 'MA', 'ME', 'GI', 'VE', 'SA', 'DO']
+const GIORNI = ['Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa', 'Do']
 const MESI = [
   'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
   'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre',
 ]
-
-function colorePerTipologia(tipologia: string): string {
-  const t = tipologia.toLowerCase()
-  if (t.includes('gravel') || t.includes('brevetto permanente gravel')) return '#4E5D3E' // Verde Oliva
-  if (t.includes('mtb'))                                                  return '#3B472E' // Oliva scuro
-  if (t.includes('randonn') || t.includes('brevetto permanente strada') || t.includes('percorso con credenziale')) return '#2E4A62' // Ardesia
-  if (t.includes('gran') || t.includes('fondo') || t.includes('crit'))   return '#4E5D3E' // Oliva
-  if (t.includes('trail'))                                                return '#6D3B8E' // Viola
-  if (t.includes('ciclocross'))                                           return '#6D3B8E' // Viola
-  if (t.includes('pedalata'))                                             return '#7A683B' // Ocra
-  if (t.includes('uva fragola') || t.includes('brontolo') || t.includes('camp')) return '#6D3B8E' // Viola
-  return '#4E5D3E'
-}
 
 export default function Calendario({ onDataSelezionata, dataSelezionata, apiPallini = '/api/eventi-calendario' }: Props) {
   const oggi = new Date()
   const [anno, setAnno] = useState(oggi.getFullYear())
   const [mese, setMese] = useState(oggi.getMonth())
   const [giorniConEventi, setGiorniConEventi] = useState<Set<string>>(new Set())
-  const [tipologiePerGiorno, setTipologiePerGiorno] = useState<Record<string, string>>({})
 
   const meseStr = `${anno}-${String(mese + 1).padStart(2, '0')}`
 
@@ -41,9 +27,8 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
       .then((r) => r.json())
       .then((d) => {
         setGiorniConEventi(new Set(d.giorni ?? []))
-        setTipologiePerGiorno(d.tipologie ?? {})
       })
-      .catch(() => { setGiorniConEventi(new Set()); setTipologiePerGiorno({}) })
+      .catch(() => { setGiorniConEventi(new Set()) })
   }, [meseStr, apiPallini])
 
   function mesePrecedente() {
@@ -73,32 +58,38 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
   const oggiStr = oggi.toISOString().split('T')[0]
 
   return (
-    <div className="bg-[#FAF9F6] rounded-xl border border-[#DDD9CE] p-4 mb-4">
+    <div className="bg-bg rounded-event border border-border p-4 mb-[18px]">
       {/* Header mese */}
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E4E0D6]">
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-surface-2">
         <button
+          type="button"
           onClick={mesePrecedente}
-          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EEF1EA] rounded-lg transition-colors cursor-pointer"
+          className="w-[44px] h-[44px] flex items-center justify-center rounded-input text-primary hover:bg-surface-2 tg-transition cursor-pointer"
           aria-label="Mese precedente"
         >
-          ←
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#141512]">
+        <span className="font-display text-[18px] font-semibold text-primary">
           {MESI[mese]} {anno}
         </span>
         <button
+          type="button"
           onClick={meseSuccessivo}
-          className="w-8 h-8 flex items-center justify-center font-mono text-sm text-[#5C5E56] hover:text-[#141512] hover:bg-[#EEF1EA] rounded-lg transition-colors cursor-pointer"
+          className="w-[44px] h-[44px] flex items-center justify-center rounded-input text-primary hover:bg-surface-2 tg-transition cursor-pointer"
           aria-label="Mese successivo"
         >
-          →
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
       </div>
 
       {/* Intestazione giorni */}
       <div className="grid grid-cols-7 mb-1.5">
         {GIORNI.map((g) => (
-          <div key={g} className="text-center font-mono text-[10px] tracking-[0.12em] text-[#8C8E85] py-1">
+          <div key={g} className="text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted py-1">
             {g}
           </div>
         ))}
@@ -113,25 +104,28 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
           const isOggi = dataStr === oggiStr
           const isSelezionato = dataStr === dataSelezionata
           const haEventi = giorniConEventi.has(dataStr)
-          const tipologia = tipologiePerGiorno[dataStr] ?? ''
-          const colore = haEventi ? colorePerTipologia(tipologia) : ''
 
           return (
             <button
+              type="button"
               key={i}
               onClick={() => onDataSelezionata(isSelezionato ? '' : dataStr)}
-              className={`relative flex flex-col items-center justify-center h-9 w-full rounded-lg font-mono text-xs tabular-nums transition-colors cursor-pointer
-                ${isSelezionato ? 'bg-[#141512] text-[#FAF9F6] font-semibold' : ''}
-                ${isOggi && !isSelezionato ? 'border border-[#6D3B8E] text-[#6D3B8E] font-semibold bg-[#F3EDF7]/60' : ''}
-                ${!isSelezionato && !isOggi && haEventi ? 'bg-[#EEF1EA]/70 text-[#141512] font-semibold hover:bg-[#EEF1EA]' : ''}
-                ${!isSelezionato && !isOggi && !haEventi ? 'text-[#5C5E56] hover:bg-[#EAE6DD]/70' : ''}
+              aria-pressed={isSelezionato}
+              aria-label={`${giorno} ${MESI[mese]} ${anno}${haEventi ? ' (eventi in programma)' : ''}`}
+              className={`relative flex flex-col items-center justify-center min-h-[44px] w-full rounded-date text-[14px] tg-tabular tg-transition cursor-pointer
+                ${isSelezionato ? 'bg-primary text-on-primary font-semibold' : ''}
+                ${isOggi && !isSelezionato ? 'border border-accent text-accent font-semibold bg-surface' : ''}
+                ${!isSelezionato && !isOggi && haEventi ? 'bg-surface-2 text-primary font-semibold hover:bg-surface' : ''}
+                ${!isSelezionato && !isOggi && !haEventi ? 'text-text hover:bg-surface-2' : ''}
               `}
             >
-              {giorno}
+              <span>{giorno}</span>
               {haEventi && (
                 <span
-                  className="absolute bottom-1 w-1.5 h-1.5 rounded-full"
-                  style={{ background: isSelezionato ? '#D4FF00' : colore }}
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-pill mt-0.5 ${
+                    isSelezionato ? 'bg-on-primary' : 'bg-accent'
+                  }`}
                 />
               )}
             </button>
@@ -141,10 +135,11 @@ export default function Calendario({ onDataSelezionata, dataSelezionata, apiPall
 
       {dataSelezionata && (
         <button
+          type="button"
           onClick={() => onDataSelezionata('')}
-          className="mt-3 pt-2.5 border-t border-[#E4E0D6] font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] w-full text-center cursor-pointer"
+          className="mt-3 w-full min-h-[44px] rounded-input text-[13px] font-medium text-accent hover:bg-surface-2 tg-transition cursor-pointer"
         >
-          × Rimuovi filtro data
+          Rimuovi filtro data
         </button>
       )}
     </div>

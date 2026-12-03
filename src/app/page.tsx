@@ -18,7 +18,6 @@ export default async function HomePage() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 
-  // Stagione attiva (es. 2027)
   const { data: stagioneAttiva } = await anonClient
     .from('stagioni')
     .select('id, anno')
@@ -103,168 +102,147 @@ export default async function HomePage() {
     ...listaLiberi,
   ]
 
-  // Voci di navigazione numerate Neo-Swiss — 02 sempre "Calendario eventi"
-  const menuItems: { href: string; label: string; meta: string; accent?: 'olive' | 'violet' }[] = [
-    { href: '/classifica', label: 'Classifica generale', meta: 'Ranking' },
-    { href: '/calendario', label: 'Calendario eventi', meta: 'Mese' },
+  // Voci del menu principale
+  const menuItems: { href: string; label: string; hint: string }[] = [
+    { href: '/classifica', label: 'Classifica generale', hint: 'Ranking' },
+    { href: '/calendario', label: 'Calendario eventi', hint: 'Mese' },
   ]
   if (user) {
     if (atletaId) {
-      menuItems.push({ href: `/atleta/${atletaId}`, label: 'La mia scheda', meta: 'Profilo' })
+      menuItems.push({ href: `/atleta/${atletaId}`, label: 'La mia scheda', hint: 'Profilo' })
     }
-    menuItems.push({ href: '/miei-eventi', label: 'I miei eventi', meta: 'Storico' })
+    menuItems.push({ href: '/miei-eventi', label: 'I miei eventi', hint: 'Storico' })
     if (!atletaId) {
-      menuItems.push({ href: '/collega-profilo', label: 'Collega il tuo profilo atleta', meta: 'Richiesto', accent: 'violet' })
+      menuItems.push({ href: '/collega-profilo', label: 'Collega il tuo profilo atleta', hint: 'Richiesto' })
     }
     if (admin) {
-      menuItems.push({ href: '/admin', label: 'Pannello amministrazione', meta: 'Admin', accent: 'olive' })
+      menuItems.push({ href: '/admin', label: 'Pannello amministrazione', hint: 'Admin' })
     }
   } else {
-    menuItems.push({ href: '/login', label: 'Accedi o seleziona atleta', meta: 'Account' })
+    menuItems.push({ href: '/login', label: 'Accedi o seleziona atleta', hint: 'Account' })
   }
 
   return (
-    <main className="min-h-screen flex flex-col">
-      {/* Hairline structural top bar: olive + violet + micro fluo yellow */}
-      <div className="bb-stripe w-full h-[3px] shrink-0" />
+    <main className="min-h-screen bg-bg">
+      <div className="max-w-[1120px] mx-auto pt-[26px] px-[20px] lg:px-8 lg:pt-10 pb-14">
 
-      {/* ── Editorial Masthead ─────────────────────────────────────────── */}
-      <header className="w-full relative overflow-hidden bg-[#FAF9F6] border-b border-[#DDD9CE]">
-        {/* Sottile motivo topografico outdoor in filigrana */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 800 220"
-          fill="none"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07] text-[#4E5D3E]"
-        >
-          <path d="M-40 185 C 120 130, 210 195, 380 120 C 520 55, 640 140, 840 70" stroke="currentColor" strokeWidth="1.2" />
-          <path d="M-40 160 C 140 95, 230 165, 400 88 C 540 24, 650 110, 840 42" stroke="#6D3B8E" strokeWidth="1" />
-          <path d="M-40 208 C 130 165, 250 210, 420 155 C 570 105, 670 175, 840 118" stroke="currentColor" strokeWidth="1" />
-        </svg>
-
-        <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 pt-6 pb-8">
-          {/* Top coordinate / metadata bar */}
-          <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E5E1D8]">
-            <span className="bb-eyebrow flex items-center gap-2">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#4E5D3E]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6D3B8E]" />
-              </span>
-              BRONTOLOBIKE CYCLING CLUB
+        {/* 1. Intestazione */}
+        <header className="mb-[18px] lg:mb-8">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <span className="text-[12px] font-medium text-text-muted">
+              Brontolobike Cycling Club
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#141512] text-[#FAF9F6]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
-              STAGIONE {annoStagione}
+            <span className="tg-pill shrink-0">
+              Stagione {annoStagione}
             </span>
           </div>
 
-          {/* Editorial Title */}
-          <h1 className="text-[40px] sm:text-[52px] font-semibold tracking-[-0.045em] leading-[0.94] text-[#141512] uppercase">
-            Brontolo<span className="font-light text-[#4E5D3E]">Bike</span>
+          <h1 className="font-display text-[50px] leading-[0.95] tracking-[-0.035em] text-primary font-extrabold">
+            Brontolo<span className="font-normal">bike</span>
           </h1>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs sm:text-[13px] text-[#5C5E56] tracking-[-0.01em]">
-              Campionato Sociale · Registro uscite, eventi &amp; classifiche
-            </p>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8C8E85]">
-              {listaConData.length} Eventi · {listaLiberi.length} Permanenti
-            </span>
-          </div>
-        </div>
-      </header>
+          <p className="text-[14px] text-text-muted mt-2.5">
+            Campionato Sociale · Registro uscite, eventi &amp; classifiche
+          </p>
+        </header>
 
-      {/* ── Contenuto principale ───────────────────────────────────────── */}
-      <div className="w-full max-w-xl mx-auto px-4 sm:px-6 py-7 pb-14 flex-1">
+        {/* Layout responsive: colonna singola mobile, 2 colonne bilanciate desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[18px] lg:gap-8 items-start">
 
-        {/* Primary CTA — dark obsidian with micro fluo yellow badge */}
-        <Link
-          href="/registra"
-          className="bb-btn-primary w-full px-5 py-4 flex items-center justify-between text-xs sm:text-[13px] mb-5 shadow-xs"
-        >
-          <span className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-[#D4FF00]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
-              00
-            </span>
-            <span>Registra evento</span>
-          </span>
-          <span className="font-mono text-sm leading-none text-[#D4FF00]">→</span>
-        </Link>
+          {/* Colonna sinistra (mobile: top) — CTA, Statistiche, Menu */}
+          <div className="lg:col-span-5 space-y-[18px]">
 
-        {/* Swiss Index Menu — softer rounded card */}
-        <nav aria-label="Menu principale" className="bb-card mb-4 divide-y divide-[#EAE6DD] overflow-hidden">
-          {menuItems.map((item, idx) => (
+            {/* 2. Pulsante "Registra evento" */}
             <Link
-              key={item.href}
-              href={item.href}
-              className={`group flex items-center justify-between px-4 py-3.5 transition-colors ${
-                item.accent === 'violet'
-                  ? 'bg-[#F3EDF7]/75 hover:bg-[#F3EDF7]'
-                  : item.accent === 'olive'
-                  ? 'bg-[#EEF1EA]/75 hover:bg-[#EEF1EA]'
-                  : 'hover:bg-[#FAF9F6]'
-              }`}
+              href="/registra"
+              className="w-full flex items-center justify-between gap-4 bg-primary hover:bg-primary-hover rounded-cta px-[20px] py-[18px] shadow-subtle tg-transition"
             >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <span className="font-mono text-[11px] tabular-nums text-[#6D3B8E] font-medium w-5 shrink-0">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span
-                  className={`text-[14px] font-medium tracking-[-0.01em] truncate ${
-                    item.accent === 'violet'
-                      ? 'text-[#6D3B8E]'
-                      : item.accent === 'olive'
-                      ? 'text-[#4E5D3E]'
-                      : 'text-[#141512]'
-                  }`}
-                >
-                  {item.label}
-                </span>
+              <div className="min-w-0">
+                <div className="font-display text-[22px] font-semibold leading-tight text-on-primary">
+                  Registra evento
+                </div>
+                <div className="text-[12px] text-on-primary-muted mt-0.5">
+                  Aggiungi la tua uscita
+                </div>
               </div>
-              <div className="flex items-center gap-2.5 shrink-0 ml-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85] hidden sm:inline">
-                  {item.meta}
-                </span>
-                <span className="font-mono text-xs text-[#8C8E85] group-hover:text-[#4E5D3E] group-hover:translate-x-0.5 transition-all">
-                  ↗
-                </span>
-              </div>
+              <span
+                aria-hidden="true"
+                className="w-[46px] h-[46px] rounded-pill bg-accent text-on-accent flex items-center justify-center shrink-0"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </span>
             </Link>
-          ))}
-        </nav>
 
-        {/* Session bar */}
-        {user && (
-          <form action="/auth/logout" method="POST" className="flex items-center justify-between px-1 mb-8">
-            <span className="font-mono text-[10px] tracking-[0.06em] text-[#8C8E85] truncate max-w-[75%]">
-              {user.email}
-            </span>
-            <button
-              type="submit"
-              className="font-mono text-[10px] uppercase tracking-[0.14em] bb-btn-logout cursor-pointer"
+            {/* 3. Statistiche */}
+            <section aria-label="Riepilogo stagione" className="grid grid-cols-2 gap-[10px]">
+              <div className="bg-surface-2 rounded-event px-4 py-[14px]">
+                <div className="font-display text-[30px] font-extrabold leading-none text-primary tg-tabular">
+                  {listaConData.length}
+                </div>
+                <div className="text-[12px] text-text-muted mt-1.5">
+                  eventi in stagione
+                </div>
+              </div>
+              <div className="bg-surface-2 rounded-event px-4 py-[14px]">
+                <div className="font-display text-[30px] font-extrabold leading-none text-primary tg-tabular">
+                  {listaLiberi.length}
+                </div>
+                <div className="text-[12px] text-text-muted mt-1.5">
+                  permanenti
+                </div>
+              </div>
+            </section>
+
+            {/* 4. Menu */}
+            <nav
+              aria-label="Menu principale"
+              className="bg-surface rounded-card px-[18px] py-1 shadow-subtle divide-y divide-surface-2"
             >
-              Esci ×
-            </button>
-          </form>
-        )}
+              {menuItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="min-h-[52px] flex items-center justify-between gap-3 py-2 text-text hover:text-primary tg-transition"
+                >
+                  <span className="text-[15px] font-medium truncate">
+                    {item.label}
+                  </span>
+                  <span className="inline-flex items-center gap-2 shrink-0">
+                    <span className="text-[12px] text-text-muted">
+                      {item.hint}
+                    </span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent">
+                      <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                </Link>
+              ))}
+            </nav>
 
-        {/* ── Directory Eventi ─────────────────────────────────────────── */}
-        <section className="mt-6">
-          <div className="border-t-2 border-[#4E5D3E] pt-4">
+            {/* Session bar per utenti autenticati */}
+            {user && (
+              <form action="/auth/logout" method="POST" className="flex items-center justify-between gap-2 px-1">
+                <span className="text-[12px] text-text-muted truncate">
+                  {user.email}
+                </span>
+                <button
+                  type="submit"
+                  className="min-h-[44px] px-2 rounded-input text-[12px] font-medium text-text-muted hover:text-accent tg-transition cursor-pointer shrink-0"
+                >
+                  Esci
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Colonna destra (mobile: bottom) — Sezione Eventi */}
+          <div className="lg:col-span-7">
             <HomeEventiList eventi={tuttiEventi} />
           </div>
-        </section>
 
-        {/* Colophon editoriale */}
-        <footer className="mt-10 pt-5 border-t border-[#DDD9CE] flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8E85]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4E5D3E]" />
-            BrontoloBike · {annoStagione}
-          </span>
-          <span>Road · Gravel · Randonnée</span>
-        </footer>
+        </div>
       </div>
     </main>
   )

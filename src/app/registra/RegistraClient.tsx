@@ -411,33 +411,37 @@ export default function RegistraClient({
   // --- Success screen ---
   if (successo !== null) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <div className="bb-stripe w-full h-[3px] shrink-0" />
+      <div className="min-h-screen flex flex-col bg-bg">
         <NavBar />
-        <div className="flex-1 flex items-center justify-center px-4 py-10">
-          <div className="bb-card p-8 text-center max-w-sm w-full">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141512] text-[#FAF9F6] font-mono text-[10px] uppercase tracking-[0.14em] mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
-              Registrazione completata
+        <div className="flex-1 flex items-center justify-center px-[20px] py-10">
+          <div className="tg-card p-8 text-center max-w-[400px] w-full space-y-5">
+            <div>
+              <span className="tg-pill">Registrazione completata</span>
             </div>
-            <div className="font-mono text-6xl font-semibold tabular-nums tracking-[-0.04em] text-[#6D3B8E] mb-1">
-              {successo}
+            <div>
+              <div className="font-display text-[56px] font-extrabold leading-none tracking-[-0.03em] text-primary tg-tabular">
+                {successo}
+              </div>
+              <div className="text-[14px] text-text-muted mt-1.5">
+                punti assegnati
+              </div>
             </div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5C5E56] mb-7">
-              punti assegnati
+            <div className="space-y-2.5 pt-2">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="tg-btn-primary w-full min-h-[48px]"
+              >
+                Registra un altro evento
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/')}
+                className="tg-btn-secondary w-full min-h-[48px]"
+              >
+                Torna alla Home
+              </button>
             </div>
-            <button
-              onClick={resetForm}
-              className="bb-btn-primary w-full py-3 text-xs mb-3 cursor-pointer"
-            >
-              Registra un altro evento →
-            </button>
-            <button
-              onClick={() => router.push('/')}
-              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5E56] hover:text-[#141512] transition-colors cursor-pointer"
-            >
-              ← Torna all&apos;index
-            </button>
           </div>
         </div>
       </div>
@@ -451,27 +455,25 @@ export default function RegistraClient({
       : risultatiRicerca
 
     return (
-      <div className="min-h-screen flex flex-col">
-        <div className="bb-stripe w-full h-[3px] shrink-0" />
+      <div className="min-h-screen flex flex-col bg-bg">
         <NavBar />
 
-        <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#DDD9CE] bg-[#FAF9F6]">
-          <div className="max-w-xl mx-auto">
-            <div className="bb-eyebrow mb-1.5 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6D3B8E]" />
-              NUOVA REGISTRAZIONE · STEP 01
-            </div>
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-tight">
+        <div className="w-full px-[20px] lg:px-8 pt-[26px] pb-[18px]">
+          <div className="max-w-[760px] mx-auto">
+            <p className="text-[12px] font-medium text-text-muted mb-1">
+              Nuova registrazione · Passaggio 1 di 2
+            </p>
+            <h1 className="font-display text-[32px] sm:text-[36px] font-semibold tracking-[-0.03em] text-primary leading-[1.05]">
               Registra evento
             </h1>
-            <p className="text-xs text-[#5C5E56] mt-1.5">
+            <p className="text-[14px] text-text-muted mt-1.5">
               Cerca per nome o seleziona una data nel calendario
             </p>
           </div>
         </div>
 
-        <div className="flex-1 py-6 px-4 sm:px-6">
-          <div className="max-w-xl mx-auto bb-card-content p-5 sm:p-6">
+        <main className="flex-1 px-[20px] lg:px-8 pb-14">
+          <div className="max-w-[760px] mx-auto tg-card p-5 sm:p-6 space-y-[18px]">
 
             {/* Calendario */}
             <Calendario
@@ -480,10 +482,14 @@ export default function RegistraClient({
             />
 
             {/* Search bar con autocomplete */}
-            <div className="relative mb-4">
-              <div className="flex gap-2">
+            <div className="relative">
+              <label htmlFor="cerca-evento-input" className="tg-label">
+                Cerca evento per nome
+              </label>
+              <div className="flex gap-[10px]">
                 <div className="relative flex-1">
                   <input
+                    id="cerca-evento-input"
                     type="text"
                     value={queryRicerca}
                     onChange={(e) => onQueryChange(e.target.value)}
@@ -493,36 +499,35 @@ export default function RegistraClient({
                     }}
                     onBlur={() => setTimeout(() => setMostraSuggerimenti(false), 150)}
                     onFocus={() => suggerimenti.length > 0 && setMostraSuggerimenti(true)}
-                    placeholder="Es. Strade Bianche, Veneto Gravel..."
-                    className="bb-input w-full px-3.5 py-2.5 text-sm"
+                    placeholder="Es. Strade Bianche"
+                    className="tg-input"
                     autoFocus
                   />
                   {/* Dropdown autocomplete dal DB */}
                   {mostraSuggerimenti && suggerimenti.length > 0 && (
-                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-[#4E5D3E] rounded-xl shadow-md z-10 overflow-hidden divide-y divide-[#EAE6DD]">
+                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-border-strong rounded-event shadow-subtle z-20 overflow-hidden divide-y divide-surface-2">
                       {suggerimenti.map((ev, i) => (
-                        <div key={i}>
-                          <div className="px-3.5 pt-3 pb-1.5">
-                            <div className="font-semibold text-[#141512] text-sm">{ev.nome}</div>
-                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#4E5D3E] mt-0.5">
-                              {ev.data && new Date(ev.data).toLocaleDateString('it-IT')}
-                              {ev.luogo && ` · ${ev.luogo}`}
-                            </div>
+                        <div key={i} className="p-3.5">
+                          <div className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</div>
+                          <div className="text-[12px] text-text-muted mt-0.5 mb-2">
+                            {ev.data && new Date(ev.data).toLocaleDateString('it-IT')}
+                            {ev.luogo && ` · ${ev.luogo}`}
                           </div>
                           {ev.percorsi?.length > 0 ? (
-                            <div className="px-3.5 pb-2.5 flex flex-col gap-1">
+                            <div className="space-y-1.5">
                               {ev.percorsi.map((p, j) => (
                                 <button
+                                  type="button"
                                   key={j}
                                   onMouseDown={() => selezionaEvento(ev, p)}
-                                  className="text-left flex items-center justify-between hover:bg-[#EEF1EA]/70 border border-transparent hover:border-[#4E5D3E]/30 rounded-lg px-2.5 py-1.5 transition-colors gap-2 cursor-pointer"
+                                  className="w-full min-h-[44px] text-left flex items-center justify-between bg-bg hover:bg-surface-2 border border-border rounded-date px-3 py-2 tg-transition gap-2 cursor-pointer"
                                 >
-                                  <span className="text-sm font-medium text-[#141512]">{p.nome}</span>
-                                  <span className="font-mono text-[11px] tabular-nums text-[#5C5E56] flex items-center gap-2 shrink-0">
-                                    <span>{p.km} KM</span>
-                                    {p.dislivello != null && <span>+{p.dislivello} M</span>}
+                                  <span className="text-[14px] font-medium text-text">{p.nome}</span>
+                                  <span className="text-[12px] text-text-muted tg-tabular flex items-center gap-2 shrink-0">
+                                    <span>{p.km} km</span>
+                                    {p.dislivello != null && <span>+{p.dislivello} m</span>}
                                     {p.tipologia && (
-                                      <span className="text-[9.5px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] rounded-full px-2 py-0.5 whitespace-nowrap">
+                                      <span className="tg-pill bg-surface text-[11px] whitespace-nowrap">
                                         {p.tipologia}
                                       </span>
                                     )}
@@ -532,8 +537,9 @@ export default function RegistraClient({
                             </div>
                           ) : (
                             <button
+                              type="button"
                               onMouseDown={() => selezionaEvento(ev)}
-                              className="w-full text-left px-3.5 pb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#6D3B8E] cursor-pointer"
+                              className="inline-flex items-center min-h-[44px] text-[13px] font-semibold text-accent cursor-pointer"
                             >
                               Seleziona →
                             </button>
@@ -544,87 +550,94 @@ export default function RegistraClient({
                   )}
                 </div>
                 <button
+                  type="button"
                   onClick={cercaConAI}
                   disabled={loadingRicerca || !queryRicerca.trim()}
-                  className="bb-btn-primary px-4 py-2.5 text-xs disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                  className="tg-btn-primary px-5 min-h-[48px] whitespace-nowrap"
                 >
                   {loadingRicerca ? '...' : 'Cerca'}
                 </button>
               </div>
               {queryRicerca.length >= 2 && !mostraSuggerimenti && !loadingRicerca && risultatiRicerca.length === 0 && !erroreRicerca && (
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8E85] mt-2">
-                  Premi <strong className="text-[#141512]">Cerca</strong> per cercare online con AI
+                <p className="text-[12px] text-text-muted mt-2">
+                  Premi <strong className="text-text">Cerca</strong> per cercare online con AI
                 </p>
               )}
             </div>
 
             {/* Loading indicators */}
             {(loadingRicerca || loadingGiorno) && (
-              <div className="text-center py-6 font-mono text-xs uppercase tracking-[0.12em] text-[#8C8E85]">
-                {loadingRicerca ? 'Ricerca in corso con AI...' : 'Caricamento eventi...'}
+              <div className="space-y-2.5 py-2" aria-label="Ricerca in corso">
+                <p className="text-center text-[13px] text-text-muted">
+                  {loadingRicerca ? 'Ricerca in corso con AI...' : 'Caricamento eventi...'}
+                </p>
+                <div className="tg-skeleton h-20 w-full" />
               </div>
             )}
 
             {/* Error/empty */}
             {erroreRicerca && !loadingRicerca && (
-              <p className="text-xs text-[#5C5E56] mb-4 bg-[#FAF9F6] border border-[#DDD9CE] rounded-xl p-3.5">
+              <p role="alert" className="text-[14px] text-accent font-medium bg-bg border border-accent rounded-input p-3.5">
                 {erroreRicerca}
               </p>
             )}
 
-            {/* Results from AI */}
+            {/* Results */}
             {listaVisibile.length > 0 && (
-              <div className="mb-5">
-                <p className="bb-eyebrow text-[#4E5D3E] mb-2.5 pb-1.5 border-b-2 border-[#4E5D3E]">
-                  Risultati trovati — seleziona un percorso
-                </p>
-                <div className="flex flex-col gap-3">
+              <div className="space-y-3">
+                <h2 className="font-display text-[22px] font-semibold text-primary">
+                  Risultati trovati
+                </h2>
+                <div className="space-y-[10px]">
                   {listaVisibile.map((ev, i) => (
-                    <div
+                    <article
                       key={i}
-                      className="border border-[#DDD9CE] bg-[#FAF9F6] rounded-xl overflow-hidden"
+                      className="border border-border bg-bg rounded-event overflow-hidden"
                     >
                       {ev.immagine_url && (
                         <img
                           src={ev.immagine_url}
                           alt={ev.nome}
-                          className="w-full h-32 object-cover border-b border-[#DDD9CE]"
+                          className="w-full h-36 object-cover border-b border-border"
                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                         />
                       )}
-                      <div className="p-4">
-                        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5E56] flex flex-wrap gap-2 mb-1">
-                          {ev.data && (
-                            <span className="text-[#4E5D3E] font-semibold">
-                              {new Date(ev.data + 'T12:00:00').toLocaleDateString('it-IT')}
-                              {ev.data_fine && ` → ${new Date(ev.data_fine + 'T12:00:00').toLocaleDateString('it-IT')}`}
-                            </span>
-                          )}
-                          {ev.luogo && <span>· {ev.luogo}</span>}
-                        </div>
-                        <div className="font-semibold text-[#141512] text-[15px] mb-3 leading-snug">
-                          {ev.nome}
+                      <div className="p-4 space-y-3">
+                        <div>
+                          <div className="text-[12px] font-medium text-accent flex flex-wrap gap-2 mb-0.5">
+                            {ev.data && (
+                              <span>
+                                {new Date(ev.data + 'T12:00:00').toLocaleDateString('it-IT')}
+                                {ev.data_fine && ` → ${new Date(ev.data_fine + 'T12:00:00').toLocaleDateString('it-IT')}`}
+                              </span>
+                            )}
+                            {ev.luogo && <span className="text-text-muted">· {ev.luogo}</span>}
+                          </div>
+                          <h3 className="text-[15px] font-semibold text-text leading-[1.3]">
+                            {ev.nome}
+                          </h3>
                         </div>
 
                         {ev.percorsi?.length > 0 ? (
-                          <div className="flex flex-col gap-2">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">
+                          <div className="space-y-2">
+                            <p className="text-[12px] text-text-muted">
                               Scegli il tuo percorso:
                             </p>
                             {ev.percorsi.map((p, j) => (
                               <button
+                                type="button"
                                 key={j}
                                 onClick={() => selezionaEvento(ev, p)}
-                                className="text-left flex items-center justify-between bg-white hover:border-[#6D3B8E] border border-[#DDD9CE] rounded-lg px-3.5 py-2.5 transition-colors cursor-pointer gap-3"
+                                className="w-full min-h-[48px] text-left flex items-center justify-between bg-surface hover:bg-surface-2 border border-border rounded-date px-3.5 py-2.5 tg-transition cursor-pointer gap-3"
                               >
-                                <span className="font-medium text-[#141512] text-sm">{p.nome}</span>
+                                <span className="text-[14px] font-semibold text-text">{p.nome}</span>
                                 <div className="flex flex-col items-end gap-1 shrink-0">
-                                  <span className="font-mono text-xs tabular-nums text-[#5C5E56] flex gap-2">
-                                    <span>{p.km} KM</span>
-                                    {p.dislivello != null && <span>+{p.dislivello} M</span>}
+                                  <span className="text-[12px] text-text-muted tg-tabular flex gap-2">
+                                    <span>{p.km} km</span>
+                                    {p.dislivello != null && <span>+{p.dislivello} m</span>}
                                   </span>
                                   {p.tipologia && (
-                                    <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] bg-[#EEF1EA] text-[#4E5D3E] rounded-full px-2 py-0.5 whitespace-nowrap">
+                                    <span className="tg-pill text-[11px] bg-bg whitespace-nowrap">
                                       {p.tipologia}
                                     </span>
                                   )}
@@ -632,38 +645,41 @@ export default function RegistraClient({
                               </button>
                             ))}
                             <button
+                              type="button"
                               onClick={() => selezionaEvento(ev)}
-                              className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:text-[#141512] text-left mt-1 cursor-pointer"
+                              className="inline-flex items-center min-h-[44px] text-[13px] font-medium text-accent hover:text-primary tg-transition cursor-pointer"
                             >
                               Vedi tutti i percorsi nel form →
                             </button>
                           </div>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => selezionaEvento(ev)}
-                            className="font-mono text-xs uppercase tracking-[0.1em] text-[#6D3B8E] font-semibold hover:underline cursor-pointer"
+                            className="tg-btn-secondary w-full"
                           >
                             Seleziona evento →
                           </button>
                         )}
                       </div>
-                    </div>
+                    </article>
                   ))}
                 </div>
               </div>
             )}
 
             {/* Manual fallback */}
-            <div className="pt-3 border-t border-[#EAE6DD]">
+            <div className="pt-3 border-t border-surface-2">
               <button
+                type="button"
                 onClick={vaiAlForm}
-                className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] font-semibold cursor-pointer"
+                className="tg-btn-secondary w-full sm:w-auto"
               >
                 Inserisci manualmente →
               </button>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     )
   }
@@ -672,242 +688,261 @@ export default function RegistraClient({
   const anteprima = calcolaAnteprima()
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="bb-stripe w-full h-[3px] shrink-0" />
+    <div className="min-h-screen flex flex-col bg-bg">
       <NavBar />
 
-      <div className="w-full px-4 sm:px-6 pt-7 pb-5 border-b border-[#DDD9CE] bg-[#FAF9F6]">
-        <div className="max-w-xl mx-auto flex items-end justify-between gap-4">
+      <div className="w-full px-[20px] lg:px-8 pt-[26px] pb-[18px]">
+        <div className="max-w-[760px] mx-auto flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="bb-eyebrow mb-1.5 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4E5D3E]" />
-              NUOVA REGISTRAZIONE · STEP 02
-            </div>
-            <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#141512] leading-tight">
+            <p className="text-[12px] font-medium text-text-muted mb-1">
+              Nuova registrazione · Passaggio 2 di 2
+            </p>
+            <h1 className="font-display text-[32px] sm:text-[36px] font-semibold tracking-[-0.03em] text-primary leading-[1.05]">
               Dettagli evento
             </h1>
           </div>
           <button
+            type="button"
             onClick={() => setFase('cerca')}
-            className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] cursor-pointer"
+            className="tg-btn-secondary"
           >
-            ← Cerca
+            ← Torna alla ricerca
           </button>
         </div>
       </div>
 
-      <div className="flex-1 py-6 px-4 sm:px-6">
-        <div className="max-w-xl mx-auto bb-card-content p-5 sm:p-6">
+      <main className="flex-1 px-[20px] lg:px-8 pb-14">
+        <div className="max-w-[760px] mx-auto tg-card p-5 sm:p-6 space-y-[18px]">
 
           {errore && (
-            <div className="mb-5 px-3.5 py-2.5 rounded-xl border border-[#6D3B8E]/40 bg-[#F3EDF7] text-xs text-[#542B70]">
+            <div role="alert" className="px-4 py-3 rounded-input border border-accent bg-bg text-[14px] font-medium text-accent">
               {errore}
             </div>
           )}
 
           {/* Nome evento */}
-          <label className="block bb-eyebrow mb-1.5">Nome evento</label>
-          <input
-            type="text"
-            value={nomeEvento}
-            onChange={(e) => setNomeEvento(e.target.value)}
-            placeholder="Es. Granfondo Pinarello"
-            className="bb-input w-full px-3.5 py-2.5 text-sm mb-4"
-          />
+          <div>
+            <label htmlFor="nome-evento-input" className="tg-label">Nome evento</label>
+            <input
+              id="nome-evento-input"
+              type="text"
+              value={nomeEvento}
+              onChange={(e) => setNomeEvento(e.target.value)}
+              placeholder="Es. Granfondo Pinarello"
+              className="tg-input"
+            />
+          </div>
 
           {/* Data */}
-          <label className="block bb-eyebrow mb-1.5">Data evento</label>
-          <input
-            type="date"
-            value={dataEvento}
-            onChange={(e) => setDataEvento(e.target.value)}
-            className="bb-input w-full px-3.5 py-2.5 text-sm font-mono mb-6"
-          />
+          <div>
+            <label htmlFor="data-evento-input" className="tg-label">Data evento</label>
+            <input
+              id="data-evento-input"
+              type="date"
+              value={dataEvento}
+              onChange={(e) => setDataEvento(e.target.value)}
+              className="tg-input tg-tabular"
+            />
+          </div>
 
           {/* Percorsi */}
-          <div className="mb-1.5 flex items-center justify-between border-t-2 border-[#4E5D3E] pt-4">
-            <label className="bb-eyebrow text-[#4E5D3E]">Percorsi disponibili</label>
-            <button
-              type="button"
-              onClick={aggiungiPercorso}
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6D3B8E] hover:text-[#141512] font-semibold cursor-pointer"
-            >
-              + Aggiungi percorso
-            </button>
-          </div>
-          <p className="text-xs text-[#5C5E56] mb-3.5">
-            Seleziona il percorso completato tramite il selettore a sinistra.
-          </p>
+          <div className="pt-4 border-t border-surface-2 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-[22px] font-semibold text-primary leading-tight">
+                  Percorsi disponibili
+                </h2>
+                <p className="text-[12px] text-text-muted mt-0.5">
+                  Seleziona il percorso completato tramite il selettore a sinistra.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={aggiungiPercorso}
+                className="tg-btn-secondary"
+              >
+                + Aggiungi percorso
+              </button>
+            </div>
 
-          <div className="flex flex-col gap-3 mb-6">
-            {percorsi.map((p, idx) => {
-              const tip = getTipologia(p.tipologia_id)
-              const isSelected = percorsoSelezionato === idx
-              return (
-                <div
-                  key={idx}
-                  className={`rounded-xl border p-4 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'border-[#4E5D3E] bg-[#EEF1EA]/45'
-                      : 'border-[#DDD9CE] bg-white hover:border-[#4E5D3E]/50'
-                  }`}
-                  onClick={() => setPercorsoSelezionato(idx)}
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <input
-                      type="radio"
-                      checked={isSelected}
-                      onChange={() => setPercorsoSelezionato(idx)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="accent-[#6D3B8E] w-4 h-4 shrink-0 cursor-pointer"
-                    />
-                    <input
-                      type="text"
-                      value={p.nome_percorso}
-                      onChange={(e) => { e.stopPropagation(); aggiornaPercorso(idx, 'nome_percorso', e.target.value) }}
-                      onClick={(e) => e.stopPropagation()}
-                      placeholder="Nome percorso"
-                      className="bb-input flex-1 px-3 py-1.5 text-sm"
-                    />
-                    {percorsi.length > 1 && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); rimuoviPercorso(idx) }}
-                        className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E] hover:underline shrink-0 cursor-pointer"
+            <div className="space-y-3">
+              {percorsi.map((p, idx) => {
+                const tip = getTipologia(p.tipologia_id)
+                const isSelected = percorsoSelezionato === idx
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-event border p-4 tg-transition ${
+                      isSelected
+                        ? 'border-primary bg-surface-2/60'
+                        : 'border-border bg-bg'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <input
+                        type="radio"
+                        name="percorso-selezionato"
+                        aria-label={`Seleziona percorso ${p.nome_percorso || idx + 1}`}
+                        checked={isSelected}
+                        onChange={() => setPercorsoSelezionato(idx)}
+                        className="accent-primary w-5 h-5 shrink-0 cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        aria-label="Nome percorso"
+                        value={p.nome_percorso}
+                        onChange={(e) => aggiornaPercorso(idx, 'nome_percorso', e.target.value)}
+                        placeholder="Nome percorso"
+                        className="tg-input flex-1"
+                      />
+                      {percorsi.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => rimuoviPercorso(idx)}
+                          className="min-h-[44px] px-2.5 rounded-input text-[13px] font-medium text-accent hover:bg-surface-2 tg-transition shrink-0 cursor-pointer"
+                        >
+                          Rimuovi
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-[10px] mb-3">
+                      <div>
+                        <label htmlFor={`percorso-km-${idx}`} className="tg-label">Distanza (km)</label>
+                        <input
+                          id={`percorso-km-${idx}`}
+                          type="number"
+                          value={p.km}
+                          onChange={(e) => aggiornaPercorso(idx, 'km', e.target.value)}
+                          placeholder="0"
+                          min="0"
+                          step="0.1"
+                          className="tg-input font-display text-[20px] font-extrabold text-primary tg-tabular text-center"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`percorso-disl-${idx}`} className="tg-label">Dislivello (m)</label>
+                        <input
+                          id={`percorso-disl-${idx}`}
+                          type="number"
+                          value={p.dislivello_m}
+                          onChange={(e) => aggiornaPercorso(idx, 'dislivello_m', e.target.value)}
+                          placeholder="0"
+                          min="0"
+                          className="tg-input font-display text-[20px] font-extrabold text-primary tg-tabular text-center"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor={`percorso-tip-${idx}`} className="tg-label">Tipologia evento</label>
+                      <select
+                        id={`percorso-tip-${idx}`}
+                        value={p.tipologia_id}
+                        onChange={(e) => aggiornaPercorso(idx, 'tipologia_id', Number(e.target.value))}
+                        className="tg-input"
                       >
-                        Rimuovi
-                      </button>
+                        <option value="">Tipologia evento...</option>
+                        {tipologie.map((t) => (
+                          <option key={t.id} value={t.id}>{t.nome}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {tip && p.km && p.dislivello_m && (
+                      <div className="mt-2.5 text-right font-display text-[15px] font-semibold tg-tabular text-accent">
+                        {calcolaPunteggio(tip, parseFloat(p.km), parseInt(p.dislivello_m))} punti
+                      </div>
                     )}
                   </div>
-
-                  <div className="grid grid-cols-2 gap-3 mb-3">
-                    <div className="bg-white rounded-lg border border-[#DDD9CE] p-3 text-center">
-                      <input
-                        type="number"
-                        value={p.km}
-                        onChange={(e) => { e.stopPropagation(); aggiornaPercorso(idx, 'km', e.target.value) }}
-                        onClick={(e) => e.stopPropagation()}
-                        placeholder="0"
-                        min="0"
-                        step="0.1"
-                        className="w-full font-mono text-2xl font-semibold tabular-nums text-center text-[#141512] focus:outline-none bg-transparent"
-                      />
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85]">km</span>
-                    </div>
-                    <div className="bg-white rounded-lg border border-[#DDD9CE] p-3 text-center">
-                      <input
-                        type="number"
-                        value={p.dislivello_m}
-                        onChange={(e) => { e.stopPropagation(); aggiornaPercorso(idx, 'dislivello_m', e.target.value) }}
-                        onClick={(e) => e.stopPropagation()}
-                        placeholder="0"
-                        min="0"
-                        className="w-full font-mono text-2xl font-semibold tabular-nums text-center text-[#141512] focus:outline-none bg-transparent"
-                      />
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8C8E85]">m dislivello</span>
-                    </div>
-                  </div>
-
-                  <select
-                    value={p.tipologia_id}
-                    onChange={(e) => { e.stopPropagation(); aggiornaPercorso(idx, 'tipologia_id', Number(e.target.value)) }}
-                    onClick={(e) => e.stopPropagation()}
-                    className="bb-input w-full px-3 py-2 text-sm"
-                  >
-                    <option value="">Tipologia evento...</option>
-                    {tipologie.map((t) => (
-                      <option key={t.id} value={t.id}>{t.nome}</option>
-                    ))}
-                  </select>
-
-                  {tip && p.km && p.dislivello_m && (
-                    <div className="mt-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[#6D3B8E]">
-                      {calcolaPunteggio(tip, parseFloat(p.km), parseInt(p.dislivello_m))} PT
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
 
           {/* Completato */}
-          <label className="block bb-eyebrow mb-2">
-            Hai completato il percorso selezionato?
-          </label>
-          <div className="grid grid-cols-2 border border-[#DDD9CE] rounded-xl p-1 mb-5 bg-[#FAF9F6]">
-            <button
-              type="button"
-              onClick={() => setCompletato(true)}
-              className={`py-2 rounded-lg font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                completato ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
-              }`}
-            >
-              Sì, completato
-            </button>
-            <button
-              type="button"
-              onClick={() => setCompletato(false)}
-              className={`py-2 rounded-lg font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                !completato ? 'bg-[#141512] text-[#FAF9F6]' : 'text-[#5C5E56] hover:text-[#141512]'
-              }`}
-            >
-              No, parziale
-            </button>
+          <div className="pt-2 space-y-2.5">
+            <span className="tg-label">Hai completato il percorso selezionato?</span>
+            <div role="group" aria-label="Stato completamento" className="grid grid-cols-2 bg-surface-2 rounded-pill p-[3px]">
+              <button
+                type="button"
+                aria-pressed={completato}
+                onClick={() => setCompletato(true)}
+                className={`min-h-[44px] rounded-pill text-[14px] tg-transition cursor-pointer ${
+                  completato ? 'bg-primary text-on-primary font-semibold' : 'text-primary font-medium'
+                }`}
+              >
+                Sì, completato
+              </button>
+              <button
+                type="button"
+                aria-pressed={!completato}
+                onClick={() => setCompletato(false)}
+                className={`min-h-[44px] rounded-pill text-[14px] tg-transition cursor-pointer ${
+                  !completato ? 'bg-primary text-on-primary font-semibold' : 'text-primary font-medium'
+                }`}
+              >
+                No, parziale
+              </button>
+            </div>
           </div>
 
           {!completato && (
-            <div className="bg-[#F5EFE6] border border-[#DECBB3] rounded-xl p-4 mb-5">
-              <p className="text-xs text-[#6B4E3D] mb-3">
+            <div className="bg-surface-2 rounded-event p-4 space-y-3">
+              <p className="text-[13px] font-medium text-text">
                 Inserisci chilometri e dislivello effettivamente percorsi:
               </p>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white rounded-lg border border-[#DECBB3] p-3 text-center">
+              <div className="grid grid-cols-2 gap-[10px]">
+                <div>
+                  <label htmlFor="km-effettivi-input" className="tg-label">Km effettivi</label>
                   <input
+                    id="km-effettivi-input"
                     type="number"
                     value={kmEffettivi}
                     onChange={(e) => setKmEffettivi(e.target.value)}
                     placeholder="0"
                     min="0"
                     step="0.1"
-                    className="w-full font-mono text-2xl font-semibold tabular-nums text-center text-[#141512] focus:outline-none bg-transparent"
+                    className="tg-input font-display text-[20px] font-extrabold text-primary tg-tabular text-center"
                   />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">km effettivi</span>
                 </div>
-                <div className="bg-white rounded-lg border border-[#DECBB3] p-3 text-center">
+                <div>
+                  <label htmlFor="dislivello-eff-input" className="tg-label">Dislivello eff. (m)</label>
                   <input
+                    id="dislivello-eff-input"
                     type="number"
                     value={dislivelloEff}
                     onChange={(e) => setDislivelloEff(e.target.value)}
                     placeholder="0"
                     min="0"
-                    className="w-full font-mono text-2xl font-semibold tabular-nums text-center text-[#141512] focus:outline-none bg-transparent"
+                    className="tg-input font-display text-[20px] font-extrabold text-primary tg-tabular text-center"
                   />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#8C8E85]">m dislivello eff.</span>
                 </div>
               </div>
             </div>
           )}
 
           {anteprima !== null && (
-            <div className="bg-[#141512] text-[#FAF9F6] rounded-xl px-4 py-3.5 mb-5 flex items-baseline justify-between">
-              <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#C8CFC4]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF00]" />
-                Punteggio stimato
+            <div className="bg-surface-2 rounded-event px-5 py-4 flex items-baseline justify-between gap-3">
+              <span className="text-[14px] font-medium text-text">
+                Punteggio che verrà assegnato
               </span>
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#D4FF00]">
-                {anteprima} <span className="text-xs text-[#C8CFC4]">PT</span>
+              <span className="font-display text-[30px] font-extrabold leading-none text-accent tg-tabular">
+                {anteprima} <span className="text-[14px] font-medium text-text-muted">pt</span>
               </span>
             </div>
           )}
 
           <button
+            type="button"
             onClick={salva}
             disabled={loading}
-            className="bb-btn-primary w-full py-3.5 text-xs disabled:opacity-40 cursor-pointer"
+            className="tg-btn-primary w-full min-h-[52px] text-[15px]"
           >
-            {loading ? 'Salvataggio...' : 'Conferma e registra evento →'}
+            {loading ? 'Salvataggio...' : 'Conferma e registra evento'}
           </button>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

@@ -33,42 +33,47 @@ export default function CollegaProfiloClient({ atleti }: { atleti: Atleta[] }) {
   }
 
   return (
-    <PageShell title="Collega il tuo profilo" eyebrow="CONFIGURAZIONE ACCOUNT">
-      <p className="text-xs text-[#5C5E56] mb-4">
+    <PageShell title="Collega il tuo profilo" eyebrow="Configurazione account">
+      <p className="text-[14px] text-text-muted mb-5">
         Seleziona il tuo nome dalla lista atleti. Questa associazione viene eseguita una volta sola.
       </p>
 
       {errore && (
-        <div className="mb-4 px-3.5 py-2.5 rounded-lg border border-[#6D3B8E]/40 bg-[#F3EDF7] text-xs text-[#542B70]">
+        <div role="alert" className="mb-4 px-4 py-3 rounded-input border border-accent bg-bg text-[14px] font-medium text-accent">
           {errore}
         </div>
       )}
 
+      <label htmlFor="cerca-atleta-collega" className="tg-label">
+        Cerca il tuo nome
+      </label>
       <input
+        id="cerca-atleta-collega"
         type="text"
         placeholder="Cerca per nome o cognome..."
         value={ricerca}
         onChange={(e) => setRicerca(e.target.value)}
-        className="bb-input w-full px-3.5 py-2.5 text-sm mb-3"
+        className="tg-input mb-4"
         autoFocus
       />
 
-      <div className="max-h-96 overflow-y-auto divide-y divide-[#EAE6DD] border-t border-[#EAE6DD]">
+      <div className="max-h-96 overflow-y-auto divide-y divide-surface-2 border-t border-surface-2">
         {atletiFiltrati.length === 0 ? (
-          <p className="font-mono text-xs uppercase tracking-[0.1em] text-[#8C8E85] py-6 text-center">
+          <p className="text-[14px] text-text-muted py-8 text-center">
             Nessun atleta trovato
           </p>
         ) : (
           atletiFiltrati.map((a) => (
             <button
               key={a.id}
+              type="button"
               onClick={() => collegaAtleta(a)}
               disabled={loading}
-              className="w-full text-left px-3 py-3 rounded-lg hover:bg-[#EEF1EA]/60 transition-colors flex justify-between items-center gap-3 cursor-pointer"
+              className="w-full min-h-[52px] text-left px-2 py-2.5 hover:bg-surface-2/60 tg-transition flex justify-between items-center gap-3 cursor-pointer"
             >
-              <span className="text-sm font-medium text-[#141512]">{a.nome_cognome}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6D3B8E]">
-                {a.categoria_corrente}
+              <span className="text-[15px] font-medium text-text">{a.nome_cognome}</span>
+              <span className="text-[12px] text-text-muted capitalize">
+                {a.categoria_corrente.toLowerCase()}
               </span>
             </button>
           ))
