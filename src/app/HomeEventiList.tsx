@@ -412,8 +412,8 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
 
       {/* 5. Sezione Eventi in programma */}
       <section aria-labelledby="eventi-heading">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-[14px]">
-          <h2 id="eventi-heading" className="font-display text-[22px] font-semibold text-primary leading-tight">
+        <div className="flex items-center justify-between gap-2 mb-[14px]">
+          <h2 id="eventi-heading" className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-primary leading-tight">
             Eventi in programma
           </h2>
 
@@ -421,7 +421,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
           <div
             role="group"
             aria-label="Filtra eventi"
-            className="inline-flex items-center bg-surface-2 rounded-pill p-[3px]"
+            className="inline-flex items-center bg-surface-2 rounded-pill p-[3px] shrink-0"
           >
             {(['prossimi', 'tutti'] as const).map(v => {
               const active = filtro === v
@@ -431,7 +431,7 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFiltro(v)}
-                  className={`min-h-[44px] px-4 rounded-pill text-[13px] tg-transition cursor-pointer ${
+                  className={`min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-pill text-[13px] tg-transition cursor-pointer ${
                     active
                       ? 'bg-primary text-on-primary font-semibold'
                       : 'bg-transparent text-primary font-medium hover:bg-surface/60'
