@@ -99,6 +99,40 @@ function PercorsoRow({
   )
 }
 
+// ── PercorsiToggleIcon ───────────────────────────────────────────────────────
+
+function PercorsiToggleIcon({ aperto }: { aperto: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`min-h-[44px] min-w-[56px] px-2 py-1.5 rounded-date border flex flex-col items-center justify-center gap-0.5 shrink-0 tg-transition ${
+        aperto
+          ? 'border-primary bg-primary text-on-primary'
+          : 'border-border bg-bg text-primary'
+      }`}
+    >
+      <span className="text-[10px] font-semibold leading-none tracking-[0.01em]">
+        Percorsi
+      </span>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        className={aperto ? 'rotate-180' : ''}
+      >
+        <path
+          d="M4 6L8 10L12 6"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  )
+}
+
 // ── EventoCard (con data) ─────────────────────────────────────────────────────
 
 function EventoCard({
@@ -122,17 +156,17 @@ function EventoCard({
 
   return (
     <article className="shrink-0 bg-surface rounded-event shadow-subtle overflow-hidden">
-      <div className="flex items-center pr-2 hover:bg-surface-2/40 tg-transition">
+      <div className="flex items-center pr-[10px] sm:pr-3 hover:bg-surface-2/40 tg-transition">
         <button
           type="button"
           onClick={() => setAperto(!aperto)}
           aria-expanded={aperto}
-          className="flex-1 min-w-0 min-h-[68px] pl-[14px] pr-2 py-[12px] flex items-center gap-[14px] text-left cursor-pointer"
+          className="flex-1 min-w-0 min-h-[68px] pl-[12px] sm:pl-[14px] pr-1.5 py-[12px] flex items-center gap-[10px] sm:gap-[14px] text-left cursor-pointer"
         >
           {/* Riquadro data largo 50px */}
           <div
             aria-hidden="true"
-            className="w-[50px] shrink-0 border border-border rounded-date py-1.5 px-1 flex flex-col items-center justify-center bg-surface"
+            className="w-[48px] sm:w-[50px] shrink-0 border border-border rounded-date py-1.5 px-1 flex flex-col items-center justify-center bg-surface"
           >
             <span className="font-display text-[22px] font-extrabold leading-none text-primary tg-tabular">
               {giorno}
@@ -144,7 +178,7 @@ function EventoCard({
 
           {/* Nome evento + meta */}
           <div className="flex-1 min-w-0">
-            <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">
+            <div className="text-[14px] sm:text-[15px] font-semibold text-text leading-[1.3] line-clamp-2">
               {evento.nome}
             </div>
             {metaParts.length > 0 && (
@@ -154,17 +188,8 @@ function EventoCard({
             )}
           </div>
 
-          {/* Freccia ruotabile in --text-muted */}
-          <span
-            aria-hidden="true"
-            className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
-              aperto ? 'rotate-180' : ''
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          {/* Icona Percorsi con freccia verso il basso */}
+          <PercorsiToggleIcon aperto={aperto} />
         </button>
 
         <EventoMappaButton eventoNome={evento.nome} luogo={evento.luogo} />
@@ -239,16 +264,16 @@ function EventoLiberoCard({
 
   return (
     <article className="shrink-0 bg-surface rounded-event shadow-subtle overflow-hidden">
-      <div className="flex items-center pr-2 hover:bg-surface-2/40 tg-transition">
+      <div className="flex items-center pr-[10px] sm:pr-3 hover:bg-surface-2/40 tg-transition">
         <button
           type="button"
           onClick={() => setAperto(!aperto)}
           aria-expanded={aperto}
-          className="flex-1 min-w-0 min-h-[64px] pl-[14px] pr-2 py-[12px] flex items-center gap-[14px] text-left cursor-pointer"
+          className="flex-1 min-w-0 min-h-[64px] pl-[12px] sm:pl-[14px] pr-1.5 py-[12px] flex items-center gap-[10px] sm:gap-[14px] text-left cursor-pointer"
         >
           <div
             aria-hidden="true"
-            className="w-[50px] shrink-0 border border-border rounded-date py-2 px-1 flex flex-col items-center justify-center bg-bg"
+            className="w-[48px] sm:w-[50px] shrink-0 border border-border rounded-date py-2 px-1 flex flex-col items-center justify-center bg-bg"
           >
             <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-accent leading-none">
               PERM
@@ -256,7 +281,7 @@ function EventoLiberoCard({
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">
+            <div className="text-[14px] sm:text-[15px] font-semibold text-text leading-[1.3] line-clamp-2">
               {evento.nome}
             </div>
             {metaParts.length > 0 && (
@@ -266,16 +291,7 @@ function EventoLiberoCard({
             )}
           </div>
 
-          <span
-            aria-hidden="true"
-            className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
-              aperto ? 'rotate-180' : ''
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          <PercorsiToggleIcon aperto={aperto} />
         </button>
 
         <EventoMappaButton eventoNome={evento.nome} luogo={evento.luogo} />

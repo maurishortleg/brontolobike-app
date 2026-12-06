@@ -232,13 +232,16 @@ export default function EventoMappaButton({
           onClick={handleOpen}
           aria-label={ariaLabel}
           title={luogoPulito ? `Mappa città: ${luogoPulito}` : 'Città non indicata'}
-          className={`min-h-[44px] min-w-[44px] rounded-date border flex items-center justify-center tg-transition cursor-pointer shrink-0 ${
+          className={`min-h-[44px] min-w-[52px] px-2 py-1.5 rounded-date border flex flex-col items-center justify-center gap-0.5 tg-transition cursor-pointer shrink-0 ${
             luogoPulito
               ? 'border-border bg-bg hover:bg-surface-2 text-accent hover:text-primary'
               : 'border-border/60 bg-bg/60 hover:bg-surface-2 text-text-muted/65'
           } ${className}`}
         >
-          <MapIcon />
+          <MapIcon className="w-4 h-4 shrink-0" />
+          <span className="text-[10px] font-semibold leading-none tracking-[0.01em]">
+            Mappa
+          </span>
         </button>
       )}
 
