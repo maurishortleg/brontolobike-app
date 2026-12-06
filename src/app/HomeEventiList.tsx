@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
@@ -325,10 +326,18 @@ function EventoLiberoCard({
 
 // ── Componente principale ─────────────────────────────────────────────────────
 
-export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }) {
+export default function HomeEventiList({
+  eventi,
+  ctaNode,
+  menuNode,
+}: {
+  eventi: EventoUnificato[]
+  ctaNode: ReactNode
+  menuNode: ReactNode
+}) {
   const router = useRouter()
-  const [filtro, setFiltro] = useState<'tutti' | 'prossimi'>('prossimi')
-  const [liberiAperti, setLiberiAperti] = useState(false)
+  const [sezioneAperta, setSezioneAperta] = useState<'eventi' | 'permanenti' | null>(null)
+  const [filtro, setFiltro] = useState<'tutti' | 'prossimi'>('tutti')
 
   const eventiDatati = eventi.filter(e => !e.isLibero)
   const eventiLiberi = eventi.filter(e => e.isLibero)
@@ -336,6 +345,10 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
   const eventiFiltrati = filtro === 'prossimi'
     ? eventiDatati.filter(e => isProssimo(e.data))
     : eventiDatati
+
+  function toggleSezione(target: 'eventi' | 'permanenti') {
+    setSezioneAperta(prev => (prev === target ? null : target))
+  }
 
   function handleRegistra(ev: EventoUnificato, percorso?: PercorsoEvento) {
     const params = new URLSearchParams()
@@ -353,114 +366,224 @@ export default function HomeEventiList({ eventi }: { eventi: EventoUnificato[] }
     router.push(`/registra?${params.toString()}`)
   }
 
-  if (eventiDatati.length === 0 && eventiLiberi.length === 0) {
-    return (
-      <div className="text-center py-10 px-5 bg-surface rounded-card shadow-subtle">
-        <p className="text-[14px] text-text-muted">
-          Nessun evento disponibile al momento
-        </p>
-      </div>
-    )
-  }
+  const eventiAttivi = sezioneAperta === 'eventi'
+  const permanentiAttivi = sezioneAperta === 'permanenti'
 
   return (
-    <div className="w-full space-y-[18px]">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-[18px] lg:gap-8 items-start">
 
-      {/* Brevetti Permanenti e Cicloitinerari (se presenti) */}
-      {eventiLiberi.length > 0 && (
-        <section aria-label="Brevetti permanenti" className="bg-surface rounded-card p-4 shadow-subtle">
+      {/* Blocco 1 (mobile: top, desktop: sinistra) — CTA + Statistiche interattive */}
+      <div className="lg:col-span-6 lg:order-1 space-y-[18px]">
+        {ctaNode}
+
+        <section aria-label="Riepilogo stagione" className="grid grid-cols-2 gap-[10px]">
+          {/* Pulsante espansione Eventi in stagione */}
           <button
             type="button"
-            onClick={() => setLiberiAperti(!liberiAperti)}
-            aria-expanded={liberiAperti}
-            className="w-full min-h-[44px] flex items-center justify-between gap-3 text-left cursor-pointer"
+            onClick={() => toggleSezione('eventi')}
+            aria-expanded={eventiAttivi}
+            aria-controls="panel-eventi-stagione"
+            className={`min-h-[88px] rounded-event px-4 py-[14px] text-left flex flex-col justify-between tg-transition cursor-pointer ${
+              eventiAttivi
+                ? 'bg-primary text-on-primary shadow-subtle'
+                : 'bg-surface-2 hover:bg-border/60 text-text'
+            }`}
           >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[15px] font-semibold text-primary">
-                  Brevetti Permanenti e Credenziale
-                </span>
-                <span className="tg-pill tg-tabular">{eventiLiberi.length}</span>
-              </div>
-              {!liberiAperti && (
-                <p className="text-[12px] text-text-muted mt-0.5">
-                  Disponibili tutto l&apos;anno, senza data fissa
-                </p>
-              )}
+            <div className="w-full flex items-start justify-between gap-2">
+              <span
+                className={`font-display text-[30px] font-extrabold leading-none tg-tabular ${
+                  eventiAttivi ? 'text-on-primary' : 'text-primary'
+                }`}
+              >
+                {eventiDatati.length}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`w-6 h-6 flex items-center justify-center shrink-0 ${
+                  eventiAttivi ? 'text-on-primary-muted rotate-180' : 'text-accent'
+                }`}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </div>
             <span
-              aria-hidden="true"
-              className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
-                liberiAperti ? 'rotate-180' : ''
+              className={`text-[12px] mt-1.5 ${
+                eventiAttivi ? 'text-on-primary-muted font-medium' : 'text-text-muted'
               }`}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              eventi in stagione
             </span>
           </button>
 
-          {liberiAperti && (
-            <div className="mt-3 pt-3 border-t border-surface-2 space-y-[10px]">
+          {/* Pulsante espansione Permanenti */}
+          <button
+            type="button"
+            onClick={() => toggleSezione('permanenti')}
+            aria-expanded={permanentiAttivi}
+            aria-controls="panel-permanenti"
+            className={`min-h-[88px] rounded-event px-4 py-[14px] text-left flex flex-col justify-between tg-transition cursor-pointer ${
+              permanentiAttivi
+                ? 'bg-primary text-on-primary shadow-subtle'
+                : 'bg-surface-2 hover:bg-border/60 text-text'
+            }`}
+          >
+            <div className="w-full flex items-start justify-between gap-2">
+              <span
+                className={`font-display text-[30px] font-extrabold leading-none tg-tabular ${
+                  permanentiAttivi ? 'text-on-primary' : 'text-primary'
+                }`}
+              >
+                {eventiLiberi.length}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`w-6 h-6 flex items-center justify-center shrink-0 ${
+                  permanentiAttivi ? 'text-on-primary-muted rotate-180' : 'text-accent'
+                }`}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <span
+              className={`text-[12px] mt-1.5 ${
+                permanentiAttivi ? 'text-on-primary-muted font-medium' : 'text-text-muted'
+              }`}
+            >
+              permanenti
+            </span>
+          </button>
+        </section>
+      </div>
+
+      {/* Blocco 2 (mobile: subito sotto ai riquadri, desktop: sotto a tutta larghezza) — Lista espansa solo on-demand */}
+      {eventiAttivi && (
+        <section
+          id="panel-eventi-stagione"
+          aria-labelledby="eventi-heading"
+          className="lg:col-span-12 lg:order-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-[14px]">
+            <h2
+              id="eventi-heading"
+              className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-primary leading-tight"
+            >
+              Eventi in programma
+            </h2>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Controllo segmentato Prossimi / Tutti */}
+              <div
+                role="group"
+                aria-label="Filtra eventi"
+                className="inline-flex items-center bg-surface-2 rounded-pill p-[3px]"
+              >
+                {(['prossimi', 'tutti'] as const).map(v => {
+                  const active = filtro === v
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFiltro(v)}
+                      className={`min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-pill text-[13px] tg-transition cursor-pointer ${
+                        active
+                          ? 'bg-primary text-on-primary font-semibold'
+                          : 'bg-transparent text-primary font-medium hover:bg-surface/60'
+                      }`}
+                    >
+                      {v === 'prossimi' ? 'Prossimi' : 'Tutti'}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSezioneAperta(null)}
+                aria-label="Chiudi elenco eventi in programma"
+                className="min-h-[44px] min-w-[44px] px-3 rounded-pill border border-border-strong bg-surface text-primary hover:bg-surface-2 text-[13px] font-medium tg-transition cursor-pointer"
+              >
+                Chiudi
+              </button>
+            </div>
+          </div>
+
+          {eventiFiltrati.length === 0 ? (
+            <div className="text-center py-10 px-5 bg-surface rounded-event shadow-subtle text-[14px] text-text-muted">
+              {eventiDatati.length === 0
+                ? 'Nessun evento in programma al momento'
+                : 'Nessun evento prossimo — passa a "Tutti" per la lista completa'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-[10px] items-start">
+              {eventiFiltrati.map(ev => (
+                <EventoCard key={ev.id} evento={ev} onRegistra={handleRegistra} />
+              ))}
+            </div>
+          )}
+
+          <p className="text-right text-[12px] text-text-muted mt-3 tg-tabular">
+            {eventiFiltrati.length} {eventiFiltrati.length === 1 ? 'evento' : 'eventi'}{filtro === 'prossimi' ? ' prossimi' : ' in totale'}
+          </p>
+        </section>
+      )}
+
+      {permanentiAttivi && (
+        <section
+          id="panel-permanenti"
+          aria-labelledby="permanenti-heading"
+          className="lg:col-span-12 lg:order-3"
+        >
+          <div className="flex items-center justify-between gap-2 mb-[14px]">
+            <div>
+              <h2
+                id="permanenti-heading"
+                className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-primary leading-tight"
+              >
+                Brevetti permanenti
+              </h2>
+              <p className="text-[12px] text-text-muted mt-0.5">
+                Disponibili tutto l&apos;anno, senza data fissa
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSezioneAperta(null)}
+              aria-label="Chiudi elenco brevetti permanenti"
+              className="min-h-[44px] min-w-[44px] px-3 rounded-pill border border-border-strong bg-surface text-primary hover:bg-surface-2 text-[13px] font-medium tg-transition cursor-pointer shrink-0"
+            >
+              Chiudi
+            </button>
+          </div>
+
+          {eventiLiberi.length === 0 ? (
+            <div className="text-center py-10 px-5 bg-surface rounded-event shadow-subtle text-[14px] text-text-muted">
+              Nessun brevetto permanente disponibile al momento
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-[10px] items-start">
               {eventiLiberi.map(ev => (
                 <EventoLiberoCard key={ev.id} evento={ev} onRegistra={handleRegistra} />
               ))}
             </div>
           )}
+
+          <p className="text-right text-[12px] text-text-muted mt-3 tg-tabular">
+            {eventiLiberi.length} {eventiLiberi.length === 1 ? 'permanente' : 'permanenti'}
+          </p>
         </section>
       )}
 
-      {/* 5. Sezione Eventi in programma */}
-      <section aria-labelledby="eventi-heading">
-        <div className="flex items-center justify-between gap-2 mb-[14px]">
-          <h2 id="eventi-heading" className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-primary leading-tight">
-            Eventi in programma
-          </h2>
+      {/* Blocco 3 (mobile: bottom, desktop: destra) — Menu principale + Session bar */}
+      <div className="lg:col-span-6 lg:order-2 space-y-[18px]">
+        {menuNode}
+      </div>
 
-          {/* Controllo segmentato Prossimi / Tutti */}
-          <div
-            role="group"
-            aria-label="Filtra eventi"
-            className="inline-flex items-center bg-surface-2 rounded-pill p-[3px] shrink-0"
-          >
-            {(['prossimi', 'tutti'] as const).map(v => {
-              const active = filtro === v
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setFiltro(v)}
-                  className={`min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-pill text-[13px] tg-transition cursor-pointer ${
-                    active
-                      ? 'bg-primary text-on-primary font-semibold'
-                      : 'bg-transparent text-primary font-medium hover:bg-surface/60'
-                  }`}
-                >
-                  {v === 'prossimi' ? 'Prossimi' : 'Tutti'}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* 6. Lista card evento */}
-        {eventiFiltrati.length === 0 ? (
-          <div className="text-center py-10 px-5 bg-surface rounded-event shadow-subtle text-[14px] text-text-muted">
-            Nessun evento prossimo — passa a &quot;Tutti&quot; per la lista completa
-          </div>
-        ) : (
-          <div className="space-y-[10px]">
-            {eventiFiltrati.map(ev => (
-              <EventoCard key={ev.id} evento={ev} onRegistra={handleRegistra} />
-            ))}
-          </div>
-        )}
-
-        <p className="text-right text-[12px] text-text-muted mt-3 tg-tabular">
-          {eventiFiltrati.length} {eventiFiltrati.length === 1 ? 'evento' : 'eventi'}{filtro === 'prossimi' ? ' prossimi' : ' in totale'}
-        </p>
-      </section>
     </div>
   )
 }

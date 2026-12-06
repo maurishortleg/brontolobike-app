@@ -146,13 +146,10 @@ export default async function HomePage() {
           </p>
         </header>
 
-        {/* Layout responsive: colonna singola mobile, 2 colonne bilanciate desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[18px] lg:gap-8 items-start">
-
-          {/* Colonna sinistra (mobile: top) — CTA, Statistiche, Menu */}
-          <div className="lg:col-span-5 space-y-[18px]">
-
-            {/* 2. Pulsante "Registra evento" */}
+        {/* Contenuto principale: CTA + Statistiche cliccabili, Menu, e liste espanse solo su click */}
+        <HomeEventiList
+          eventi={tuttiEventi}
+          ctaNode={
             <Link
               href="/registra"
               className="w-full flex items-center justify-between gap-4 bg-primary hover:bg-primary-hover rounded-cta px-[20px] py-[18px] shadow-subtle tg-transition"
@@ -174,75 +171,50 @@ export default async function HomePage() {
                 </svg>
               </span>
             </Link>
-
-            {/* 3. Statistiche */}
-            <section aria-label="Riepilogo stagione" className="grid grid-cols-2 gap-[10px]">
-              <div className="bg-surface-2 rounded-event px-4 py-[14px]">
-                <div className="font-display text-[30px] font-extrabold leading-none text-primary tg-tabular">
-                  {listaConData.length}
-                </div>
-                <div className="text-[12px] text-text-muted mt-1.5">
-                  eventi in stagione
-                </div>
-              </div>
-              <div className="bg-surface-2 rounded-event px-4 py-[14px]">
-                <div className="font-display text-[30px] font-extrabold leading-none text-primary tg-tabular">
-                  {listaLiberi.length}
-                </div>
-                <div className="text-[12px] text-text-muted mt-1.5">
-                  permanenti
-                </div>
-              </div>
-            </section>
-
-            {/* 4. Menu */}
-            <nav
-              aria-label="Menu principale"
-              className="bg-surface rounded-card px-[18px] py-1 shadow-subtle divide-y divide-surface-2"
-            >
-              {menuItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="min-h-[52px] flex items-center justify-between gap-3 py-2 text-text hover:text-primary tg-transition"
-                >
-                  <span className="text-[15px] font-medium truncate">
-                    {item.label}
-                  </span>
-                  <span className="inline-flex items-center gap-2 shrink-0">
-                    <span className="text-[12px] text-text-muted">
-                      {item.hint}
+          }
+          menuNode={
+            <>
+              <nav
+                aria-label="Menu principale"
+                className="bg-surface rounded-card px-[18px] py-1 shadow-subtle divide-y divide-surface-2"
+              >
+                {menuItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="min-h-[52px] flex items-center justify-between gap-3 py-2 text-text hover:text-primary tg-transition"
+                  >
+                    <span className="text-[15px] font-medium truncate">
+                      {item.label}
                     </span>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent">
-                      <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <span className="inline-flex items-center gap-2 shrink-0">
+                      <span className="text-[12px] text-text-muted">
+                        {item.hint}
+                      </span>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent">
+                        <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </Link>
+                ))}
+              </nav>
+
+              {user && (
+                <form action="/auth/logout" method="POST" className="flex items-center justify-between gap-2 px-1">
+                  <span className="text-[12px] text-text-muted truncate">
+                    {user.email}
                   </span>
-                </Link>
-              ))}
-            </nav>
-
-            {/* Session bar per utenti autenticati */}
-            {user && (
-              <form action="/auth/logout" method="POST" className="flex items-center justify-between gap-2 px-1">
-                <span className="text-[12px] text-text-muted truncate">
-                  {user.email}
-                </span>
-                <button
-                  type="submit"
-                  className="min-h-[44px] px-2 rounded-input text-[12px] font-medium text-text-muted hover:text-accent tg-transition cursor-pointer shrink-0"
-                >
-                  Esci
-                </button>
-              </form>
-            )}
-          </div>
-
-          {/* Colonna destra (mobile: bottom) — Sezione Eventi */}
-          <div className="lg:col-span-7">
-            <HomeEventiList eventi={tuttiEventi} />
-          </div>
-
-        </div>
+                  <button
+                    type="submit"
+                    className="min-h-[44px] px-2 rounded-input text-[12px] font-medium text-text-muted hover:text-accent tg-transition cursor-pointer shrink-0"
+                  >
+                    Esci
+                  </button>
+                </form>
+              )}
+            </>
+          }
+        />
       </div>
     </main>
   )
