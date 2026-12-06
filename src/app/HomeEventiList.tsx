@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import EventoMappaButton from '@/components/EventoMappaButton'
 
 // ── Tipi ─────────────────────────────────────────────────────────────────────
 
@@ -121,49 +122,53 @@ function EventoCard({
 
   return (
     <article className="shrink-0 bg-surface rounded-event shadow-subtle overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setAperto(!aperto)}
-        aria-expanded={aperto}
-        className="w-full min-h-[68px] px-[14px] py-[12px] flex items-center gap-[14px] text-left hover:bg-surface-2/40 tg-transition cursor-pointer"
-      >
-        {/* Riquadro data largo 50px */}
-        <div
-          aria-hidden="true"
-          className="w-[50px] shrink-0 border border-border rounded-date py-1.5 px-1 flex flex-col items-center justify-center bg-surface"
+      <div className="flex items-center pr-2 hover:bg-surface-2/40 tg-transition">
+        <button
+          type="button"
+          onClick={() => setAperto(!aperto)}
+          aria-expanded={aperto}
+          className="flex-1 min-w-0 min-h-[68px] pl-[14px] pr-2 py-[12px] flex items-center gap-[14px] text-left cursor-pointer"
         >
-          <span className="font-display text-[22px] font-extrabold leading-none text-primary tg-tabular">
-            {giorno}
-          </span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-accent mt-1 leading-none">
-            {mese}
-          </span>
-        </div>
-
-        {/* Nome evento + meta */}
-        <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">
-            {evento.nome}
+          {/* Riquadro data largo 50px */}
+          <div
+            aria-hidden="true"
+            className="w-[50px] shrink-0 border border-border rounded-date py-1.5 px-1 flex flex-col items-center justify-center bg-surface"
+          >
+            <span className="font-display text-[22px] font-extrabold leading-none text-primary tg-tabular">
+              {giorno}
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-accent mt-1 leading-none">
+              {mese}
+            </span>
           </div>
-          {metaParts.length > 0 && (
-            <div className="text-[12px] text-text-muted mt-1 truncate">
-              {metaParts.join(' · ')}
-            </div>
-          )}
-        </div>
 
-        {/* Freccia ruotabile in --text-muted */}
-        <span
-          aria-hidden="true"
-          className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
-            aperto ? 'rotate-180' : ''
-          }`}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </button>
+          {/* Nome evento + meta */}
+          <div className="flex-1 min-w-0">
+            <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">
+              {evento.nome}
+            </div>
+            {metaParts.length > 0 && (
+              <div className="text-[12px] text-text-muted mt-1 truncate">
+                {metaParts.join(' · ')}
+              </div>
+            )}
+          </div>
+
+          {/* Freccia ruotabile in --text-muted */}
+          <span
+            aria-hidden="true"
+            className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
+              aperto ? 'rotate-180' : ''
+            }`}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+
+        <EventoMappaButton eventoNome={evento.nome} luogo={evento.luogo} />
+      </div>
 
       {/* Dettagli espansi */}
       {aperto && (
@@ -234,43 +239,47 @@ function EventoLiberoCard({
 
   return (
     <article className="shrink-0 bg-surface rounded-event shadow-subtle overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setAperto(!aperto)}
-        aria-expanded={aperto}
-        className="w-full min-h-[64px] px-[14px] py-[12px] flex items-center gap-[14px] text-left hover:bg-surface-2/40 tg-transition cursor-pointer"
-      >
-        <div
-          aria-hidden="true"
-          className="w-[50px] shrink-0 border border-border rounded-date py-2 px-1 flex flex-col items-center justify-center bg-bg"
+      <div className="flex items-center pr-2 hover:bg-surface-2/40 tg-transition">
+        <button
+          type="button"
+          onClick={() => setAperto(!aperto)}
+          aria-expanded={aperto}
+          className="flex-1 min-w-0 min-h-[64px] pl-[14px] pr-2 py-[12px] flex items-center gap-[14px] text-left cursor-pointer"
         >
-          <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-accent leading-none">
-            PERM
-          </span>
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">
-            {evento.nome}
+          <div
+            aria-hidden="true"
+            className="w-[50px] shrink-0 border border-border rounded-date py-2 px-1 flex flex-col items-center justify-center bg-bg"
+          >
+            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-accent leading-none">
+              PERM
+            </span>
           </div>
-          {metaParts.length > 0 && (
-            <div className="text-[12px] text-text-muted mt-1 truncate">
-              {metaParts.join(' · ')}
-            </div>
-          )}
-        </div>
 
-        <span
-          aria-hidden="true"
-          className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
-            aperto ? 'rotate-180' : ''
-          }`}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </button>
+          <div className="flex-1 min-w-0">
+            <div className="text-[15px] font-semibold text-text leading-[1.3] truncate">
+              {evento.nome}
+            </div>
+            {metaParts.length > 0 && (
+              <div className="text-[12px] text-text-muted mt-1 truncate">
+                {metaParts.join(' · ')}
+              </div>
+            )}
+          </div>
+
+          <span
+            aria-hidden="true"
+            className={`w-6 h-6 flex items-center justify-center text-text-muted shrink-0 ${
+              aperto ? 'rotate-180' : ''
+            }`}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+
+        <EventoMappaButton eventoNome={evento.nome} luogo={evento.luogo} />
+      </div>
 
       {aperto && (
         <div className="px-[14px] pb-[14px] pt-3 border-t border-surface-2 space-y-[10px]">

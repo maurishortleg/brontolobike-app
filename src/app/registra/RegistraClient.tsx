@@ -6,6 +6,7 @@ import { calcolaPunteggio } from '@/lib/punteggio'
 import { useRouter } from 'next/navigation'
 import Calendario from './Calendario'
 import NavBar from '@/components/NavBar'
+import EventoMappaButton from '@/components/EventoMappaButton'
 
 type Tipologia = {
   id: number
@@ -93,6 +94,7 @@ export default function RegistraClient({
   const [kmEffettivi, setKmEffettivi] = useState('')
   const [dislivelloEff, setDislivelloEff] = useState('')
   const [urlEvento, setUrlEvento] = useState('')
+  const [luogoEvento, setLuogoEvento] = useState('')
   const [loading, setLoading] = useState(false)
   const [errore, setErrore] = useState('')
   const [successo, setSuccesso] = useState<number | null>(null)
@@ -110,6 +112,7 @@ export default function RegistraClient({
     setNomeEvento(eventoIniziale.nome)
     if (eventoIniziale.data) setDataEvento(eventoIniziale.data)
     if (eventoIniziale.url) setUrlEvento(eventoIniziale.url)
+    if (eventoIniziale.luogo) setLuogoEvento(eventoIniziale.luogo)
 
     // Helper inline: cerca tipologia per nome (indipendente da trovaTipologiaId)
     function findTipId(nomeTip: string | null, km: number | null): number | '' {
@@ -209,6 +212,7 @@ export default function RegistraClient({
     setNomeEvento(ev.nome)
     if (ev.data) setDataEvento(ev.data)
     setUrlEvento(ev.url ?? '')
+    setLuogoEvento(ev.luogo ?? '')
 
     const tipologiaEventoId = trovaTipologiaId(ev.tipologia)
 
@@ -316,6 +320,7 @@ export default function RegistraClient({
     setDataFiltro('')
     setEventiDelGiorno([])
     setUrlEvento('')
+    setLuogoEvento('')
     setFase('cerca')
   }
 
@@ -349,7 +354,13 @@ export default function RegistraClient({
     if (!eventoId) {
       const { data: nuovoEvento, error: errEvento } = await supabase
         .from('eventi')
-        .insert({ nome: nomeEvento.trim(), data_evento: dataEvento, stagione_id, url: urlEvento || null })
+        .insert({
+          nome: nomeEvento.trim(),
+          data_evento: dataEvento,
+          stagione_id,
+          url: urlEvento || null,
+          luogo: luogoEvento.trim() || null,
+        })
         .select('id')
         .single()
       if (errEvento || !nuovoEvento) { setErrore('Errore nel salvataggio evento.'); setLoading(false); return }
@@ -603,19 +614,22 @@ export default function RegistraClient({
                         />
                       )}
                       <div className="p-4 space-y-3">
-                        <div>
-                          <div className="text-[12px] font-medium text-accent flex flex-wrap gap-2 mb-0.5">
-                            {ev.data && (
-                              <span>
-                                {new Date(ev.data + 'T12:00:00').toLocaleDateString('it-IT')}
-                                {ev.data_fine && ` → ${new Date(ev.data_fine + 'T12:00:00').toLocaleDateString('it-IT')}`}
-                              </span>
-                            )}
-                            {ev.luogo && <span className="text-text-muted">· {ev.luogo}</span>}
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[12px] font-medium text-accent flex flex-wrap gap-2 mb-0.5">
+                              {ev.data && (
+                                <span>
+                                  {new Date(ev.data + 'T12:00:00').toLocaleDateString('it-IT')}
+                                  {ev.data_fine && ` → ${new Date(ev.data_fine + 'T12:00:00').toLocaleDateString('it-IT')}`}
+                                </span>
+                              )}
+                              {ev.luogo && <span className="text-text-muted">· {ev.luogo}</span>}
+                            </div>
+                            <h3 className="text-[15px] font-semibold text-text leading-[1.3]">
+                              {ev.nome}
+                            </h3>
                           </div>
-                          <h3 className="text-[15px] font-semibold text-text leading-[1.3]">
-                            {ev.nome}
-                          </h3>
+                          <EventoMappaButton eventoNome={ev.nome} luogo={ev.luogo} />
                         </div>
 
                         {ev.percorsi?.length > 0 ? (

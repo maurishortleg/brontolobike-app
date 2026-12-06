@@ -24,7 +24,8 @@ export async function GET(req: NextRequest) {
         dislivello_m,
         eventi (
           nome,
-          data_evento
+          data_evento,
+          luogo
         )
       )
     `)
@@ -37,6 +38,7 @@ export async function GET(req: NextRequest) {
     .filter((r: any) => r.percorsi?.eventi?.data_evento === data)
     .map((r: any) => ({
       evento: r.percorsi?.eventi?.nome ?? '',
+      luogo: r.percorsi?.eventi?.luogo ?? null,
       percorso: r.percorsi?.nome_percorso ?? '',
       km: r.percorsi?.km ?? 0,
       dislivello_m: r.percorsi?.dislivello_m ?? 0,

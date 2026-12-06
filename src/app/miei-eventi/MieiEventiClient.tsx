@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import PageShell from '@/components/PageShell'
+import EventoMappaButton from '@/components/EventoMappaButton'
 
 type EventoPersonale = {
   id: string
@@ -110,11 +111,14 @@ export default function MieiEventiClient() {
                       )}
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="font-display text-[22px] font-extrabold text-primary tg-tabular leading-none">
-                      {e.punti}
+                  <div className="flex items-start gap-2.5 shrink-0">
+                    <EventoMappaButton eventoNome={e.nome} luogo={e.luogo} />
+                    <div className="text-right">
+                      <div className="font-display text-[22px] font-extrabold text-primary tg-tabular leading-none">
+                        {e.punti}
+                      </div>
+                      <div className="text-[11px] text-text-muted mt-0.5">pt</div>
                     </div>
-                    <div className="text-[11px] text-text-muted mt-0.5">pt</div>
                   </div>
                 </div>
               </article>

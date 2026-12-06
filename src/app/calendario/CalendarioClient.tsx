@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Calendario from '@/app/registra/Calendario'
 import PageShell from '@/components/PageShell'
+import EventoMappaButton from '@/components/EventoMappaButton'
 
 type Registrazione = {
   evento: string
+  luogo?: string | null
   percorso: string
   km: number
   dislivello_m: number
@@ -162,10 +164,18 @@ export default function CalendarioClient() {
                 </p>
                 {eventiLiberi.map(ev => (
                   <div key={ev.id} className="p-3.5 rounded-date bg-bg border border-border">
-                    <div className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</div>
-                    {ev.tipologia && (
-                      <div className="text-[12px] text-accent font-medium mt-0.5">{ev.tipologia}</div>
-                    )}
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</div>
+                        {ev.luogo && (
+                          <div className="text-[12px] text-text-muted mt-0.5">{ev.luogo}</div>
+                        )}
+                        {ev.tipologia && (
+                          <div className="text-[12px] text-accent font-medium mt-0.5">{ev.tipologia}</div>
+                        )}
+                      </div>
+                      <EventoMappaButton eventoNome={ev.nome} luogo={ev.luogo} />
+                    </div>
                     {ev.percorsi?.length > 0 && (
                       <div className="text-[12px] text-text-muted tg-tabular mt-1">
                         {ev.percorsi.map((p, i) => (
@@ -230,21 +240,24 @@ export default function CalendarioClient() {
                         )}
                       </div>
 
-                      {ev.immagine_url && (
-                        <button
-                          type="button"
-                          onClick={() => setImgIngrandita(ev.immagine_url!)}
-                          aria-label={`Apri locandina di ${ev.nome}`}
-                          className="shrink-0 rounded-date overflow-hidden border border-border cursor-pointer"
-                        >
-                          <img
-                            src={ev.immagine_url}
-                            alt={ev.nome}
-                            className="w-16 h-16 object-cover"
-                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-                          />
-                        </button>
-                      )}
+                      <div className="flex items-start gap-2 shrink-0">
+                        <EventoMappaButton eventoNome={ev.nome} luogo={ev.luogo} />
+                        {ev.immagine_url && (
+                          <button
+                            type="button"
+                            onClick={() => setImgIngrandita(ev.immagine_url!)}
+                            aria-label={`Apri locandina di ${ev.nome}`}
+                            className="shrink-0 rounded-date overflow-hidden border border-border cursor-pointer"
+                          >
+                            <img
+                              src={ev.immagine_url}
+                              alt={ev.nome}
+                              className="w-16 h-16 object-cover"
+                              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                            />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {ev.percorsi?.length > 0 ? (
@@ -331,11 +344,14 @@ export default function CalendarioClient() {
                         </span>
                       )}
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className="font-display text-[22px] font-extrabold text-accent tg-tabular leading-none">
-                        {r.punti}
-                      </span>
-                      <span className="block text-[11px] text-text-muted mt-0.5">pt</span>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <EventoMappaButton eventoNome={r.evento} luogo={r.luogo} />
+                      <div className="text-right">
+                        <span className="font-display text-[22px] font-extrabold text-accent tg-tabular leading-none">
+                          {r.punti}
+                        </span>
+                        <span className="block text-[11px] text-text-muted mt-0.5">pt</span>
+                      </div>
                     </div>
                   </div>
                 ))}
