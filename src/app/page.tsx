@@ -2,6 +2,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { createClient } from '@supabase/supabase-js'
 import { isAdmin } from '@/lib/is-admin'
 import { TIPOLOGIE_LIBERE } from '@/lib/classifica-tipologia'
+import { isEventoDelMese } from '@/lib/badge'
 import Link from 'next/link'
 import HomeEventiList, { type EventoUnificato } from './HomeEventiList'
 
@@ -75,19 +76,23 @@ export default async function HomePage() {
     luogo: string | null; tipologia: string | null; url: string | null; immagine_url: string | null
   }
 
-  const normalizza = (ev: RawEvento, isLibero = false): EventoUnificato => ({
-    id: `ev-${ev.id}`,
-    sorgente: 'ricercato' as const,
-    nome: ev.nome,
-    data: ev.data_evento,
-    data_fine: ev.data_fine ?? null,
-    luogo: ev.luogo ?? null,
-    tipologia: ev.tipologia ?? null,
-    url: ev.url ?? null,
-    immagine_url: ev.immagine_url ?? null,
-    isLibero,
-    percorsi: percorsiPerEvento[String(ev.id)] ?? [],
-  })
+  const normalizza = (ev: RawEvento, isLibero = false): EventoUnificato => {
+    const percorsi = percorsiPerEvento[String(ev.id)] ?? []
+    return {
+      id: `ev-${ev.id}`,
+      sorgente: 'ricercato' as const,
+      nome: ev.nome,
+      data: ev.data_evento,
+      data_fine: ev.data_fine ?? null,
+      luogo: ev.luogo ?? null,
+      tipologia: ev.tipologia ?? null,
+      url: ev.url ?? null,
+      immagine_url: ev.immagine_url ?? null,
+      isLibero,
+      eventoDelMese: !isLibero && isEventoDelMese({ ...ev, percorsi }),
+      percorsi,
+    }
+  }
 
   const listaConData: EventoUnificato[] = (eventiConData ?? []).map(ev => normalizza(ev, false))
   const listaLiberi: EventoUnificato[]  = (eventiLiberiRaw ?? []).map(ev => normalizza(ev, true))

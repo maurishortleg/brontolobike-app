@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import PageShell from '@/components/PageShell'
 import EventoMappaButton from '@/components/EventoMappaButton'
+import type { RiepilogoLivelli, RiepilogoEventiDelMese } from '@/lib/badge'
 
 // ── Tipi confronto ─────────────────────────────────────────────
 type AtletaConfronto = { id: string; nome: string; mensile: Record<string, number>; trimestrale: Record<string, number> }
@@ -204,15 +205,19 @@ type Evento = {
   completato: boolean
   km_effettivi: number
   punti: number
+  eventoDelMese?: boolean
 }
 
 type Scheda = {
   atleta: { id: string; nome: string; categoria: string; numero_tessera: string | null; data_nascita: string | null }
+  anno?: number
   puntiTotali: number
   posizione: number
   finisher: boolean
   progressione: number
   sogliaFinisher: number
+  livelliProgressivi?: RiepilogoLivelli
+  eventiDelMese?: RiepilogoEventiDelMese
   isMe: boolean
   canSeeEvents: boolean
   eventi: Evento[] | null
@@ -255,9 +260,24 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
     </PageShell>
   )
 
-  const { atleta, puntiTotali, posizione, finisher, progressione, sogliaFinisher, isMe, canSeeEvents, eventi, scadenza } = scheda
-  const anno = new Date().getFullYear()
+  const {
+    atleta,
+    anno: annoScheda,
+    puntiTotali,
+    posizione,
+    finisher,
+    progressione,
+    sogliaFinisher,
+    livelliProgressivi,
+    eventiDelMese,
+    isMe,
+    canSeeEvents,
+    eventi,
+    scadenza,
+  } = scheda
+  const anno = annoScheda ?? 2027
   const categoriaLabel = atleta.categoria === 'AMATORI' ? 'Amatori' : 'Cicloturisti'
+  const livelloAttuale = livelliProgressivi?.livelloAttuale ?? null
 
   const eventiOrdinati = [...(eventi ?? [])].sort((a, b) => a.data.localeCompare(b.data))
   const kmTotali = Math.round(eventiOrdinati.reduce((s, e) => s + (e.completato ? e.km : e.km_effettivi ?? 0), 0))
@@ -321,9 +341,15 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
       eyebrow={`Scheda atleta · ${categoriaLabel}`}
       backHref="/classifica"
       actions={
-        finisher ? (
-          <span className="inline-flex items-center px-3 py-1 rounded-pill bg-primary text-on-primary text-[12px] font-semibold">
-            Finisher
+        livelloAttuale ? (
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-pill text-[12px] font-semibold ${
+              livelloAttuale.oltreFinisher
+                ? 'bg-primary text-on-primary'
+                : 'border border-border-strong bg-surface text-primary'
+            }`}
+          >
+            {livelloAttuale.nome}
           </span>
         ) : undefined
       }
@@ -356,8 +382,110 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
           </div>
         </div>
 
-        {/* Progressione Finisher */}
-        {!finisher ? (
+        {/* Badge progressivi */}
+        {livelliProgressivi ? (
+          <section aria-labelledby="badge-progressivi-heading" className="space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="badge-progressivi-heading" className="font-display text-[20px] font-semibold text-primary">
+                Badge progressivi
+              </h2>
+              <span className="tg-pill tg-tabular">
+                {livelliProgressivi.livelliSbloccati.length} / {livelliProgressivi.tuttiLivelli.length}
+              </span>
+            </div>
+
+            {livelliProgressivi.prossimoLivello ? (
+              <div>
+                <div className="flex justify-between text-[12px] text-text-muted mb-1.5">
+                  <span>
+                    Prossimo traguardo:{' '}
+                    <strong className="text-primary font-semibold">
+                      {livelliProgressivi.prossimoLivello.nome}
+                    </strong>
+                  </span>
+                  <span className="tg-tabular font-medium text-text">
+                    {puntiTotali.toLocaleString('it-IT')} / {livelliProgressivi.prossimoLivello.sogliaPunti.toLocaleString('it-IT')} pt
+                  </span>
+                </div>
+                <div className="w-full bg-surface-2 h-2.5 rounded-pill overflow-hidden">
+                  <div
+                    className="bg-primary h-2.5 rounded-pill"
+                    style={{ width: `${livelliProgressivi.progressioneProssimo}%` }}
+                  />
+                </div>
+                <div className="text-[12px] text-text-muted text-right mt-1.5 tg-tabular">
+                  Mancano {livelliProgressivi.puntiAlProssimo.toLocaleString('it-IT')} pt al livello {livelliProgressivi.prossimoLivello.nome}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-primary text-on-primary rounded-event py-3 px-4 text-center text-[14px] font-semibold">
+                Livello massimo raggiunto: Fuoriclasse
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {livelliProgressivi.tuttiLivelli.map((lvl) => {
+                const isAttuale = livelloAttuale?.id === lvl.id
+                return (
+                  <div
+                    key={lvl.id}
+                    className={`rounded-date px-3 py-2.5 border ${
+                      lvl.sbloccato
+                        ? lvl.oltreFinisher
+                          ? 'bg-primary text-on-primary border-primary'
+                          : 'bg-surface-2 text-text border-border-strong'
+                        : 'bg-bg text-text-muted border-border opacity-75'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`text-[13px] font-semibold leading-tight truncate ${
+                          lvl.sbloccato
+                            ? lvl.oltreFinisher
+                              ? 'text-on-primary'
+                              : 'text-primary'
+                            : 'text-text-muted'
+                        }`}
+                      >
+                        {lvl.nome}
+                      </span>
+                      {lvl.sbloccato && (
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-label="Sbloccato"
+                          className={`shrink-0 ${lvl.oltreFinisher ? 'text-on-primary' : 'text-accent'}`}
+                        >
+                          <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      )}
+                    </div>
+                    <div
+                      className={`text-[11px] tg-tabular mt-1 ${
+                        lvl.sbloccato && lvl.oltreFinisher ? 'text-on-primary-muted' : 'text-text-muted'
+                      }`}
+                    >
+                      {lvl.percentuale === 0
+                        ? '1° evento'
+                        : `${lvl.sogliaPunti.toLocaleString('it-IT')} pt · ${lvl.percentuale}%`}
+                    </div>
+                    {isAttuale && (
+                      <div
+                        className={`text-[10px] font-semibold uppercase tracking-[0.08em] mt-1 ${
+                          lvl.oltreFinisher ? 'text-on-primary-muted' : 'text-accent'
+                        }`}
+                      >
+                        Attuale
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        ) : !finisher ? (
           <div>
             <div className="flex justify-between text-[12px] text-text-muted mb-1.5">
               <span>Progressione Finisher</span>
@@ -379,6 +507,85 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
           <div className="bg-surface-2 rounded-event py-3 px-4 text-center text-[14px] font-semibold text-primary">
             Soglia Finisher raggiunta
           </div>
+        )}
+
+        {/* Badge Evento del Mese */}
+        {eventiDelMese && eventiDelMese.totaleCount > 0 && (
+          <section aria-labelledby="eventi-mese-heading" className="pt-5 border-t border-surface-2 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="eventi-mese-heading" className="font-display text-[20px] font-semibold text-primary">
+                  Eventi del Mese {anno}
+                </h2>
+                <p className="text-[12px] text-text-muted mt-0.5">
+                  Circuito GRAvellAND, Rando d&apos;Inverno (Feb) e BERGHEM#molamia (Giu)
+                </p>
+              </div>
+              <span className="tg-pill tg-tabular">
+                {eventiDelMese.completatiCount} / {eventiDelMese.totaleCount}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {eventiDelMese.eventi.map((ev) => (
+                <div
+                  key={ev.eventoId}
+                  className={`rounded-date px-3 py-2.5 border ${
+                    ev.completato
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-bg text-text border-border'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={`text-[10px] font-semibold uppercase tracking-[0.1em] ${
+                        ev.completato ? 'text-on-primary-muted' : 'text-accent'
+                      }`}
+                    >
+                      {ev.meseSigla}
+                    </span>
+                    {ev.completato && (
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-label="Completato"
+                        className="text-on-primary shrink-0"
+                      >
+                        <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </div>
+                  <div
+                    className={`text-[13px] font-semibold leading-snug mt-1 line-clamp-2 ${
+                      ev.completato ? 'text-on-primary' : 'text-text'
+                    }`}
+                    title={ev.nome}
+                  >
+                    {ev.nome}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Traguardi di squadra Eventi del Mese */}
+            <div className="flex flex-wrap gap-2">
+              {eventiDelMese.badgeSquadra.map((b) => (
+                <span
+                  key={b.id}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-pill text-[12px] font-medium border ${
+                    b.sbloccato
+                      ? 'bg-surface-2 border-primary text-primary font-semibold'
+                      : 'bg-bg border-border text-text-muted'
+                  }`}
+                >
+                  <span>{b.nome}</span>
+                  <span className="tg-tabular text-[11px]">({b.soglia})</span>
+                </span>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* Statistiche stagione */}
@@ -485,6 +692,11 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                           {e.percorso} · {e.km} km · +{e.dislivello_m} m
                         </div>
                         <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                          {e.eventoDelMese && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-pill border border-accent text-accent text-[11px] font-semibold">
+                              Evento del mese
+                            </span>
+                          )}
                           {e.tipologia && (
                             <span className="tg-pill text-[11px]">{e.tipologia}</span>
                           )}

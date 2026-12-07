@@ -4,11 +4,18 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import PageShell from '@/components/PageShell'
 
+type LivelloBadgeSintesi = {
+  id: string
+  nome: string
+  oltreFinisher: boolean
+} | null
+
 type AtletaClassifica = {
   id: string
   nome: string
   punti: number
   finisher: boolean
+  livello?: LivelloBadgeSintesi
 }
 
 type Campione = {
@@ -45,7 +52,9 @@ export default function ClassificaClient() {
       .then((r) => r.json())
       .then((d) => {
         setClassifica(d.classifica ?? [])
-        if (d.stagioni?.length) setStagioni(d.stagioni)
+        if (d.stagioni?.length) {
+          setStagioni((d.stagioni as StagioneInfo[]).filter((s) => s.anno !== 2026))
+        }
         if (d.anno) setAnno(d.anno)
       })
       .catch(() => setClassifica([]))
@@ -204,10 +213,16 @@ export default function ClassificaClient() {
                     >
                       <span className="truncate">{a.nome}</span>
                     </Link>
-                    {a.finisher && (
+                    {a.livello && (
                       <div className="-mt-1.5 mb-1">
-                        <span className="tg-pill bg-surface text-primary text-[11px]">
-                          Finisher
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-pill text-[11px] font-semibold leading-tight ${
+                            a.livello.oltreFinisher
+                              ? 'bg-primary text-on-primary'
+                              : 'border border-border-strong bg-surface text-primary'
+                          }`}
+                        >
+                          {a.livello.nome}
                         </span>
                       </div>
                     )}

@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from '@/lib/supabase-admin'
+import { calcolaLivelliProgressivi, isEventoDelMese } from '@/lib/badge'
 
 const BUCKET_NAME = 'resoconti-whatsapp'
 const PREFIX = 'digests'
@@ -153,6 +154,9 @@ type ClassificaRow = {
   punti: number
   finisher: boolean
   eventi: number
+  livelloNome: string | null
+  prossimoNome: string | null
+  puntiAlProssimo: number
 }
 
 export async function generaESalvaResoconto(
@@ -178,7 +182,7 @@ export async function generaESalvaResoconto(
 
   const oggi = new Date()
   const oggiIso = oggi.toISOString().split('T')[0]
-  const quattordiciGiorniFa = new Date(oggi.getTime() - 14 * 86400000).toISOString().split('T')[0]
+  const quattordiciGiorniFaIso = `${new Date(oggi.getTime() - 14 * 86400000).toISOString().split('T')[0]}T00:00:00Z`
   const traQuattordiciGiorni = new Date(oggi.getTime() + 14 * 86400000).toISOString().split('T')[0]
 
   // 2. Fetch atleti + registrazioni stagione + registrazioni recenti + prossimi eventi
@@ -195,7 +199,8 @@ export async function generaESalvaResoconto(
         categoria_corrente,
         registrazioni (
           punti,
-          stagione_id
+          stagione_id,
+          created_at
         )
       `)
       .eq('attivo', true),
@@ -207,34 +212,54 @@ export async function generaESalvaResoconto(
         km_effettivi,
         created_at,
         atleti ( nome_cognome, categoria_corrente ),
-        percorsi ( nome_percorso, km, dislivello_m, eventi ( nome, data_evento ) )
+        percorsi ( nome_percorso, km, dislivello_m, tipologia_id, eventi ( nome, data_evento, url ) )
       `)
       .eq('stagione_id', stagioneId)
-      .gte('created_at', `${quattordiciGiorniFa}T00:00:00Z`)
+      .gte('created_at', quattordiciGiorniFaIso)
       .order('created_at', { ascending: false })
-      .limit(25),
+      .limit(30),
 
     admin
       .from('eventi')
-      .select('nome, data_evento, luogo')
+      .select('nome, data_evento, luogo, url, percorsi ( tipologia_id )')
       .eq('attivo', true)
       .is('tipologia', null)
       .gte('data_evento', oggiIso)
       .order('data_evento', { ascending: true })
-      .limit(8),
+      .limit(25),
   ])
 
   const amatori: ClassificaRow[] = []
   const cicloturisti: ClassificaRow[] = []
+  const nuoviLivelli14gg: string[] = []
 
   for (const a of atleti ?? []) {
     const regs = (a.registrazioni ?? []).filter((r: any) => !stagioneId || r.stagione_id === stagioneId)
     const punti = regs.reduce((sum: number, r: any) => sum + (r.punti ?? 0), 0)
+    const puntiPrima = regs
+      .filter((r: any) => !r.created_at || r.created_at < quattordiciGiorniFaIso)
+      .reduce((sum: number, r: any) => sum + (r.punti ?? 0), 0)
+
+    const progOra = calcolaLivelliProgressivi(punti, a.categoria_corrente)
+    const progPrima = calcolaLivelliProgressivi(puntiPrima, a.categoria_corrente)
+
+    if (
+      progOra.livelloAttuale &&
+      progOra.livelloAttuale.id !== progPrima.livelloAttuale?.id
+    ) {
+      nuoviLivelli14gg.push(
+        `- ${a.nome_cognome} (${a.categoria_corrente}): sbloccato livello *${progOra.livelloAttuale.nome}* (${punti.toLocaleString('it-IT')} pt)`
+      )
+    }
+
     const row: ClassificaRow = {
       nome: a.nome_cognome,
       punti,
       finisher: a.categoria_corrente === 'AMATORI' ? punti >= 9000 : punti >= 4000,
       eventi: regs.length,
+      livelloNome: progOra.livelloAttuale?.nome ?? null,
+      prossimoNome: progOra.prossimoLivello?.nome ?? null,
+      puntiAlProssimo: progOra.puntiAlProssimo,
     }
     if (a.categoria_corrente === 'AMATORI') amatori.push(row)
     else if (a.categoria_corrente === 'CICLOTURISTI') cicloturisti.push(row)
@@ -246,26 +271,40 @@ export async function generaESalvaResoconto(
   const amatoriConPunti = amatori.filter((a) => a.punti > 0)
   const cicloturistiConPunti = cicloturisti.filter((a) => a.punti > 0)
 
-  const formatClassifica = (lista: ClassificaRow[], soglia: number) => {
+  const formatClassifica = (lista: ClassificaRow[]) => {
     if (lista.length === 0) return 'Nessun atleta ancora a punti in questa stagione.'
     return lista
       .slice(0, 10)
-      .map(
-        (a, i) =>
-          `${i + 1}. ${a.nome}: ${a.punti.toLocaleString('it-IT')} pt (${a.eventi} eventi${a.finisher ? ', FINISHER!' : `, mancano ${Math.max(0, soglia - a.punti)} pt a Finisher`})`
-      )
+      .map((a, i) => {
+        const badgeInfo = a.livelloNome ? ` — badge ${a.livelloNome}` : ''
+        const nextInfo = a.prossimoNome
+          ? `, mancano ${a.puntiAlProssimo.toLocaleString('it-IT')} pt a ${a.prossimoNome}`
+          : ', livello massimo raggiunto!'
+        return `${i + 1}. ${a.nome}: ${a.punti.toLocaleString('it-IT')} pt (${a.eventi} eventi${badgeInfo}${nextInfo})`
+      })
       .join('\n')
   }
 
+  const badgeEventoMese14gg: string[] = []
   const recentiTesto = (regsRecenti ?? []).length > 0
     ? (regsRecenti ?? [])
-        .slice(0, 12)
+        .slice(0, 14)
         .map((r: any) => {
           const atleta = r.atleti?.nome_cognome ?? 'Atleta'
           const cat = r.atleti?.categoria_corrente ?? ''
-          const evNome = r.percorsi?.eventi?.nome ?? 'Evento'
+          const ev = r.percorsi?.eventi
+          const evNome = ev?.nome ?? 'Evento'
           const km = r.km_effettivi ?? r.percorsi?.km ?? 0
-          return `- ${atleta} (${cat}) a "${evNome}" (${km} km, +${r.punti} pt)`
+          const isMese = isEventoDelMese({
+            nome: ev?.nome,
+            data_evento: ev?.data_evento,
+            url: ev?.url,
+            percorsi: r.percorsi ? [{ tipologia_id: r.percorsi.tipologia_id }] : [],
+          })
+          if (isMese) {
+            badgeEventoMese14gg.push(`- ${atleta} (${cat}) a "${evNome}"`)
+          }
+          return `- ${atleta} (${cat}) a "${evNome}"${isMese ? ' [EVENTO DEL MESE]' : ''} (${km} km, +${r.punti} pt)`
         })
         .join('\n')
     : 'Nessuna nuova registrazione negli ultimi 14 giorni.'
@@ -273,18 +312,26 @@ export async function generaESalvaResoconto(
   const eventiNei14gg = (prossimiEventi ?? []).filter((e: any) => e.data_evento <= traQuattordiciGiorni)
   const eventiDaMostrare = eventiNei14gg.length > 0 ? eventiNei14gg : (prossimiEventi ?? []).slice(0, 4)
 
+  const formatDataBreve = (iso: string) =>
+    new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+
   const prossimiTesto = eventiDaMostrare.length > 0
     ? eventiDaMostrare
         .map((e: any) => {
-          const d = new Date(e.data_evento + 'T12:00:00').toLocaleDateString('it-IT', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          })
-          return `- ${d}: ${e.nome}${e.luogo ? ` (${e.luogo})` : ''}`
+          const tagMese = isEventoDelMese(e) ? ' [EVENTO DEL MESE]' : ''
+          return `- ${formatDataBreve(e.data_evento)}: ${e.nome}${e.luogo ? ` (${e.luogo})` : ''}${tagMese}`
         })
         .join('\n')
     : 'Nessun evento in calendario al momento.'
+
+  const prossimoEventoDelMese = (prossimiEventi ?? []).find((e: any) => isEventoDelMese(e)) ?? null
+  const prossimoEventoDelMeseTesto = prossimoEventoDelMese
+    ? `${formatDataBreve(prossimoEventoDelMese.data_evento)} — ${prossimoEventoDelMese.nome}${prossimoEventoDelMese.luogo ? ` (${prossimoEventoDelMese.luogo})` : ''}`
+    : 'Nessun altro Evento del Mese in calendario per questa stagione.'
 
   const dataOggiIt = oggi.toLocaleDateString('it-IT', {
     weekday: 'long',
@@ -300,28 +347,37 @@ Scrivi un BREVE resoconto simpatico, spiritoso e motivante da incollare direttam
 DATI REALI DEL CAMPIONATO ${anno}:
 
 CLASSIFICA AMATORI (soglia Finisher: 9.000 pt — atleti a punti: ${amatoriConPunti.length}):
-${formatClassifica(amatoriConPunti, 9000)}
+${formatClassifica(amatoriConPunti)}
 
 CLASSIFICA CICLOTURISTI (soglia Finisher: 4.000 pt — atleti a punti: ${cicloturistiConPunti.length}):
-${formatClassifica(cicloturistiConPunti, 4000)}
+${formatClassifica(cicloturistiConPunti)}
+
+NUOVI BADGE PROGRESSIVI SBLOCCATI NEGLI ULTIMI 14 GIORNI (scala: In Sella → Bronzo 25% → Argento 50% → Oro 75% → Finisher 100% → Master 150% → Leggenda 200% → Fuoriclasse 250%):
+${nuoviLivelli14gg.length > 0 ? nuoviLivelli14gg.slice(0, 12).join('\n') : 'Nessun nuovo livello sbloccato negli ultimi 14 giorni.'}
+
+BADGE EVENTO DEL MESE CONQUISTATI NEGLI ULTIMI 14 GIORNI:
+${badgeEventoMese14gg.length > 0 ? badgeEventoMese14gg.slice(0, 12).join('\n') : 'Nessun badge Evento del Mese registrato negli ultimi 14 giorni.'}
 
 ATTIVITÀ DEGLI ULTIMI 14 GIORNI:
 ${recentiTesto}
 
 PROSSIMI EVENTI IN CALENDARIO (prossimi 14 giorni):
 ${prossimiTesto}
+
+PROSSIMO EVENTO DEL MESE IN ARRIVO (vale il badge mensile del club):
+${prossimoEventoDelMeseTesto}
 ${spunto?.trim() ? `\nSPUNTO EXTRA RICHIESTO DALL'ADMIN DA INTEGRARE:\n${spunto.trim()}\n` : ''}
 REGOLE DI STILE E FORMATTAZIONE WHATSAPP:
 1. Usa SOLO formattazione nativa di WhatsApp: *testo* per il grassetto (un solo asterisco!), _testo_ per il corsivo. NON usare **doppi asterischi**, NON usare ### o sintassi Markdown.
-2. Usa emoji ciclistiche/sportive con buon gusto (🚴‍♂️🔥⛰️🏆💪🎉) per rendere il messaggio vivace ma leggibile.
+2. Usa emoji ciclistiche/sportive con buon gusto (🚴‍♂️🔥⛰️🏆💪🎉🏅) per rendere il messaggio vivace ma leggibile.
 3. Tono: brillante, amichevole, leggero, leggermente goliardico da gruppo di amici ciclisti, sempre inclusivo e motivante sia per i primi sia per chi insegue.
-4. Struttura compatta (massimo 180-230 parole totali, perfetto da leggere sullo smartphone):
+4. Struttura compatta (massimo 200-250 parole totali, perfetto da leggere sullo smartphone):
    - Saluto e battuta di apertura sul martedì del Campionato BrontoloBike
-   - Breve focus *Amatori* (se ci sono atleti a punti, cita i primi e gli eventuali distacchi/Finisher; se è ancora tutto fermo a zero, carica il gruppo per sbloccare la classifica!)
-   - Breve focus *Cicloturisti* (stesso criterio)
-   - Se ci sono uscite recenti o prossimi eventi interessanti in calendario, citane 1-2 per stimolare la partecipazione
+   - Breve focus *Amatori* e *Cicloturisti* (cita i primi, eventuali distacchi o chi è vicino al prossimo badge; se è ancora tutto fermo a zero, carica il gruppo per sbloccare il primo badge *In Sella*!)
+   - Celebra esplicitamente i *nuovi badge progressivi* o *badge Evento del Mese* sbloccati negli ultimi 14 giorni (se presenti)
+   - Annuncia il *prossimo Evento del Mese* in arrivo (o altri 1-2 eventi vicini) per stimolare la partecipazione di squadra
    - Chiusura motivante con promemoria di registrare le uscite sull'app BrontoloBike (https://brontolobike-app.vercel.app)
-5. Non inventare MAI nomi, punti o eventi non presenti nei dati sopra.
+5. Non inventare MAI nomi, punti, badge o eventi non presenti nei dati sopra.
 6. Restituisci SOLO il testo pronto del messaggio WhatsApp, senza introduzioni o commenti esterni.`
 
   const testo = await geminiCall(googleKey, prompt)

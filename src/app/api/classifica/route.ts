@@ -1,22 +1,25 @@
 import { NextRequest } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { ultimaDomenicaOttobre } from '@/lib/date-utils'
+import { calcolaLivelliProgressivi } from '@/lib/badge'
 
-// GET /api/classifica?categoria=AMATORI|CICLOTURISTI&anno=2027
+// GET /api/classifica?categoria=AMATORI|CICLOTURISTI
 export async function GET(req: NextRequest) {
   const categoria = req.nextUrl.searchParams.get('categoria') ?? 'AMATORI'
   const annoParam = req.nextUrl.searchParams.get('anno')
   const supabase = await createSupabaseServerClient()
 
-  // Recupera tutte le stagioni
-  const { data: stagioni } = await supabase
+  // Recupera le stagioni (escluso archivio 2026)
+  const { data: stagioniRaw } = await supabase
     .from('stagioni')
     .select('id, anno, attiva')
     .order('anno', { ascending: false })
 
+  const stagioni = (stagioniRaw ?? []).filter((s) => s.anno !== 2026)
+
   const stagioneSelezionata = annoParam
-    ? stagioni?.find((s) => String(s.anno) === annoParam)
-    : stagioni?.find((s) => s.attiva) ?? stagioni?.[0]
+    ? stagioni.find((s) => String(s.anno) === annoParam) ?? stagioni.find((s) => s.attiva) ?? stagioni[0]
+    : stagioni.find((s) => s.attiva) ?? stagioni[0]
 
   const anno = stagioneSelezionata?.anno ?? 2027
   const stagioneId = stagioneSelezionata?.id ?? null
@@ -37,7 +40,7 @@ export async function GET(req: NextRequest) {
     .eq('attivo', true)
     .order('nome_cognome')
 
-  if (!atleti) return Response.json({ classifica: [], anno, stagioni: stagioni ?? [] })
+  if (!atleti) return Response.json({ classifica: [], anno, stagioni })
 
   const sogliaFinisher = categoria === 'AMATORI' ? 9000 : 4000
 
@@ -48,11 +51,19 @@ export async function GET(req: NextRequest) {
         puntiTotali += r.punti ?? 0
       }
     }
+    const { livelloAttuale } = calcolaLivelliProgressivi(puntiTotali, categoria)
     return {
       id: a.id,
       nome: a.nome_cognome,
       punti: puntiTotali,
       finisher: puntiTotali >= sogliaFinisher,
+      livello: livelloAttuale
+        ? {
+            id: livelloAttuale.id,
+            nome: livelloAttuale.nome,
+            oltreFinisher: livelloAttuale.oltreFinisher,
+          }
+        : null,
     }
   })
 
@@ -62,6 +73,6 @@ export async function GET(req: NextRequest) {
     classifica,
     scadenza: scadenzaStr,
     anno,
-    stagioni: (stagioni ?? []).map((s) => ({ anno: s.anno, attiva: s.attiva })),
+    stagioni: stagioni.map((s) => ({ anno: s.anno, attiva: s.attiva })),
   })
 }

@@ -26,6 +26,7 @@ export type EventoUnificato = {
   percorsi: PercorsoEvento[]
   immagine_url?: string | null
   isLibero?: boolean
+  eventoDelMese?: boolean
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -184,6 +185,13 @@ function EventoCard({
             {metaParts.length > 0 && (
               <div className="text-[12px] text-text-muted mt-1 truncate">
                 {metaParts.join(' · ')}
+              </div>
+            )}
+            {evento.eventoDelMese && (
+              <div className="mt-1.5">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-pill border border-accent text-accent text-[10px] font-semibold uppercase tracking-[0.06em]">
+                  Evento del mese
+                </span>
               </div>
             )}
           </div>

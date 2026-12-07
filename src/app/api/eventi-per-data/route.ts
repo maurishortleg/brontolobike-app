@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { TIPOLOGIE_LIBERE } from '@/lib/classifica-tipologia'
+import { isEventoDelMese } from '@/lib/badge'
 
 // GET /api/eventi-per-data?data=YYYY-MM-DD
 // Restituisce gli eventi che coprono quella data (inclusi multi-giorno).
@@ -67,11 +68,15 @@ export async function GET(req: NextRequest) {
   }
 
   // 4. Formatta risposta in shape compatibile con RegistraClient
-  const risultati = (risultatiRaw ?? []).map(ev => ({
-    ...ev,
-    data: ev.data_evento,
-    percorsi: percorsiMap[String(ev.id)] ?? [],
-  }))
+  const risultati = (risultatiRaw ?? []).map(ev => {
+    const percorsi = percorsiMap[String(ev.id)] ?? []
+    return {
+      ...ev,
+      data: ev.data_evento,
+      eventoDelMese: isEventoDelMese({ ...ev, percorsi }),
+      percorsi,
+    }
+  })
 
   const liberi = (liberiRaw ?? []).map(ev => ({
     ...ev,

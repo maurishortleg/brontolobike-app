@@ -2,6 +2,11 @@ import { NextRequest } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { isAdmin } from '@/lib/is-admin'
 import { ultimaDomenicaOttobre } from '@/lib/date-utils'
+import {
+  calcolaLivelliProgressivi,
+  calcolaRiepilogoEventiDelMese,
+  isEventoDelMese,
+} from '@/lib/badge'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -76,17 +81,50 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const sogliaFinisher = atleta.categoria_corrente === 'AMATORI' ? 9000 : 4000
   const finisher = puntiTotali >= sogliaFinisher
   const progressione = Math.min(100, Math.round((puntiTotali / sogliaFinisher) * 100))
+  const livelliProgressivi = calcolaLivelliProgressivi(puntiTotali, atleta.categoria_corrente)
 
-  // 5. Dettagli percorsi ed eventi per lo storico (solo se serve)
-  const percorsoIds = (regs ?? []).map((r: any) => r.percorso_id)
-  const { data: percorsiAnno } = canSeeEvents && percorsoIds.length > 0
-    ? await supabase.from('percorsi').select('id, nome_percorso, km, dislivello_m, evento_id').in('id', percorsoIds)
-    : { data: [] }
+  // 5. Dettagli percorsi dell'atleta (servono anche per calcolare i badge Evento del Mese)
+  const percorsoIds = [...new Set((regs ?? []).map((r: any) => r.percorso_id).filter(Boolean))]
+  const [
+    { data: percorsiAnno },
+    { data: eventiStagioneRaw },
+  ] = await Promise.all([
+    percorsoIds.length > 0
+      ? supabase
+          .from('percorsi')
+          .select('id, nome_percorso, km, dislivello_m, evento_id, tipologia_id')
+          .in('id', percorsoIds)
+      : Promise.resolve({ data: [] as any[] }),
+    supabase
+      .from('eventi')
+      .select('id, nome, data_evento, luogo, url, percorsi(tipologia_id)')
+      .eq('stagione_id', stagioneId)
+      .eq('attivo', true)
+      .not('data_evento', 'is', null)
+      .order('data_evento', { ascending: true }),
+  ])
 
   const percorsoMap = Object.fromEntries((percorsiAnno ?? []).map((p: any) => [p.id, p]))
-  const eventoIds = [...new Set((percorsiAnno ?? []).map((p: any) => p.evento_id))]
-  const eventoMap: Record<string, any> = {}
+  const eventoIds = [...new Set((percorsiAnno ?? []).map((p: any) => p.evento_id).filter(Boolean))]
+  const eventiCompletatiSet = new Set<number>(
+    (regs ?? [])
+      .map((r: any) => percorsoMap[r.percorso_id]?.evento_id)
+      .filter((eid: any): eid is number => typeof eid === 'number')
+  )
 
+  const eventiDelMeseStagione = (eventiStagioneRaw ?? [])
+    .filter((ev: any) => isEventoDelMese(ev))
+    .map((ev: any) => ({
+      id: ev.id as number,
+      nome: ev.nome as string,
+      data_evento: ev.data_evento as string,
+      luogo: (ev.luogo as string | null) ?? null,
+    }))
+
+  const eventiDelMeseIds = new Set(eventiDelMeseStagione.map((e) => e.id))
+  const eventiDelMese = calcolaRiepilogoEventiDelMese(eventiDelMeseStagione, eventiCompletatiSet)
+
+  const eventoMap: Record<string, any> = {}
   if (canSeeEvents && eventoIds.length > 0) {
     const { data: evDettagli } = await supabase
       .from('eventi')
@@ -114,10 +152,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
             completato: r.completato,
             km_effettivi: r.km_effettivi,
             punti: r.punti ?? 0,
+            eventoDelMese: eventiDelMeseIds.has(e.id) || isEventoDelMese({ ...e, percorsi: [p] }),
           }
         })
         .filter(Boolean)
-        .sort((a: any, b: any) => b.data.localeCompare(a.data))
+        .sort((a: any, b: any) => (b.data ?? '').localeCompare(a.data ?? ''))
     : null
 
   return Response.json({
@@ -128,11 +167,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       numero_tessera: atleta.numero_tessera ?? null,
       data_nascita: atleta.data_nascita ?? null,
     },
+    anno,
     puntiTotali,
     posizione,
     finisher,
     progressione,
     sogliaFinisher,
+    livelliProgressivi,
+    eventiDelMese,
     isMe,
     canSeeEvents,
     eventi: storicoEventi,

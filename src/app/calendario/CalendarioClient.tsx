@@ -34,6 +34,7 @@ type EventoCatalogo = {
   url: string
   percorsi: PercorsoCatalogo[]
   immagine_url?: string | null
+  eventoDelMese?: boolean
 }
 
 type EventoLibero = {
@@ -234,7 +235,14 @@ export default function CalendarioClient() {
                   <article key={ev.id} className="bg-bg rounded-event border border-border p-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-[15px] font-semibold text-text leading-[1.3]">{ev.nome}</h3>
+                          {ev.eventoDelMese && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-pill border border-accent text-accent text-[10px] font-semibold uppercase tracking-[0.06em] shrink-0">
+                              Evento del mese
+                            </span>
+                          )}
+                        </div>
                         {ev.luogo && (
                           <div className="text-[12px] text-text-muted mt-0.5">{ev.luogo}</div>
                         )}
