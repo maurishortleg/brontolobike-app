@@ -518,7 +518,7 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
                   Eventi del Mese {anno}
                 </h2>
                 <p className="text-[12px] text-text-muted mt-0.5">
-                  Circuito GRAvellAND, Rando d&apos;Inverno (Feb) e BERGHEM#molamia (Giu)
+                  Circuito GRAvellAND, Rando d&apos;Inverno (Feb), Bike Camp (Giu) e 20mo Maglia Rosa (Lug)
                 </p>
               </div>
               <span className="tg-pill tg-tabular">

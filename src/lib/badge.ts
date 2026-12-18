@@ -129,7 +129,8 @@ type EventoCandidatoMese = {
  * Determina se un evento è un "Evento del Mese" del Campionato Sociale:
  * - Tutti gli eventi GRAvellAND (URL gravelland.it o percorso con tipologia GRAvellAND)
  * - Febbraio: Rando d'Inverno
- * - Giugno: BERGHEM#molamia
+ * - Giugno: Brontolo Bike Camp 2027 (Livigno)
+ * - Luglio: 20mo anniversario Maglia Rosa
  * - Oppure flag esplicito `evento_del_mese === true`
  */
 export function isEventoDelMese(evento: EventoCandidatoMese | null | undefined): boolean {
@@ -155,7 +156,8 @@ export function isEventoDelMese(evento: EventoCandidatoMese | null | undefined):
   const nome = (evento.nome ?? '').toLowerCase()
 
   if (mese === '02' && /rando\s*d['’]inverno/i.test(nome)) return true
-  if (mese === '06' && nome.includes('berghem')) return true
+  if (mese === '06' && nome.includes('bike camp')) return true
+  if (mese === '07' && nome.includes('maglia rosa')) return true
 
   return false
 }
