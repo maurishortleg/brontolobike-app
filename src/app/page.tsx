@@ -135,7 +135,7 @@ export default async function HomePage() {
         <header className="mb-[18px] lg:mb-8">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-[12px] font-medium text-text-muted">
-              Brontolobike Cycling Club
+              Brontolo Bike a.s.d.
             </span>
             <span className="tg-pill shrink-0 gap-2">
               <span aria-hidden="true" className="inline-flex items-center gap-[2px]">

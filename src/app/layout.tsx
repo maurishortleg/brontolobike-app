@@ -21,7 +21,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: "Brontolobike — Campionato Sociale",
-  description: "Campionato Sociale Brontolobike Cycling Club",
+  description: "Campionato Sociale Brontolo Bike a.s.d.",
 };
 
 export default async function RootLayout({

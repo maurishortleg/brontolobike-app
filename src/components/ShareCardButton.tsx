@@ -110,7 +110,7 @@ async function renderShareCardBlob(props: ShareCardProps): Promise<Blob> {
   ctx.fillStyle = colors.textMuted
   ctx.font = `500 26px ${sansFont}`
   ctx.textBaseline = 'middle'
-  ctx.fillText('Brontolobike Cycling Club', PAD, 90)
+  ctx.fillText('Brontolo Bike a.s.d.', PAD, 90)
 
   const seasonLabel = `Stagione ${props.anno}`
   ctx.font = `600 24px ${sansFont}`
@@ -306,7 +306,7 @@ async function renderShareCardBlob(props: ShareCardProps): Promise<Blob> {
     ctx.fillText('Livello massimo raggiunto: Fuoriclasse', heroX + 40, progY + 86)
     ctx.fillStyle = colors.textMuted
     ctx.font = `500 24px ${sansFont}`
-    ctx.fillText(`Stagione ${props.anno} · Brontolobike Cycling Club`, heroX + 40, progY + 128)
+    ctx.fillText(`Stagione ${props.anno} · Brontolo Bike a.s.d.`, heroX + 40, progY + 128)
   }
 
   // 8. Footer pulito con micro-accento Maglia 2027
