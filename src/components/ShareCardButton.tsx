@@ -423,10 +423,12 @@ export default function ShareCardButton(props: ShareCardProps) {
         className="tg-btn-secondary w-full gap-2"
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent shrink-0">
-          <path d="M10.5 3.5L13 6L10.5 8.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M13 6H6.5C4.567 6 3 7.567 3 9.5V12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="3.8" cy="8" r="2.2" fill="currentColor" />
+          <circle cx="12.2" cy="3.4" r="2.2" fill="currentColor" />
+          <circle cx="12.2" cy="12.6" r="2.2" fill="currentColor" />
+          <path d="M5.6 7L10.4 4.4M5.6 9L10.4 11.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
-        <span>Condividi traguardo</span>
+        <span>Condividi sui Social o WhatsApp</span>
       </button>
 
       {aperto && (
