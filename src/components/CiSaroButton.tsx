@@ -96,7 +96,11 @@ export default function CiSaroButton({
             className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-pill bg-surface-2 text-text hover:bg-border/60 text-[12px] font-medium tg-transition cursor-pointer"
           >
             <span className="tg-tabular font-semibold text-primary">{partecipanti.length}</span>
-            <span>{partecipanti.length === 1 ? 'Brontolobike al via' : 'Brontolobike al via'}</span>
+            <span>
+              {partecipanti.length === 1
+                ? 'Brontolo intende partecipare'
+                : 'Brontoli intendono partecipare'}
+            </span>
             <svg
               width="12"
               height="12"

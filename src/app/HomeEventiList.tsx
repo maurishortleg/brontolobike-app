@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import EventoMappaButton from '@/components/EventoMappaButton'
 import CiSaroButton, { type PartecipanteEvento } from '@/components/CiSaroButton'
-import { scaricaIcsEvento } from '@/lib/ics'
+import GoogleCalendarLink from '@/components/GoogleCalendarLink'
 import { usePresenze } from '@/lib/use-presenze'
 
 // ── Tipi ─────────────────────────────────────────────────────────────────────
@@ -205,7 +205,10 @@ function EventoCard({
                 )}
                 {partecipanti.length > 0 && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-pill bg-surface-2 text-primary text-[10px] font-semibold tg-tabular">
-                    {partecipanti.length} al via
+                    {partecipanti.length}{' '}
+                    {partecipanti.length === 1
+                      ? 'Brontolo intende partecipare'
+                      : 'Brontoli intendono partecipare'}
                   </span>
                 )}
               </div>
@@ -256,19 +259,7 @@ function EventoCard({
           )}
 
           <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-surface-2/80">
-            {evento.data && (
-              <button
-                type="button"
-                onClick={() => scaricaIcsEvento(evento)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-input text-[13px] font-medium text-primary hover:bg-surface-2 tg-transition cursor-pointer"
-              >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent shrink-0">
-                  <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M5 1.8V4.2M11 1.8V4.2M2 6.5H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-                <span>Aggiungi al calendario</span>
-              </button>
-            )}
+            {evento.data && <GoogleCalendarLink evento={evento} />}
 
             {evento.url && (
               <a

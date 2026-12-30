@@ -117,6 +117,47 @@ export function generaIcsEvento(evento: EventoPerIcs): string | null {
   return lines.map(foldIcsLine).join('\r\n') + '\r\n'
 }
 
+export function generaUrlGoogleCalendar(evento: EventoPerIcs): string | null {
+  if (!evento.data || !/^\d{4}-\d{2}-\d{2}$/.test(evento.data)) return null
+
+  const startIso = evento.data
+  const endInclusiveIso =
+    evento.data_fine && /^\d{4}-\d{2}-\d{2}$/.test(evento.data_fine) && evento.data_fine >= startIso
+      ? evento.data_fine
+      : startIso
+  const endExclusiveIso = addOneDayIso(endInclusiveIso)
+
+  const descParts: string[] = ['Campionato Sociale Brontolobike']
+  if (evento.percorsi && evento.percorsi.length > 0) {
+    const listaPercorsi = evento.percorsi
+      .map((p) => {
+        const pezzi = [
+          p.nome && p.nome !== 'Unico' ? p.nome : 'Percorso unico',
+          p.km != null && Number(p.km) > 0 ? `${p.km} km` : null,
+          p.dislivello != null && Number(p.dislivello) > 0 ? `+${p.dislivello} m` : null,
+        ].filter(Boolean)
+        return `- ${pezzi.join(' · ')}`
+      })
+      .join('\n')
+    descParts.push(`Percorsi:\n${listaPercorsi}`)
+  }
+  if (evento.url) {
+    descParts.push(`Info: ${evento.url}`)
+  }
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: evento.nome,
+    dates: `${toIcsDate(startIso)}/${toIcsDate(endExclusiveIso)}`,
+    details: descParts.join('\n\n'),
+  })
+  if (evento.luogo) {
+    params.set('location', evento.luogo)
+  }
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`
+}
+
 export function scaricaIcsEvento(evento: EventoPerIcs): void {
   const contenuto = generaIcsEvento(evento)
   if (!contenuto) return
