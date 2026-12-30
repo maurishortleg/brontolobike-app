@@ -36,6 +36,12 @@ export default async function RootLayout({
   return (
     <html lang="it" className={`${bricolage.variable} ${dmSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-bg font-sans text-text selection:bg-primary selection:text-on-primary">
+        {/* Accento discreto ispirato alla maglia Brontolobike 2027 */}
+        <div aria-hidden="true" className="w-full h-[3px] shrink-0 grid grid-cols-3">
+          <span style={{ backgroundColor: "var(--jersey-green)" }} />
+          <span style={{ backgroundColor: "var(--jersey-lime)" }} />
+          <span style={{ backgroundColor: "var(--jersey-orange)" }} />
+        </div>
         {children}
         {admin && <AdminBar />}
       </body>

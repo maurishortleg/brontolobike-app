@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import PageShell from '@/components/PageShell'
 import EventoMappaButton from '@/components/EventoMappaButton'
+import ShareCardButton from '@/components/ShareCardButton'
 import type { RiepilogoLivelli, RiepilogoEventiDelMese } from '@/lib/badge'
 
 // ── Tipi confronto ─────────────────────────────────────────────
@@ -208,11 +209,23 @@ type Evento = {
   eventoDelMese?: boolean
 }
 
+type RivaleClassifica = {
+  id: string
+  nome: string
+  punti: number
+  posizione: number
+  puntiMancanti?: number
+  vantaggio?: number
+}
+
 type Scheda = {
   atleta: { id: string; nome: string; categoria: string; numero_tessera: string | null; data_nascita: string | null }
   anno?: number
   puntiTotali: number
   posizione: number
+  prossimoSorpasso?: RivaleClassifica | null
+  inseguitore?: RivaleClassifica | null
+  isLeader?: boolean
   finisher: boolean
   progressione: number
   sogliaFinisher: number
@@ -265,6 +278,9 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
     anno: annoScheda,
     puntiTotali,
     posizione,
+    prossimoSorpasso,
+    inseguitore,
+    isLeader,
     finisher,
     progressione,
     sogliaFinisher,
@@ -381,6 +397,89 @@ export default function SchedaAtletaClient({ atletaId }: { atletaId: string }) {
             <div className="text-[12px] text-text-muted mt-1.5">in classifica</div>
           </div>
         </div>
+
+        {/* Box "Prossimo sorpasso" */}
+        {(prossimoSorpasso || isLeader) && (
+          <section
+            aria-label="Sfida in classifica"
+            className="bg-bg border border-border rounded-event px-4 py-3.5 space-y-2"
+          >
+            {prossimoSorpasso ? (
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
+                    Prossimo sorpasso
+                  </div>
+                  <p className="text-[14px] text-text mt-0.5 leading-snug">
+                    A{' '}
+                    <strong className="font-display font-bold text-primary tg-tabular">
+                      {(prossimoSorpasso.puntiMancanti ?? 0).toLocaleString('it-IT')} pt
+                    </strong>{' '}
+                    da{' '}
+                    <Link
+                      href={`/atleta/${prossimoSorpasso.id}`}
+                      className="font-semibold text-primary underline decoration-border-strong underline-offset-2 hover:text-accent tg-transition"
+                    >
+                      {prossimoSorpasso.nome}
+                    </Link>
+                  </p>
+                </div>
+                <span className="tg-pill bg-surface tg-tabular shrink-0 font-semibold text-primary">
+                  #{prossimoSorpasso.posizione}
+                </span>
+              </div>
+            ) : isLeader ? (
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
+                    In testa alla categoria
+                  </div>
+                  <p className="text-[14px] font-semibold text-primary mt-0.5">
+                    1° posto {categoriaLabel}
+                  </p>
+                </div>
+                <span className="tg-pill bg-primary text-on-primary border-primary tg-tabular shrink-0 font-semibold">
+                  #1
+                </span>
+              </div>
+            ) : null}
+
+            {inseguitore && (
+              <div className="pt-2 border-t border-surface-2 flex items-center justify-between gap-2 text-[12px] text-text-muted">
+                <span className="truncate">
+                  Ti insegue{' '}
+                  <Link
+                    href={`/atleta/${inseguitore.id}`}
+                    className="font-medium text-text hover:text-primary underline decoration-border underline-offset-2"
+                  >
+                    {inseguitore.nome}
+                  </Link>{' '}
+                  (#{inseguitore.posizione})
+                </span>
+                <span className="tg-tabular font-semibold text-primary shrink-0">
+                  +{(inseguitore.vantaggio ?? 0).toLocaleString('it-IT')} pt
+                </span>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Card condivisibile su WhatsApp / Instagram */}
+        <ShareCardButton
+          atletaNome={atleta.nome}
+          categoriaLabel={categoriaLabel}
+          anno={anno}
+          puntiTotali={puntiTotali}
+          posizione={posizione}
+          livelloNome={livelloAttuale?.nome ?? null}
+          prossimoLivelloNome={livelliProgressivi?.prossimoLivello?.nome ?? null}
+          puntiAlProssimo={livelliProgressivi?.puntiAlProssimo ?? 0}
+          progressioneProssimo={livelliProgressivi?.progressioneProssimo ?? 100}
+          eventiMeseCompletati={eventiDelMese?.completatiCount ?? 0}
+          eventiMeseTotale={eventiDelMese?.totaleCount ?? 0}
+          kmTotali={canSeeEvents && eventi && eventi.length > 0 ? kmTotali : null}
+          dislivelloTotale={canSeeEvents && eventi && eventi.length > 0 ? dislivelloTotale : null}
+        />
 
         {/* Badge progressivi */}
         {livelliProgressivi ? (

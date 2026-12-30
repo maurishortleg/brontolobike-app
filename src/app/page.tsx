@@ -137,8 +137,13 @@ export default async function HomePage() {
             <span className="text-[12px] font-medium text-text-muted">
               Brontolobike Cycling Club
             </span>
-            <span className="tg-pill shrink-0">
-              Stagione {annoStagione}
+            <span className="tg-pill shrink-0 gap-2">
+              <span aria-hidden="true" className="inline-flex items-center gap-[2px]">
+                <span className="w-[5px] h-[5px] rounded-pill" style={{ backgroundColor: 'var(--jersey-green)' }} />
+                <span className="w-[5px] h-[5px] rounded-pill" style={{ backgroundColor: 'var(--jersey-lime)' }} />
+                <span className="w-[5px] h-[5px] rounded-pill" style={{ backgroundColor: 'var(--jersey-orange)' }} />
+              </span>
+              <span>Stagione {annoStagione}</span>
             </span>
           </div>
 

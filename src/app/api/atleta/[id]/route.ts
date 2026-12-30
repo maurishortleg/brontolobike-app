@@ -52,10 +52,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // 3. Punti stagione selezionata
   const puntiTotali = (regs ?? []).reduce((acc, r: any) => acc + (r.punti ?? 0), 0)
 
-  // 4. Posizione nella categoria per la stagione selezionata
+  // 4. Posizione nella categoria + prossimo sorpasso / inseguitore
   const { data: atletiCategoria } = await supabase
     .from('atleti')
-    .select('id')
+    .select('id, nome_cognome')
     .eq('categoria_corrente', atleta.categoria_corrente)
     .eq('attivo', true)
     .neq('id', id)
@@ -76,7 +76,49 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     puntiAltri[aid] = (puntiAltri[aid] ?? 0) + (r.punti ?? 0)
   }
 
-  const posizione = 1 + Object.values(puntiAltri).filter((p) => p > puntiTotali).length
+  const tuttiPuntiCategoria = [puntiTotali, ...Object.values(puntiAltri)]
+  const calcolaPosizione = (pt: number) =>
+    1 + tuttiPuntiCategoria.filter((p) => p > pt).length
+
+  const posizione = calcolaPosizione(puntiTotali)
+
+  const peers = (atletiCategoria ?? []).map((a: any) => ({
+    id: a.id as string,
+    nome: a.nome_cognome as string,
+    punti: puntiAltri[a.id] ?? 0,
+  }))
+
+  const davanti = peers
+    .filter((p) => p.punti > puntiTotali)
+    .sort((a, b) => a.punti - b.punti || a.nome.localeCompare(b.nome, 'it'))
+
+  const dietro = puntiTotali > 0
+    ? peers
+        .filter((p) => p.punti > 0 && p.punti < puntiTotali)
+        .sort((a, b) => b.punti - a.punti || a.nome.localeCompare(b.nome, 'it'))
+    : []
+
+  const prossimoSorpasso = davanti[0]
+    ? {
+        id: davanti[0].id,
+        nome: davanti[0].nome,
+        punti: davanti[0].punti,
+        posizione: calcolaPosizione(davanti[0].punti),
+        puntiMancanti: davanti[0].punti - puntiTotali,
+      }
+    : null
+
+  const inseguitore = dietro[0]
+    ? {
+        id: dietro[0].id,
+        nome: dietro[0].nome,
+        punti: dietro[0].punti,
+        posizione: calcolaPosizione(dietro[0].punti),
+        vantaggio: puntiTotali - dietro[0].punti,
+      }
+    : null
+
+  const isLeader = puntiTotali > 0 && prossimoSorpasso === null
 
   const sogliaFinisher = atleta.categoria_corrente === 'AMATORI' ? 9000 : 4000
   const finisher = puntiTotali >= sogliaFinisher
@@ -170,6 +212,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     anno,
     puntiTotali,
     posizione,
+    prossimoSorpasso,
+    inseguitore,
+    isLeader,
     finisher,
     progressione,
     sogliaFinisher,

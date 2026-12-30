@@ -5,6 +5,7 @@ import Link from 'next/link'
 import PageShell from '@/components/PageShell'
 import AdminEventiPanel from './AdminEventiPanel'
 import AdminWhatsAppPanel from './AdminWhatsAppPanel'
+import AdminGoogleAccountsPanel from './AdminGoogleAccountsPanel'
 
 type Atleta = {
   id: string
@@ -67,7 +68,7 @@ export default function AdminClient() {
   const [loadingTutte, setLoadingTutte] = useState(true)
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null)
   // Tab attiva
-  const [tabAttiva, setTabAttiva] = useState<'registrazioni' | 'atleti' | 'fonti' | 'eventi' | 'whatsapp'>('registrazioni')
+  const [tabAttiva, setTabAttiva] = useState<'registrazioni' | 'atleti' | 'fonti' | 'eventi' | 'whatsapp' | 'account-google'>('registrazioni')
 
   async function caricaTutteRegs() {
     setLoadingTutte(true)
@@ -265,13 +266,14 @@ export default function AdminClient() {
       <div className="space-y-6">
 
         {/* ── Tab Navigation ─────────────────────────────────────────────── */}
-        <div role="tablist" aria-label="Sezioni amministrazione" className="grid grid-cols-2 sm:grid-cols-5 gap-1 bg-surface-2 rounded-event sm:rounded-pill p-1">
+        <div role="tablist" aria-label="Sezioni amministrazione" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1 bg-surface-2 rounded-event lg:rounded-pill p-1">
           {([
-            { id: 'registrazioni', label: 'Registrazioni' },
-            { id: 'atleti',        label: 'Atleti' },
-            { id: 'eventi',        label: 'Eventi' },
-            { id: 'fonti',         label: 'Fonti AI' },
-            { id: 'whatsapp',      label: 'WhatsApp' },
+            { id: 'registrazioni',  label: 'Registrazioni' },
+            { id: 'atleti',         label: 'Atleti' },
+            { id: 'eventi',         label: 'Eventi' },
+            { id: 'fonti',          label: 'Fonti AI' },
+            { id: 'whatsapp',       label: 'WhatsApp' },
+            { id: 'account-google', label: 'Account Google' },
           ] as const).map((tab) => {
             const active = tabAttiva === tab.id
             return (
@@ -292,6 +294,13 @@ export default function AdminClient() {
             )
           })}
         </div>
+
+        {/* ── Pannello Account Google ────────────────────────────────────── */}
+        {tabAttiva === 'account-google' && (
+          <div className="bg-bg rounded-event border border-border p-4 sm:p-5">
+            <AdminGoogleAccountsPanel />
+          </div>
+        )}
 
         {/* ── Pannello WhatsApp ───────────────────────────────────────────── */}
         {tabAttiva === 'whatsapp' && (

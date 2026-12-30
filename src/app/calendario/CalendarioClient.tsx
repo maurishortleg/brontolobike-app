@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import Calendario from '@/app/registra/Calendario'
 import PageShell from '@/components/PageShell'
 import EventoMappaButton from '@/components/EventoMappaButton'
+import CiSaroButton from '@/components/CiSaroButton'
+import { scaricaIcsEvento } from '@/lib/ics'
+import { usePresenze } from '@/lib/use-presenze'
 
 type Registrazione = {
   evento: string
@@ -56,6 +59,7 @@ export default function CalendarioClient() {
   const [loading, setLoading] = useState(false)
   const [imgIngrandita, setImgIngrandita] = useState<string | null>(null)
   const [liberiAperti, setLiberiAperti] = useState(false)
+  const { currentAtletaId, getPartecipanti, aggiornaEvento } = usePresenze(true)
 
   useEffect(() => {
     fetch('/api/eventi-per-data?data=2099-01-01')
@@ -268,6 +272,14 @@ export default function CalendarioClient() {
                       </div>
                     </div>
 
+                    <CiSaroButton
+                      eventoId={String(ev.id)}
+                      eventoNome={ev.nome}
+                      partecipanti={getPartecipanti(ev.id)}
+                      currentAtletaId={currentAtletaId}
+                      onUpdated={aggiornaEvento}
+                    />
+
                     {ev.percorsi?.length > 0 ? (
                       <div className="space-y-2">
                         {ev.percorsi.map((p, i) => {
@@ -318,16 +330,32 @@ export default function CalendarioClient() {
                       </button>
                     )}
 
-                    {ev.url && (
-                      <a
-                        href={ev.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center min-h-[44px] text-[13px] font-medium text-accent hover:text-primary tg-transition"
-                      >
-                        Sito ufficiale →
-                      </a>
-                    )}
+                    <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-surface-2">
+                      {ev.data && (
+                        <button
+                          type="button"
+                          onClick={() => scaricaIcsEvento(ev)}
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-input text-[13px] font-medium text-primary hover:bg-surface-2 tg-transition cursor-pointer"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent shrink-0">
+                            <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                            <path d="M5 1.8V4.2M11 1.8V4.2M2 6.5H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                          </svg>
+                          <span>Aggiungi al calendario</span>
+                        </button>
+                      )}
+
+                      {ev.url && (
+                        <a
+                          href={ev.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center min-h-[44px] px-2.5 text-[13px] font-medium text-accent hover:text-primary tg-transition ml-auto"
+                        >
+                          Sito ufficiale →
+                        </a>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>

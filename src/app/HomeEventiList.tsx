@@ -4,6 +4,9 @@ import type { ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import EventoMappaButton from '@/components/EventoMappaButton'
+import CiSaroButton, { type PartecipanteEvento } from '@/components/CiSaroButton'
+import { scaricaIcsEvento } from '@/lib/ics'
+import { usePresenze } from '@/lib/use-presenze'
 
 // ── Tipi ─────────────────────────────────────────────────────────────────────
 
@@ -139,9 +142,15 @@ function PercorsiToggleIcon({ aperto }: { aperto: boolean }) {
 function EventoCard({
   evento,
   onRegistra,
+  partecipanti,
+  currentAtletaId,
+  onPresenzeUpdated,
 }: {
   evento: EventoUnificato
   onRegistra: (ev: EventoUnificato, p?: PercorsoEvento) => void
+  partecipanti: PartecipanteEvento[]
+  currentAtletaId: string | null
+  onPresenzeUpdated: (eventoId: string, lista: PartecipanteEvento[]) => void
 }) {
   const [aperto, setAperto] = useState(false)
   const haPercorsi = evento.percorsi.length > 0
@@ -187,11 +196,18 @@ function EventoCard({
                 {metaParts.join(' · ')}
               </div>
             )}
-            {evento.eventoDelMese && (
-              <div className="mt-1.5">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-pill border border-accent text-accent text-[10px] font-semibold uppercase tracking-[0.06em]">
-                  Evento del mese
-                </span>
+            {(evento.eventoDelMese || partecipanti.length > 0) && (
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                {evento.eventoDelMese && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-pill border border-accent text-accent text-[10px] font-semibold uppercase tracking-[0.06em]">
+                    Evento del mese
+                  </span>
+                )}
+                {partecipanti.length > 0 && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-pill bg-surface-2 text-primary text-[10px] font-semibold tg-tabular">
+                    {partecipanti.length} al via
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -214,6 +230,15 @@ function EventoCard({
             />
           )}
 
+          {/* Presenza squadra "Ci sarò" */}
+          <CiSaroButton
+            eventoId={evento.id}
+            eventoNome={evento.nome}
+            partecipanti={partecipanti}
+            currentAtletaId={currentAtletaId}
+            onUpdated={onPresenzeUpdated}
+          />
+
           {haPercorsi ? (
             <div className="space-y-2">
               {evento.percorsi.map((p, i) => (
@@ -230,21 +255,35 @@ function EventoCard({
             </button>
           )}
 
-          {evento.url && (
-            <div className="pt-1 text-center">
+          <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-surface-2/80">
+            {evento.data && (
+              <button
+                type="button"
+                onClick={() => scaricaIcsEvento(evento)}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-input text-[13px] font-medium text-primary hover:bg-surface-2 tg-transition cursor-pointer"
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-accent shrink-0">
+                  <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M5 1.8V4.2M11 1.8V4.2M2 6.5H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                <span>Aggiungi al calendario</span>
+              </button>
+            )}
+
+            {evento.url && (
               <a
                 href={evento.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 min-h-[44px] px-3 text-[13px] font-medium text-accent hover:text-primary tg-transition"
+                className="inline-flex items-center gap-1 min-h-[44px] px-2.5 text-[13px] font-medium text-accent hover:text-primary tg-transition ml-auto"
               >
                 <span>Sito ufficiale</span>
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M5 11L11 5M6 5H11V10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </a>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </article>
@@ -371,13 +410,26 @@ export default function HomeEventiList({
   const router = useRouter()
   const [sezioneAperta, setSezioneAperta] = useState<'eventi' | 'permanenti' | null>(null)
   const [filtro, setFiltro] = useState<'tutti' | 'prossimi'>('tutti')
+  const [ricerca, setRicerca] = useState('')
+  const [soloEventoMese, setSoloEventoMese] = useState(false)
+
+  const { currentAtletaId, getPartecipanti, aggiornaEvento } = usePresenze(sezioneAperta === 'eventi')
 
   const eventiDatati = eventi.filter(e => !e.isLibero)
   const eventiLiberi = eventi.filter(e => e.isLibero)
+  const eventiMeseCount = eventiDatati.filter(e => e.eventoDelMese).length
 
-  const eventiFiltrati = filtro === 'prossimi'
-    ? eventiDatati.filter(e => isProssimo(e.data))
-    : eventiDatati
+  const qNorm = ricerca.trim().toLowerCase()
+  const eventiFiltrati = eventiDatati.filter(e => {
+    if (filtro === 'prossimi' && !isProssimo(e.data)) return false
+    if (soloEventoMese && !e.eventoDelMese) return false
+    if (qNorm) {
+      const matchNome = e.nome.toLowerCase().includes(qNorm)
+      const matchLuogo = (e.luogo ?? '').toLowerCase().includes(qNorm)
+      if (!matchNome && !matchLuogo) return false
+    }
+    return true
+  })
 
   function toggleSezione(target: 'eventi' | 'permanenti') {
     setSezioneAperta(prev => (prev === target ? null : target))
@@ -545,22 +597,87 @@ export default function HomeEventiList({
             </div>
           </div>
 
+          {/* Ricerca rapida + filtro "Eventi del mese" */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-[14px]">
+            <div className="relative flex-1">
+              <label htmlFor="home-cerca-eventi" className="sr-only">
+                Cerca evento per nome o località
+              </label>
+              <input
+                id="home-cerca-eventi"
+                type="search"
+                placeholder="Cerca per nome o località..."
+                value={ricerca}
+                onChange={(e) => setRicerca(e.target.value)}
+                className="tg-input pr-10"
+              />
+              {ricerca && (
+                <button
+                  type="button"
+                  onClick={() => setRicerca('')}
+                  aria-label="Cancella ricerca"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-text-muted hover:text-primary cursor-pointer"
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            {eventiMeseCount > 0 && (
+              <button
+                type="button"
+                aria-pressed={soloEventoMese}
+                onClick={() => setSoloEventoMese((v) => !v)}
+                className={`min-h-[48px] px-4 rounded-pill text-[13px] font-semibold border tg-transition cursor-pointer shrink-0 whitespace-nowrap ${
+                  soloEventoMese
+                    ? 'bg-accent text-on-accent border-accent'
+                    : 'bg-surface text-primary border-border-strong hover:bg-surface-2'
+                }`}
+              >
+                Eventi del mese ({eventiMeseCount})
+              </button>
+            )}
+          </div>
+
           {eventiFiltrati.length === 0 ? (
-            <div className="text-center py-10 px-5 bg-surface rounded-event shadow-subtle text-[14px] text-text-muted">
-              {eventiDatati.length === 0
-                ? 'Nessun evento in programma al momento'
-                : 'Nessun evento prossimo — passa a "Tutti" per la lista completa'}
+            <div className="text-center py-10 px-5 bg-surface rounded-event shadow-subtle text-[14px] text-text-muted space-y-2">
+              <p>
+                {eventiDatati.length === 0
+                  ? 'Nessun evento in programma al momento'
+                  : qNorm || soloEventoMese
+                    ? 'Nessun evento corrisponde ai filtri selezionati'
+                    : 'Nessun evento prossimo — passa a "Tutti" per la lista completa'}
+              </p>
+              {(qNorm || soloEventoMese) && (
+                <button
+                  type="button"
+                  onClick={() => { setRicerca(''); setSoloEventoMese(false); setFiltro('tutti') }}
+                  className="tg-btn-secondary"
+                >
+                  Reimposta filtri
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-[10px] items-start">
               {eventiFiltrati.map(ev => (
-                <EventoCard key={ev.id} evento={ev} onRegistra={handleRegistra} />
+                <EventoCard
+                  key={ev.id}
+                  evento={ev}
+                  onRegistra={handleRegistra}
+                  partecipanti={getPartecipanti(ev.id)}
+                  currentAtletaId={currentAtletaId}
+                  onPresenzeUpdated={aggiornaEvento}
+                />
               ))}
             </div>
           )}
 
           <p className="text-right text-[12px] text-text-muted mt-3 tg-tabular">
-            {eventiFiltrati.length} {eventiFiltrati.length === 1 ? 'evento' : 'eventi'}{filtro === 'prossimi' ? ' prossimi' : ' in totale'}
+            {eventiFiltrati.length} {eventiFiltrati.length === 1 ? 'evento' : 'eventi'}
+            {soloEventoMese ? ' del mese' : filtro === 'prossimi' ? ' prossimi' : ' in totale'}
           </p>
         </section>
       )}

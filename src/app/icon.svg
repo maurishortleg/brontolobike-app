@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#3F4A2E"/>
+  <rect x="0" y="0" width="21.34" height="5" fill="#66CC19"/>
+  <rect x="21.33" y="0" width="21.34" height="5" fill="#D8EE00"/>
+  <rect x="42.66" y="0" width="21.34" height="5" fill="#FF9E00"/>
+  <text x="32" y="42" text-anchor="middle" fill="#F3EFE6" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="28" letter-spacing="-1.5">BB</text>
+</svg>
